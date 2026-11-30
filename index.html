@@ -298,6 +298,14 @@
               <span id="attendance-percent">72% of table accounted for</span>
               <span>Goal: 25 Family &amp; Friends</span>
             </div>
+            <div class="h-px w-full bg-secondary/15 mt-0.5"></div>
+            <a data-path="guest-list" href="#guest-list" class="flex items-center justify-between pt-0.5 font-label-lg text-[13px] text-secondary hover:text-on-secondary-fixed-variant transition-colors group">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">diversity_3</span>
+                <span>View All Guests in Attendance</span>
+              </span>
+              <span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5">arrow_forward</span>
+            </a>
           </div>
         </div>
 
@@ -791,6 +799,10 @@
               <span class="material-symbols-outlined text-[18px]">skillet</span>
               <span>Browse Potluck Menu</span>
             </a>
+            <a data-path="guest-list" href="#guest-list" class="w-full py-3 px-space-md rounded-lg bg-surface-container-lowest hover:bg-surface text-secondary border border-outline-variant/60 font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">group</span>
+              <span>View Guests in Attendance</span>
+            </a>
             <button type="button" id="edit-rsvp-btn" class="w-full py-2 text-on-surface-variant hover:text-primary font-label-sm text-[12px] uppercase tracking-wider transition-colors">
               Update My RSVP
             </button>
@@ -903,6 +915,58 @@
         </form>
       </section>
 
+      <!-- =========================================================
+           VIEW 6: GUESTS IN ATTENDANCE
+      ========================================================== -->
+      <section id="view-guest-list" data-view="guest-list" class="view-section flex-col w-full px-margin-mobile pt-space-lg pb-8 gap-space-lg">
+        <div class="flex items-start justify-between gap-space-sm">
+          <div>
+            <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">Guests in Attendance</h1>
+            <p id="guests-subtitle" class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              Grouped by Odoño family member
+            </p>
+          </div>
+          <a data-path="rsvp-form" href="#rsvp-form" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] transition-colors shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">mail</span>
+            <span>RSVP</span>
+          </a>
+        </div>
+
+        <!-- Attendance Summary Banner -->
+        <div class="bg-secondary-container/40 rounded-full p-space-md shadow-sm flex flex-col gap-space-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-space-xs">
+              <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
+              <span class="font-title-md text-title-md text-on-surface font-serif">Confirmed Headcount</span>
+            </div>
+            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">18 Confirmed</span>
+          </div>
+          <div class="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
+            <div id="guestlist-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 72%;"></div>
+          </div>
+          <div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+            <span id="guestlist-groups-label">8 family circles represented</span>
+            <span>Goal: 25 Family &amp; Friends</span>
+          </div>
+        </div>
+
+        <!-- Family Member Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="guest-family-filters" role="tablist" aria-label="Filter guests by family member">
+          <button type="button" data-family="All" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] uppercase tracking-wider bg-primary text-on-primary shrink-0 transition-colors">All</button>
+          <button type="button" data-family="Wally &amp; Joji" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Wally &amp; Joji</button>
+          <button type="button" data-family="James &amp; Hazel" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">James &amp; Hazel</button>
+          <button type="button" data-family="Jamie" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Jamie</button>
+          <button type="button" data-family="Marco &amp; Chai" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Marco &amp; Chai</button>
+          <button type="button" data-family="Jeanne" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Jeanne</button>
+          <button type="button" data-family="Jan Marie" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Jan Marie</button>
+          <button type="button" data-family="Joanna &amp; Ced" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Joanna &amp; Ced</button>
+          <button type="button" data-family="Janis" class="guest-filter-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Janis</button>
+        </div>
+
+        <!-- Grouped Guest List Container -->
+        <div id="guest-groups-container" class="flex flex-col gap-space-md"></div>
+      </section>
+
     </div>
   </main>
 
@@ -915,19 +979,23 @@
   <!-- Bottom Navigation Action Bar -->
   <nav id="bottom-nav" class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(74,38,23,0.06)]" data-active-classes="text-primary font-semibold">
     <div class="max-w-xl mx-auto flex items-center justify-around h-16 px-space-xs">
-      <a aria-current="page" class="nav-tab flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs py-space-xs transition-colors duration-150 text-primary font-semibold" data-path="event-details" href="#event-details">
+      <a aria-current="page" class="nav-tab flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-space-xs py-space-xs transition-colors duration-150 text-primary font-semibold" data-path="event-details" href="#event-details">
         <span class="material-symbols-outlined text-[22px] icon-filled">local_florist</span>
         <span class="font-label-sm text-[11px] tracking-tight mt-0.5">Details</span>
       </a>
-      <a class="nav-tab flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="potluck-sign-up" href="#potluck-sign-up">
+      <a class="nav-tab flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="guest-list" href="#guest-list">
+        <span class="material-symbols-outlined text-[22px]">group</span>
+        <span class="font-label-sm text-[11px] tracking-tight mt-0.5">Guests</span>
+      </a>
+      <a class="nav-tab flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="potluck-sign-up" href="#potluck-sign-up">
         <span class="material-symbols-outlined text-[22px]">skillet</span>
         <span class="font-label-sm text-[11px] tracking-tight mt-0.5">Potluck</span>
       </a>
-      <a class="nav-tab flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="location-and-directions" href="#location-and-directions">
+      <a class="nav-tab flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="location-and-directions" href="#location-and-directions">
         <span class="material-symbols-outlined text-[22px]">pin_drop</span>
         <span class="font-label-sm text-[11px] tracking-tight mt-0.5">Directions</span>
       </a>
-      <a class="nav-tab flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="frequently-asked-questions" href="#frequently-asked-questions">
+      <a class="nav-tab flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-space-xs py-space-xs text-on-surface-variant hover:text-primary transition-colors duration-150" data-path="frequently-asked-questions" href="#frequently-asked-questions">
         <span class="material-symbols-outlined text-[22px]">help_outline</span>
         <span class="font-label-sm text-[11px] tracking-tight mt-0.5">FAQ</span>
       </a>
@@ -943,13 +1011,46 @@
 
       const VIEW_META = {
         'event-details': { subtitle: 'Event Details' },
+        'guest-list': { subtitle: 'Guests in Attendance' },
         'potluck-sign-up': { subtitle: 'Potluck Sign-Up' },
         'location-and-directions': { subtitle: 'Directions' },
         'frequently-asked-questions': { subtitle: 'Event FAQ' },
         'rsvp-form': { subtitle: 'RSVP' }
       };
 
-      const BASE_ATTENDANCE = 18;
+      const FAMILY_MEMBERS = [
+        'Wally & Joji',
+        'James & Hazel',
+        'Jamie',
+        'Marco & Chai',
+        'Jeanne',
+        'Jan Marie',
+        'Joanna & Ced',
+        'Janis'
+      ];
+
+      const PLACEHOLDER_GUESTS = [
+        { name: 'Guest #1', familyMember: 'Wally & Joji', seats: 1 },
+        { name: 'Guest #2', familyMember: 'Wally & Joji', seats: 1 },
+        { name: 'Guest #3', familyMember: 'Wally & Joji', seats: 1 },
+        { name: 'Guest #4', familyMember: 'James & Hazel', seats: 1 },
+        { name: 'Guest #5', familyMember: 'James & Hazel', seats: 1 },
+        { name: 'Guest #6', familyMember: 'Jamie', seats: 1 },
+        { name: 'Guest #7', familyMember: 'Jamie', seats: 1 },
+        { name: 'Guest #8', familyMember: 'Marco & Chai', seats: 1 },
+        { name: 'Guest #9', familyMember: 'Marco & Chai', seats: 1 },
+        { name: 'Guest #10', familyMember: 'Marco & Chai', seats: 1 },
+        { name: 'Guest #11', familyMember: 'Jeanne', seats: 1 },
+        { name: 'Guest #12', familyMember: 'Jeanne', seats: 1 },
+        { name: 'Guest #13', familyMember: 'Jan Marie', seats: 1 },
+        { name: 'Guest #14', familyMember: 'Jan Marie', seats: 1 },
+        { name: 'Guest #15', familyMember: 'Joanna & Ced', seats: 1 },
+        { name: 'Guest #16', familyMember: 'Joanna & Ced', seats: 1 },
+        { name: 'Guest #17', familyMember: 'Janis', seats: 1 },
+        { name: 'Guest #18', familyMember: 'Janis', seats: 1 }
+      ];
+
+      const BASE_ATTENDANCE = PLACEHOLDER_GUESTS.reduce((sum, g) => sum + g.seats, 0);
       const ATTENDANCE_GOAL = 25;
 
       const DEFAULT_POTLUCK = [
@@ -965,6 +1066,7 @@
       ];
 
       let activeCategory = 'All';
+      let activeGuestFamily = 'All';
       let guestCount = 2;
       let toastTimer = null;
 
@@ -1099,7 +1201,132 @@
       updateCountdown();
       setInterval(updateCountdown, 1000);
 
-      // ---------- Attendance Sync ----------
+      // ---------- Attendance & Guest List Sync ----------
+      function getAllAttendingGuests() {
+        const list = PLACEHOLDER_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
+        const saved = loadRsvp();
+        if (saved && saved.status === 'attending' && saved.name) {
+          list.unshift({
+            name: saved.name,
+            familyMember: saved.familyMember || FAMILY_MEMBERS[0],
+            seats: Math.max(1, Number(saved.guests || 1)),
+            pet: Boolean(saved.pet),
+            dish: saved.dish || '',
+            isUserRsvp: true
+          });
+        }
+        return list;
+      }
+
+      function renderGuestList() {
+        const container = document.getElementById('guest-groups-container');
+        const totalBadge = document.getElementById('guestlist-total-badge');
+        const barEl = document.getElementById('guestlist-bar');
+        const groupsLabel = document.getElementById('guestlist-groups-label');
+        if (!container) return;
+
+        const allGuests = getAllAttendingGuests();
+        const totalSeats = allGuests.reduce((sum, g) => sum + g.seats, 0);
+        const pct = Math.min(100, Math.round((totalSeats / ATTENDANCE_GOAL) * 100));
+
+        const activeFamilies = FAMILY_MEMBERS.filter((fam) =>
+          allGuests.some((g) => g.familyMember === fam)
+        );
+
+        if (totalBadge) totalBadge.textContent = `${totalSeats} Confirmed`;
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (groupsLabel) {
+          groupsLabel.textContent = `${activeFamilies.length} family ${activeFamilies.length === 1 ? 'circle' : 'circles'} represented`;
+        }
+
+        const familiesToRender = activeGuestFamily === 'All'
+          ? FAMILY_MEMBERS
+          : FAMILY_MEMBERS.filter((fam) => fam === activeGuestFamily);
+
+        container.innerHTML = familiesToRender.map((family) => {
+          const members = allGuests.filter((g) => g.familyMember === family);
+          const groupSeats = members.reduce((sum, g) => sum + g.seats, 0);
+
+          const rowsHtml = members.length === 0
+            ? '<p class="font-body-md text-[13px] text-on-surface-variant italic py-1">No confirmed guests yet.</p>'
+            : members.map((guest, idx) => {
+                const seatBadge = guest.seats > 1
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[11px] font-semibold">${guest.seats} seats</span>`
+                  : '';
+                const userBadge = guest.isUserRsvp
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 text-primary-container font-label-sm text-[10px] font-semibold uppercase tracking-wider">Your RSVP</span>'
+                  : '';
+                const petBadge = guest.pet
+                  ? '<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-tertiary-fixed-dim/30 text-tertiary-container text-[11px] font-medium"><span class="material-symbols-outlined text-[13px]">pets</span>Pet</span>'
+                  : '';
+                const dishNote = guest.dish
+                  ? `<span class="font-body-md text-[12px] text-on-surface-variant block truncate">Bringing: ${escapeHtml(guest.dish)}</span>`
+                  : '';
+                const avatarBg = guest.isUserRsvp
+                  ? 'bg-primary-container text-on-primary'
+                  : 'bg-surface-container-high text-primary';
+
+                return `
+                  <div class="flex items-center justify-between gap-space-sm py-2 ${idx > 0 ? 'border-t border-outline-variant/30' : ''}">
+                    <div class="flex items-center gap-space-sm min-w-0">
+                      <div class="w-8 h-8 rounded-[9999px] ${avatarBg} flex items-center justify-center shrink-0 font-label-sm text-[12px] font-bold">
+                        ${guest.isUserRsvp ? '<span class="material-symbols-outlined text-[16px]">check</span>' : idx + 1}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="flex items-center flex-wrap gap-1.5">
+                          <span class="font-title-md text-[15px] text-on-surface leading-snug">${escapeHtml(guest.name)}</span>
+                          ${userBadge}
+                          ${petBadge}
+                        </div>
+                        ${dishNote}
+                      </div>
+                    </div>
+                    <div class="shrink-0 flex items-center gap-1.5">
+                      ${seatBadge}
+                      <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+          return `
+            <div class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-space-xs">
+              <div class="flex items-center justify-between gap-space-sm pb-1.5 border-b border-outline-variant/40">
+                <div class="flex items-center gap-space-xs min-w-0">
+                  <div class="w-8 h-8 rounded-lg bg-primary-container/10 text-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">diversity_1</span>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block leading-none">Friends of</span>
+                    <h2 class="font-headline-sm text-[19px] text-primary font-serif leading-tight truncate">${escapeHtml(family)}</h2>
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-[9999px] bg-secondary-container/60 text-on-secondary-fixed-variant font-label-sm text-[11px] font-semibold shrink-0">
+                  ${groupSeats} ${groupSeats === 1 ? 'Guest' : 'Guests'}
+                </span>
+              </div>
+              <div class="flex flex-col">
+                ${rowsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('guest-family-filters')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.guest-filter-btn');
+        if (!btn) return;
+        activeGuestFamily = btn.getAttribute('data-family');
+        document.querySelectorAll('.guest-filter-btn').forEach((b) => {
+          const selected = b === btn;
+          b.classList.toggle('bg-primary', selected);
+          b.classList.toggle('text-on-primary', selected);
+          b.classList.toggle('bg-surface-container', !selected);
+          b.classList.toggle('text-on-surface-variant', !selected);
+        });
+        renderGuestList();
+      });
+
       function refreshAttendanceUI() {
         const saved = loadRsvp();
         const extra = saved && saved.status === 'attending' ? Number(saved.guests || 1) : 0;
@@ -1118,6 +1345,8 @@
         if (saved) {
           if (heroText) heroText.textContent = saved.status === 'attending' ? `You're on the List (${saved.guests})` : 'Update Your RSVP';
         }
+
+        renderGuestList();
       }
 
       // ---------- Potluck Module ----------
