@@ -184,26 +184,8 @@
 </head>
 <body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
 
-  <!-- Top Action Bar -->
-  <header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(74,38,23,0.06)] pt-safe">
-    <div class="max-w-xl mx-auto h-16 px-margin-mobile flex items-center justify-between gap-space-sm">
-      <a class="flex items-center gap-space-sm min-w-0 group" data-path="event-details" href="#event-details" aria-label="Go to Event Details">
-        <span class="material-symbols-outlined text-primary-container text-[24px] select-none transition-transform duration-200 group-hover:scale-105">nest_eco_leaf</span>
-        <div class="flex flex-col min-w-0">
-          <span class="font-headline-sm text-headline-sm text-primary truncate leading-tight tracking-tight">Thanksgiving 2026</span>
-          <span id="header-subtitle" class="font-label-sm text-label-sm text-on-surface-variant truncate uppercase tracking-wider">Event Details</span>
-        </div>
-      </a>
-      <div class="flex items-center shrink-0">
-        <a id="header-rsvp-btn" class="inline-flex items-center justify-center gap-1.5 h-10 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors duration-200 shadow-[0_2px_8px_-2px_rgba(74,38,23,0.15)] active:scale-[0.98]" data-path="rsvp-form" href="#rsvp-form">
-          <span id="header-rsvp-label">RSVP Now</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
   <!-- Main Content Area -->
-  <main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen">
+  <main class="flex flex-col relative w-full pt-safe pb-24 bg-surface min-h-screen">
     <div class="max-w-xl mx-auto w-full flex flex-col">
 
       <!-- =========================================================
@@ -214,11 +196,10 @@
           <div class="relative w-full overflow-hidden bg-surface flex flex-col items-center">
             <div class="w-full relative">
               <img alt="Thanksgiving 2026 Celebration Poster" class="w-full h-auto block object-cover object-top select-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCm0geIJfGhWtFyaG7NXarW1K9uKBKKG4G2IIoWCeCa-vAFRTLtMaYjYTBAUbouF9sIiDRu7_7IxJprA18V8BRGwP-s1m8Tky7jBMPOoIHmppMcNuK6WBqz9WY-b2vO_HOE37wTRWFvcB2_KoSo1sRUv1qSigQqeCb8YQlfU3Ys9X78dxdZ5kT2d24Xv8B44KHqNlXVNdmnz4g7Llnns70uBEY4i9TuMRZRaY2eKyma76tixXUwv61O" />
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface via-surface/60 to-transparent pointer-events-none"></div>
             </div>
           </div>
 
-          <div class="w-full px-margin-mobile -mt-6 relative z-10 flex flex-col items-center">
+          <div class="w-full px-margin-mobile mt-space-md relative z-10 flex flex-col items-center">
             <div class="w-full bg-surface-container rounded-xl p-space-md flex flex-col gap-space-sm shadow-sm">
               <div class="flex items-start gap-space-sm">
                 <div class="w-9 h-9 rounded-lg bg-primary-container/10 flex items-center justify-center shrink-0 text-primary-container">
@@ -433,7 +414,7 @@
               "We are overjoyed to open our home and hearth to each of you. Let us linger over good conversation, heartfelt gratitude, and delicious home-cooked traditions. Feel free to bundle up warmly!"
             </p>
             <div class="mt-space-xs flex items-center justify-between">
-              <span class="font-label-sm text-label-sm text-on-surface-variant">— The Henderson Family</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant">— The Odoño Family</span>
               <a class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary-container font-semibold hover:underline" data-path="potluck-sign-up" href="#potluck-sign-up">
                 <span>Claim a Potluck Dish</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -560,7 +541,7 @@
         <div class="flex flex-col gap-space-xs">
           <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">Location &amp; Directions</h1>
           <p class="font-body-md text-body-md text-on-surface-variant">
-            Everything you need for a smooth arrival at the Henderson home.
+            Everything you need for a smooth arrival at the Odoño home.
           </p>
         </div>
 
@@ -571,7 +552,7 @@
               <span class="material-symbols-outlined text-[22px]">home_pin</span>
             </div>
             <div class="flex flex-col min-w-0 flex-1">
-              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">The Henderson Residence</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">The Odoño Residence</span>
               <span class="font-title-md text-title-md text-on-surface">203 St. Jude, San Jose Village</span>
               <span class="font-body-md text-body-md text-on-surface-variant">Alabang, Muntinlupa, Metro Manila</span>
             </div>
@@ -616,7 +597,7 @@
             <div>
               <h2 class="font-title-md text-[16px] text-on-surface">Village Gate Pass</h2>
               <p class="font-body-md text-[14px] text-on-surface-variant mt-0.5">
-                At the San Jose Village main gate, let the guard know you are visiting the <strong>Henderson Residence (203 St. Jude)</strong>. Please have a valid ID ready for gate entry.
+                At the San Jose Village main gate, let the guard know you are visiting the <strong>Odoño Residence (203 St. Jude)</strong>. Please have a valid ID ready for gate entry.
               </p>
             </div>
           </div>
@@ -670,7 +651,7 @@
               <strong>Grab / Taxi Drop-Off Tip:</strong>
             </p>
             <p class="font-body-md text-[14px] text-on-surface-variant">
-              Pin <strong>"San Jose Village, Alabang"</strong> and message your driver: <em>"203 St. Jude, Henderson Residence."</em> Village security allows ride-hail drop-offs straight to the gate and doorstep.
+              Pin <strong>"San Jose Village, Alabang"</strong> and message your driver: <em>"203 St. Jude, Odoño Residence."</em> Village security allows ride-hail drop-offs straight to the gate and doorstep.
             </p>
           </div>
         </div>
@@ -768,7 +749,7 @@
             <span class="font-title-md text-[16px] font-serif">Ready to Join Us?</span>
           </div>
           <p class="font-body-md text-[14px] text-on-surface-variant">
-            If you have any other questions, include a note right in your RSVP and the Henderson family will get right back to you.
+            If you have any other questions, include a note right in your RSVP and the Odoño family will get right back to you.
           </p>
           <div class="flex gap-space-sm pt-1">
             <a data-path="rsvp-form" href="#rsvp-form" class="flex-1 py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-[13px] transition-colors">RSVP Now</a>
@@ -911,7 +892,7 @@
 
           <!-- Note to Hosts -->
           <div>
-            <label for="rsvp-note" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Note for the Hendersons (Optional)</label>
+            <label for="rsvp-note" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Note for the Odoño Family (Optional)</label>
             <textarea id="rsvp-note" rows="2" placeholder="Share a warm message or question..." class="w-full p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors resize-none"></textarea>
           </div>
 
@@ -956,7 +937,7 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        POTLUCK: 'tg2026_potluck_v1',
+        POTLUCK: 'tg2026_potluck_v2',
         RSVP: 'tg2026_rsvp_v1'
       };
 
@@ -972,14 +953,14 @@
       const ATTENDANCE_GOAL = 25;
 
       const DEFAULT_POTLUCK = [
-        { id: 'd1', dish: 'Herb-Roasted Turkey & Pan Gravy', guest: 'The Hendersons', category: 'Mains', dietary: ['Gluten-Free'], open: false, removable: false },
+        { id: 'd1', dish: 'Herb-Roasted Turkey & Pan Gravy', guest: 'The Odoño Family', category: 'Mains', dietary: ['Gluten-Free'], open: false, removable: false },
         { id: 'd2', dish: 'Honey-Glazed Roast Pork Belly', guest: 'Tito Miguel & Tita Joy', category: 'Mains', dietary: ['Nut-Free'], open: false, removable: false },
         { id: 'd3', dish: 'Garlic Mashed Potatoes & Chives', guest: 'Elena & Sam', category: 'Sides', dietary: ['Vegetarian', 'Gluten-Free'], open: false, removable: false },
         { id: 'd4', dish: 'Roasted Pumpkin & Pecan Salad', guest: '', category: 'Sides', dietary: ['Vegetarian'], open: true, removable: false },
         { id: 'd5', dish: 'Brioche Dinner Rolls & Cultured Butter', guest: 'Camille', category: 'Sides', dietary: ['Vegetarian', 'Nut-Free'], open: false, removable: false },
         { id: 'd6', dish: 'Classic Spiced Pumpkin Pie', guest: 'Lola Tessa', category: 'Desserts', dietary: ['Vegetarian'], open: false, removable: false },
         { id: 'd7', dish: 'Warm Apple Crumble or Tart', guest: '', category: 'Desserts', dietary: [], open: true, removable: false },
-        { id: 'd8', dish: 'Mulled Spiced Apple Cider', guest: 'The Hendersons', category: 'Drinks', dietary: ['Vegetarian', 'Gluten-Free', 'Nut-Free'], open: false, removable: false },
+        { id: 'd8', dish: 'Mulled Spiced Apple Cider', guest: 'The Odoño Family', category: 'Drinks', dietary: ['Vegetarian', 'Gluten-Free', 'Nut-Free'], open: false, removable: false },
         { id: 'd9', dish: 'Red Wine or Sparkling Juice', guest: '', category: 'Drinks', dietary: [], open: true, removable: false }
       ];
 
@@ -1049,9 +1030,6 @@
           sec.classList.toggle('is-active', isMatch);
         });
 
-        const subtitleEl = document.getElementById('header-subtitle');
-        if (subtitleEl) subtitleEl.textContent = VIEW_META[target].subtitle;
-
         // Update bottom nav active state
         document.querySelectorAll('#bottom-nav .nav-tab').forEach((tab) => {
           const isMatch = tab.getAttribute('data-path') === target;
@@ -1068,16 +1046,6 @@
             if (icon) icon.classList.remove('icon-filled');
           }
         });
-
-        // Subtle visual feedback on header RSVP button when on RSVP view
-        const headerRsvpBtn = document.getElementById('header-rsvp-btn');
-        if (headerRsvpBtn) {
-          if (target === 'rsvp-form') {
-            headerRsvpBtn.classList.add('ring-2', 'ring-primary/30');
-          } else {
-            headerRsvpBtn.classList.remove('ring-2', 'ring-primary/30');
-          }
-        }
 
         if (updateHash && window.location.hash !== '#' + target) {
           history.pushState(null, '', '#' + target);
@@ -1141,7 +1109,6 @@
         const confirmedEl = document.getElementById('attendance-confirmed');
         const barEl = document.getElementById('attendance-bar');
         const pctEl = document.getElementById('attendance-percent');
-        const headerLabel = document.getElementById('header-rsvp-label');
         const heroText = document.getElementById('hero-rsvp-text');
 
         if (confirmedEl) confirmedEl.textContent = `${total} Confirmed`;
@@ -1149,7 +1116,6 @@
         if (pctEl) pctEl.textContent = `${pct}% of table accounted for`;
 
         if (saved) {
-          if (headerLabel) headerLabel.textContent = saved.status === 'attending' ? 'RSVP Sent' : 'Update RSVP';
           if (heroText) heroText.textContent = saved.status === 'attending' ? `You're on the List (${saved.guests})` : 'Update Your RSVP';
         }
       }
@@ -1517,14 +1483,14 @@
         const icsContent = [
           'BEGIN:VCALENDAR',
           'VERSION:2.0',
-          'PRODID:-//Thanksgiving 2026//Henderson Family//EN',
+          'PRODID:-//Thanksgiving 2026//Odono Family//EN',
           'BEGIN:VEVENT',
-          'UID:thanksgiving-2026-henderson@event',
+          'UID:thanksgiving-2026-odono@event',
           'DTSTAMP:20261130T000000Z',
           'DTSTART:20261230T070000Z',
           'DTEND:20261230T130000Z',
           'SUMMARY:Thanksgiving 2026 — Fireside Potluck Feast',
-          'DESCRIPTION:Fireside Potluck Feast hosted by The Henderson Family. Arrival at 3:00 PM PST, Potluck Feast at 4:30 PM, Desserts & Stories at 6:00 PM. Dress code: Plaid & Sweaters.',
+          'DESCRIPTION:Fireside Potluck Feast hosted by The Odoño Family. Arrival at 3:00 PM PST, Potluck Feast at 4:30 PM, Desserts & Stories at 6:00 PM. Dress code: Plaid & Sweaters.',
           'LOCATION:203 St. Jude, San Jose Village, Alabang, Muntinlupa',
           'END:VEVENT',
           'END:VCALENDAR'
