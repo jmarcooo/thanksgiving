@@ -849,6 +849,20 @@
               <label for="rsvp-contact" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Email or Mobile Number *</label>
               <input id="rsvp-contact" type="text" required placeholder="name@example.com or +63 9XX..." class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
             </div>
+            <div>
+              <label for="rsvp-family-member" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Family Member You're Friends With *</label>
+              <select id="rsvp-family-member" required class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors">
+                <option value="" disabled selected>Select a family member...</option>
+                <option value="Wally &amp; Joji">Wally &amp; Joji</option>
+                <option value="James &amp; Hazel">James &amp; Hazel</option>
+                <option value="Jamie">Jamie</option>
+                <option value="Marco &amp; Chai">Marco &amp; Chai</option>
+                <option value="Jeanne">Jeanne</option>
+                <option value="Jan Marie">Jan Marie</option>
+                <option value="Joanna &amp; Ced">Joanna &amp; Ced</option>
+                <option value="Janis">Janis</option>
+              </select>
+            </div>
           </div>
 
           <!-- Attending-only fields -->
@@ -1407,17 +1421,19 @@
         if (data.status === 'attending') {
           if (iconEl) iconEl.textContent = 'check_circle';
           if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
+          const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
           const petText = data.pet ? ' (with your furry friend!)' : '';
           const dishText = data.dish ? ` Bringing: ${data.dish}.` : '';
           if (summaryEl) {
-            summaryEl.textContent = `Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'} for Dec 30 at 3:00 PM${petText}.${dishText}`;
+            summaryEl.textContent = `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'} for Dec 30 at 3:00 PM${petText}.${dishText}`;
           }
           if (icsBtn) icsBtn.classList.remove('hidden');
         } else {
           if (iconEl) iconEl.textContent = 'favorite';
           if (titleEl) titleEl.textContent = `We'll Miss You, ${data.name}`;
+          const friendOfText = data.familyMember ? ` (${data.familyMember}'s guest)` : '';
           if (summaryEl) {
-            summaryEl.textContent = 'Thank you for letting us know. You can update your RSVP anytime before Dec 12 if your plans change.';
+            summaryEl.textContent = `Thank you for letting us know${friendOfText}. You can update your RSVP anytime before Dec 12 if your plans change.`;
           }
           if (icsBtn) icsBtn.classList.add('hidden');
         }
@@ -1428,17 +1444,19 @@
         const status = document.querySelector('input[name="rsvp-status"]:checked')?.value || 'attending';
         const name = document.getElementById('rsvp-name').value.trim();
         const contact = document.getElementById('rsvp-contact').value.trim();
+        const familyMember = document.getElementById('rsvp-family-member').value;
         const pet = document.getElementById('rsvp-pet').checked;
         const dish = document.getElementById('rsvp-dish').value.trim();
         const dietary = document.getElementById('rsvp-dietary').value.trim();
         const note = document.getElementById('rsvp-note').value.trim();
 
-        if (!name || !contact) return;
+        if (!name || !contact || !familyMember) return;
 
         const rsvpData = {
           status,
           name,
           contact,
+          familyMember,
           guests: status === 'attending' ? guestCount : 0,
           pet: status === 'attending' ? pet : false,
           dish: status === 'attending' ? dish : '',
@@ -1476,6 +1494,7 @@
         if (saved) {
           document.getElementById('rsvp-name').value = saved.name || '';
           document.getElementById('rsvp-contact').value = saved.contact || '';
+          document.getElementById('rsvp-family-member').value = saved.familyMember || '';
           document.getElementById('rsvp-pet').checked = Boolean(saved.pet);
           document.getElementById('rsvp-dish').value = saved.dish || '';
           document.getElementById('rsvp-dietary').value = saved.dietary || '';
