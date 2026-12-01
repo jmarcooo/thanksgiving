@@ -703,21 +703,6 @@
             <a data-path="location-and-directions" href="#location-and-directions" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface border border-outline-variant/60 text-center font-label-lg text-[13px] transition-colors">View Directions</a>
           </div>
         </div>
-
-        <!-- Local Data Reset -->
-        <div class="bg-surface-container-low rounded-full p-space-md shadow-sm border border-outline-variant/40 flex flex-col gap-space-sm">
-          <div class="flex items-center gap-space-xs text-error">
-            <span class="material-symbols-outlined text-[20px]">delete_sweep</span>
-            <span class="font-title-md text-[15px] font-semibold">Manage Local Data</span>
-          </div>
-          <p class="font-body-md text-[13px] text-on-surface-variant">
-            Unlink your saved RSVP from this device (this won't delete other guests' RSVPs or potluck items).
-          </p>
-          <button type="button" id="clear-local-data-btn" class="w-full py-2.5 px-3 rounded-lg bg-error-container hover:bg-error text-on-error-container hover:text-on-error font-label-lg text-[13px] transition-colors flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
-            <span>Remove All Local Data</span>
-          </button>
-        </div>
       </section>
 
       <!-- =========================================================
@@ -757,9 +742,15 @@
               <span class="material-symbols-outlined text-[18px]">group</span>
               <span>View Guests in Attendance</span>
             </a>
-            <button type="button" id="edit-rsvp-btn" class="w-full py-2 text-on-surface-variant hover:text-primary font-label-sm text-[12px] uppercase tracking-wider transition-colors">
-              Update My RSVP
-            </button>
+            <div class="flex items-center justify-center gap-4 pt-1">
+              <button type="button" id="edit-rsvp-btn" class="py-1.5 text-on-surface-variant hover:text-primary font-label-sm text-[12px] uppercase tracking-wider transition-colors">
+                Edit This RSVP
+              </button>
+              <span class="text-outline-variant">&middot;</span>
+              <button type="button" id="new-rsvp-btn" class="py-1.5 text-primary-container hover:text-primary font-label-sm text-[12px] uppercase tracking-wider transition-colors">
+                Submit Another
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1002,21 +993,6 @@
 
     const db = isFirebaseConfigured ? getFirestore(initializeApp(firebaseConfig)) : null;
 
-    const STORAGE_KEYS = {
-      MY_RSVP_ID: 'tg2026_my_rsvp_id',
-      DEVICE_ID: 'tg2026_device_id'
-    };
-
-    function getDeviceId() {
-      let id = localStorage.getItem(STORAGE_KEYS.DEVICE_ID);
-      if (!id) {
-        id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-        localStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
-      }
-      return id;
-    }
-    const DEVICE_ID = getDeviceId();
-
     const VIEW_META = {
       'event-details': { subtitle: 'Event Details' },
       'guest-list': { subtitle: 'Guests in Attendance' },
@@ -1052,11 +1028,10 @@
       }));
     });
 
-    // Live state synced from Firestore
+    // Live state synced directly from Firestore (no localStorage)
     let liveRsvps = [];
     let potluckItems = [];
-    let myRsvpId = localStorage.getItem(STORAGE_KEYS.MY_RSVP_ID) || null;
-    let isEditingRsvp = false;
+    let sessionRsvpId = null;
 
     let activeCategory = 'All';
     let activeGuestFamily = 'All';
@@ -1096,9 +1071,9 @@
       return 0;
     }
 
-    function getMyRsvp() {
-      if (!myRsvpId) return null;
-      return liveRsvps.find((r) => r.id === myRsvpId) || null;
+    function getSessionRsvp() {
+      if (!sessionRsvpId) return null;
+      return liveRsvps.find((r) => r.id === sessionRsvpId) || null;
     }
 
     // ---------- Navigation ----------
@@ -1180,7 +1155,7 @@
           : [];
         const totalSeats = Math.max(1, Number(rsvp.guests || (1 + extras.length)));
         const primarySeats = extras.length > 0 ? Math.max(1, totalSeats - extras.length) : totalSeats;
-        const isMine = rsvp.id === myRsvpId;
+        const isMine = Boolean(sessionRsvpId && rsvp.id === sessionRsvpId);
 
         list.push({
           name: rsvp.name,
@@ -1224,11 +1199,11 @@
       const confirmedEl = document.getElementById('attendance-confirmed');
       if (confirmedEl) confirmedEl.textContent = `${totalSeats} Confirmed`;
 
-      const myRsvp = getMyRsvp();
+      const sessionRsvp = getSessionRsvp();
       const heroText = document.getElementById('hero-rsvp-text');
       if (heroText) {
-        heroText.textContent = myRsvp && myRsvp.status !== 'declined'
-          ? `You're on the List (${myRsvp.guests})`
+        heroText.textContent = sessionRsvp && sessionRsvp.status !== 'declined'
+          ? `You're on the List (${sessionRsvp.guests})`
           : 'RSVP Now (By Dec. 12)';
       }
 
@@ -1362,7 +1337,6 @@
 
       listEl.innerHTML = filtered.map((item) => {
         const badgeClass = categoryBadgeStyle(item.category);
-        const canRemove = item.createdBy === DEVICE_ID;
 
         if (item.open) {
           return `
@@ -1394,11 +1368,9 @@
                 <span>Brought by <strong>${escapeHtml(item.guest)}</strong></span>
               </p>
             </div>
-            ${canRemove ? `
-              <button type="button" data-remove-id="${escapeHtml(item.id)}" aria-label="Remove dish" class="remove-dish-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0">
-                <span class="material-symbols-outlined text-[18px]">delete</span>
-              </button>
-            ` : ''}
+            <button type="button" data-remove-id="${escapeHtml(item.id)}" data-remove-name="${escapeHtml(item.dish)}" aria-label="Remove dish" class="remove-dish-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
           </div>
         `;
       }).join('');
@@ -1485,6 +1457,8 @@
           return;
         }
         const id = removeBtn.getAttribute('data-remove-id');
+        const dishName = removeBtn.getAttribute('data-remove-name') || 'this item';
+        if (!window.confirm(`Remove "${dishName}" from the potluck menu?`)) return;
         try {
           await deleteDoc(doc(db, 'potluck', id));
           showToast('Dish removed from the menu');
@@ -1512,12 +1486,12 @@
       try {
         if (claimId) {
           await updateDoc(doc(db, 'potluck', claimId), {
-            dish, guest, category, open: false, createdBy: DEVICE_ID, updatedAt: serverTimestamp()
+            dish, guest, category, open: false, updatedAt: serverTimestamp()
           });
           showToast(`Claimed "${dish}"!`);
         } else {
           await addDoc(collection(db, 'potluck'), {
-            dish, guest, category, open: false, createdBy: DEVICE_ID, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+            dish, guest, category, open: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
           });
           showToast(`Added "${dish}" to the feast!`);
         }
@@ -1697,7 +1671,7 @@
       if (guestCount > 1 && additionalGuests.length < guestCount - 1) return;
 
       const submitBtn = rsvpForm.querySelector('button[type="submit"]');
-      const prevRsvp = getMyRsvp();
+      const prevRsvp = getSessionRsvp();
       const rsvpPayload = {
         status: 'attending',
         name,
@@ -1714,26 +1688,24 @@
 
       if (submitBtn) submitBtn.disabled = true;
       try {
-        if (myRsvpId) {
-          await setDoc(doc(db, 'rsvps', myRsvpId), rsvpPayload, { merge: true });
+        if (sessionRsvpId) {
+          await setDoc(doc(db, 'rsvps', sessionRsvpId), rsvpPayload, { merge: true });
         } else {
           const docRef = await addDoc(collection(db, 'rsvps'), {
             ...rsvpPayload,
             createdAt: serverTimestamp()
           });
-          myRsvpId = docRef.id;
-          localStorage.setItem(STORAGE_KEYS.MY_RSVP_ID, myRsvpId);
+          sessionRsvpId = docRef.id;
         }
 
         // Sync potluck dish to the live potluck collection (or remove if cleared during edit)
-        const rsvpPotluckRef = doc(db, 'potluck', `rsvp_${myRsvpId}`);
+        const rsvpPotluckRef = doc(db, 'potluck', `rsvp_${sessionRsvpId}`);
         if (dish) {
           const potluckPayload = {
             dish,
             guest: name,
             category: dishCategory,
             open: false,
-            createdBy: DEVICE_ID,
             updatedAt: serverTimestamp()
           };
           if (!prevRsvp?.dish) potluckPayload.createdAt = serverTimestamp();
@@ -1742,7 +1714,6 @@
           await deleteDoc(rsvpPotluckRef).catch(() => {});
         }
 
-        isEditingRsvp = false;
         showRsvpConfirmation(rsvpPayload);
         showToast('RSVP saved — thank you!');
       } catch (err) {
@@ -1754,8 +1725,7 @@
     });
 
     document.getElementById('edit-rsvp-btn')?.addEventListener('click', () => {
-      isEditingRsvp = true;
-      const saved = getMyRsvp();
+      const saved = getSessionRsvp();
       if (saved) {
         document.getElementById('rsvp-name').value = saved.name || '';
         document.getElementById('rsvp-contact').value = saved.contact || '';
@@ -1770,6 +1740,18 @@
       rsvpConfirm.classList.add('hidden');
       rsvpConfirm.classList.remove('flex');
       rsvpForm.classList.remove('hidden');
+    });
+
+    document.getElementById('new-rsvp-btn')?.addEventListener('click', () => {
+      sessionRsvpId = null;
+      rsvpForm?.reset();
+      guestCount = 1;
+      updateGuestDisplay([]);
+      setRsvpDishCategory('Sides');
+      rsvpConfirm.classList.add('hidden');
+      rsvpConfirm.classList.remove('flex');
+      rsvpForm.classList.remove('hidden');
+      renderGuestList();
     });
 
     // Calendar (.ics) export
@@ -1802,23 +1784,6 @@
       showToast('Calendar invite downloaded');
     });
 
-    // Reset local device link (does not wipe other guests' cloud data)
-    document.getElementById('clear-local-data-btn')?.addEventListener('click', () => {
-      if (!window.confirm('Unlink your saved RSVP from this device?')) return;
-      localStorage.removeItem(STORAGE_KEYS.MY_RSVP_ID);
-      myRsvpId = null;
-      isEditingRsvp = false;
-      rsvpForm?.reset();
-      guestCount = 1;
-      updateGuestDisplay([]);
-      setRsvpDishCategory('Sides');
-      rsvpConfirm?.classList.add('hidden');
-      rsvpConfirm?.classList.remove('flex');
-      rsvpForm?.classList.remove('hidden');
-      renderGuestList();
-      showToast('Device RSVP unlinked');
-    });
-
     // ---------- Real-Time Firestore Listeners ----------
     if (db) {
       onSnapshot(
@@ -1828,11 +1793,6 @@
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => toMillis(a.createdAt || a.updatedAt) - toMillis(b.createdAt || b.updatedAt));
           renderGuestList();
-
-          const mine = getMyRsvp();
-          if (mine && !isEditingRsvp && rsvpConfirm?.classList.contains('hidden')) {
-            showRsvpConfirmation(mine);
-          }
         },
         (err) => {
           console.error('Firestore rsvps listener error:', err);
