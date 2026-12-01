@@ -954,7 +954,7 @@
             <textarea id="rsvp-note" rows="2" placeholder="Share a warm message or question..." class="w-full p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors resize-none"></textarea>
           </div>
 
-          <button type="submit" class="w-full py-3.5 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-[0_4px_16px_rgba(128,14,19,0.25)] transition-all flex items-center justify-center gap-space-xs active:scale-[0.99]">
+          <button type="submit" id="rsvp-submit-btn" class="w-full py-3.5 px-space-md rounded-lg bg-primary-container hover:bg-primary disabled:opacity-75 disabled:cursor-not-allowed text-on-primary font-label-lg text-label-lg shadow-[0_4px_16px_rgba(128,14,19,0.25)] transition-all flex items-center justify-center gap-space-xs active:scale-[0.99]">
             <span class="material-symbols-outlined text-[18px]">send</span>
             <span>Send RSVP</span>
           </button>
@@ -1084,7 +1084,7 @@
           <button type="button" id="potluck-cancel-claim-btn" class="py-3 px-4 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-dim transition-colors">
             Cancel
           </button>
-          <button type="submit" id="potluck-submit-btn" class="flex-1 py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-sm transition-colors flex items-center justify-center gap-1.5">
+          <button type="submit" id="potluck-submit-btn" class="flex-1 py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary disabled:opacity-75 disabled:cursor-not-allowed text-on-primary font-label-lg text-label-lg shadow-sm transition-colors flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">check_circle</span>
             <span>Add to Feast Menu</span>
           </button>
@@ -1323,6 +1323,27 @@
         modal.addEventListener('click', onBackdrop);
         document.addEventListener('keydown', onKey);
       });
+    }
+
+    function setButtonSubmitting(btn, isSubmitting, { loadingText = 'Submitting...', defaultIcon = 'send', defaultText = 'Submit' } = {}) {
+      if (!btn) return;
+      const iconEl = btn.querySelector('.material-symbols-outlined');
+      const labelEl = btn.querySelector('span:last-child');
+      btn.disabled = isSubmitting;
+      btn.setAttribute('aria-busy', isSubmitting ? 'true' : 'false');
+      if (isSubmitting) {
+        if (iconEl) {
+          iconEl.textContent = 'progress_activity';
+          iconEl.classList.add('animate-spin');
+        }
+        if (labelEl) labelEl.textContent = loadingText;
+      } else {
+        if (iconEl) {
+          iconEl.textContent = defaultIcon;
+          iconEl.classList.remove('animate-spin');
+        }
+        if (labelEl) labelEl.textContent = defaultText;
+      }
     }
 
     function escapeHtml(str) {
@@ -1796,7 +1817,12 @@
       });
       if (!confirmed) return;
 
-      if (potluckSubmitBtn) potluckSubmitBtn.disabled = true;
+      const defaultPotluckText = claimId ? 'Confirm Claim' : 'Add to Feast Menu';
+      setButtonSubmitting(potluckSubmitBtn, true, {
+        loadingText: claimId ? 'Claiming...' : 'Adding Dish...',
+        defaultIcon: 'check_circle',
+        defaultText: defaultPotluckText
+      });
       try {
         if (claimId) {
           await updateDoc(doc(db, 'potluck', claimId), {
@@ -1814,7 +1840,10 @@
         console.error(err);
         showToast('Error saving dish. Please try again.');
       } finally {
-        if (potluckSubmitBtn) potluckSubmitBtn.disabled = false;
+        setButtonSubmitting(potluckSubmitBtn, false, {
+          defaultIcon: 'check_circle',
+          defaultText: defaultPotluckText
+        });
       }
     });
 
@@ -1962,6 +1991,7 @@
         summaryEl.textContent =
           `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'}${withText} for Dec 30 at 3:00 PM.${dishText}`;
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     rsvpForm?.addEventListener('submit', async (e) => {
@@ -2003,7 +2033,7 @@
       });
       if (!confirmed) return;
 
-      const submitBtn = rsvpForm.querySelector('button[type="submit"]');
+      const submitBtn = document.getElementById('rsvp-submit-btn') || rsvpForm.querySelector('button[type="submit"]');
       const prevRsvp = getSessionRsvp();
       const rsvpPayload = {
         status: 'attending',
@@ -2019,7 +2049,11 @@
         updatedAt: serverTimestamp()
       };
 
-      if (submitBtn) submitBtn.disabled = true;
+      setButtonSubmitting(submitBtn, true, {
+        loadingText: isEdit ? 'Updating RSVP...' : 'Submitting RSVP...',
+        defaultIcon: 'send',
+        defaultText: 'Send RSVP'
+      });
       try {
         if (isEdit) {
           await setDoc(doc(db, 'rsvps', sessionRsvpId), rsvpPayload, { merge: true });
@@ -2053,7 +2087,10 @@
         console.error(err);
         showToast('Error saving RSVP. Please try again.');
       } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        setButtonSubmitting(submitBtn, false, {
+          defaultIcon: 'send',
+          defaultText: 'Send RSVP'
+        });
       }
     });
 
