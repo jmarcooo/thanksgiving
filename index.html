@@ -1094,13 +1094,13 @@
   </div>
 
   <!-- Reusable Confirmation Modal (works reliably in mobile in-app browsers) -->
-  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-[70] bg-inverse-surface/50 backdrop-blur-sm items-end sm:items-center justify-center p-4">
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-[70] bg-inverse-surface/50 backdrop-blur-sm items-center justify-center p-4">
     <div class="w-full max-w-sm bg-surface rounded-full p-space-md shadow-xl border border-outline-variant/40 flex flex-col gap-space-sm">
-      <div id="confirm-modal-header" class="flex items-center gap-space-xs text-error">
+      <div id="confirm-modal-header" class="flex items-center justify-center gap-space-xs text-error text-center">
         <span id="confirm-modal-icon" class="material-symbols-outlined text-[22px]">warning</span>
         <h2 id="confirm-modal-title" class="font-headline-sm text-[20px] text-primary font-serif">Confirm Action</h2>
       </div>
-      <p id="confirm-modal-message" class="font-body-md text-[14px] text-on-surface-variant leading-relaxed"></p>
+      <p id="confirm-modal-message" class="font-body-md text-[14px] text-on-surface-variant leading-relaxed text-center"></p>
       <div id="confirm-modal-details" class="hidden flex-col gap-1.5 bg-surface-container-low rounded-xl px-3.5 py-2.5 border border-outline-variant/40 text-[13px] text-on-surface"></div>
       <div class="flex items-center gap-2 pt-1">
         <button type="button" id="confirm-modal-cancel-btn" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-[13px] hover:bg-surface-dim transition-colors">
