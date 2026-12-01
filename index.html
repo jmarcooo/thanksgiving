@@ -289,7 +289,7 @@
                 <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
                 <span class="font-title-md text-title-md text-on-surface font-serif">Table Attendance</span>
               </div>
-              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">12 Confirmed</span>
+              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">14 Confirmed</span>
             </div>
             <div class="h-px w-full bg-secondary/15"></div>
             <a data-path="guest-list" href="#guest-list" class="flex items-center justify-between pt-0.5 font-label-lg text-[13px] text-secondary hover:text-on-secondary-fixed-variant transition-colors group">
@@ -508,8 +508,8 @@
           <!-- Embedded Map -->
           <div class="w-full h-52 rounded-xl overflow-hidden bg-surface-container-high border border-outline-variant/40 relative">
             <iframe
-              title="Map of San Jose Village, Alabang, Muntinlupa"
-              src="https://www.google.com/maps?q=San+Jose+Village,+Alabang,+Muntinlupa&amp;output=embed"
+              title="Exact Venue Map — 203 St. Jude, San Jose Village, Alabang, Muntinlupa"
+              src="https://www.google.com/maps?q=14.4290643,121.0339579&amp;z=18&amp;output=embed"
               class="w-full h-full border-0"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
@@ -519,11 +519,11 @@
 
           <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-space-sm">
-            <a href="https://www.google.com/maps/search/?api=1&query=203+St.+Jude,+San+Jose+Village,+Alabang,+Muntinlupa" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+            <a href="https://maps.app.goo.gl/5Lk1ShaLJLyN8AVNA" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] flex items-center justify-center gap-1.5 transition-colors shadow-sm">
               <span class="material-symbols-outlined text-[18px]">directions</span>
               <span>Google Maps</span>
             </a>
-            <a href="https://waze.com/ul?q=San%20Jose%20Village%20Alabang%20Muntinlupa&navigate=yes" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-[13px] flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+            <a href="https://waze.com/ul?ll=14.4290643,121.0339579&amp;navigate=yes" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-[13px] flex items-center justify-center gap-1.5 transition-colors shadow-sm">
               <span class="material-symbols-outlined text-[18px]">navigation</span>
               <span>Open in Waze</span>
             </a>
@@ -874,7 +874,7 @@
               <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
               <span class="font-title-md text-title-md text-on-surface font-serif">Confirmed Headcount</span>
             </div>
-            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">12 Confirmed</span>
+            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">14 Confirmed</span>
           </div>
           <span id="guestlist-groups-label" class="font-label-sm text-label-sm text-on-surface-variant">8 family circles represented</span>
         </div>
@@ -1002,14 +1002,20 @@
         'Janis'
       ];
 
-      const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) =>
-        group.split('&').map((part) => ({
-          name: part.trim(),
+      const EXTRA_FAMILY_GUESTS = {
+        'James & Hazel': ['Jia', 'Xavi']
+      };
+
+      const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) => {
+        const baseNames = group.split('&').map((part) => part.trim());
+        const extraNames = EXTRA_FAMILY_GUESTS[group] || [];
+        return [...baseNames, ...extraNames].map((name) => ({
+          name,
           familyMember: group,
           seats: 1,
           isFamily: true
-        }))
-      );
+        }));
+      });
 
       const BASE_ATTENDANCE = DEFAULT_FAMILY_GUESTS.reduce((sum, g) => sum + g.seats, 0);
 
