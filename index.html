@@ -811,32 +811,11 @@
 
         <!-- Interactive RSVP Form -->
         <form id="rsvp-form" class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-space-md">
-          <!-- Attendance Toggle -->
-          <div>
-            <span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1.5">Will you join us?</span>
-            <div class="grid grid-cols-2 gap-space-sm">
-              <label class="cursor-pointer">
-                <input type="radio" name="rsvp-status" value="attending" checked class="peer sr-only" />
-                <div class="py-3 px-3 rounded-xl border border-outline-variant/60 bg-surface-container-lowest text-center font-label-lg text-[13px] text-on-surface-variant peer-checked:bg-secondary/15 peer-checked:border-secondary peer-checked:text-secondary transition-all flex items-center justify-center gap-1.5">
-                  <span class="material-symbols-outlined text-[18px]">celebration</span>
-                  <span>Joyfully Accepts</span>
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="rsvp-status" value="declined" class="peer sr-only" />
-                <div class="py-3 px-3 rounded-xl border border-outline-variant/60 bg-surface-container-lowest text-center font-label-lg text-[13px] text-on-surface-variant peer-checked:bg-primary-container/10 peer-checked:border-primary-container peer-checked:text-primary-container transition-all flex items-center justify-center gap-1.5">
-                  <span class="material-symbols-outlined text-[18px]">sentiment_sad</span>
-                  <span>Regretfully Declines</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
           <!-- Name & Contact -->
           <div class="flex flex-col gap-space-sm">
             <div>
               <label for="rsvp-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Full Name *</label>
-              <input id="rsvp-name" type="text" required placeholder="Your name or family name" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+              <input id="rsvp-name" type="text" required placeholder="Your full name" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
             </div>
             <div>
               <label for="rsvp-contact" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Email or Mobile Number *</label>
@@ -858,9 +837,8 @@
             </div>
           </div>
 
-          <!-- Attending-only fields -->
-          <div id="rsvp-attending-fields" class="flex flex-col gap-space-md">
-            <!-- Guest Count Stepper -->
+          <!-- Guest Count Stepper & Additional Guest Names -->
+          <div class="flex flex-col gap-space-sm">
             <div class="flex items-center justify-between bg-surface-container-lowest rounded-xl px-3.5 py-2.5 border border-outline-variant/60">
               <div>
                 <span class="font-title-md text-[15px] text-on-surface block leading-tight">Party Size</span>
@@ -870,38 +848,39 @@
                 <button type="button" id="guest-minus" aria-label="Decrease guest count" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center transition-colors">
                   <span class="material-symbols-outlined text-[18px]">remove</span>
                 </button>
-                <span id="guest-count-display" class="font-headline-sm text-headline-sm text-primary font-serif w-6 text-center select-none">2</span>
+                <span id="guest-count-display" class="font-headline-sm text-headline-sm text-primary font-serif w-6 text-center select-none">1</span>
                 <button type="button" id="guest-plus" aria-label="Increase guest count" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center transition-colors">
                   <span class="material-symbols-outlined text-[18px]">add</span>
                 </button>
               </div>
             </div>
+            <div id="additional-guests-container" class="hidden flex-col gap-2"></div>
+          </div>
 
-            <!-- Optional Potluck / Drinks Contribution -->
-            <div class="flex flex-col gap-2">
-              <label for="rsvp-dish" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Potluck / Drinks Contribution (Optional)</label>
-              <div class="flex flex-wrap gap-1.5" id="rsvp-dish-category-pills" role="radiogroup" aria-label="Contribution category">
-                <button type="button" data-rsvp-category="Mains" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
-                  <span>Mains</span>
-                </button>
-                <button type="button" data-rsvp-category="Sides" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-primary text-on-primary border border-primary transition-colors">
-                  <span>Sides</span>
-                </button>
-                <button type="button" data-rsvp-category="Desserts" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
-                  <span>Desserts</span>
-                </button>
-                <button type="button" data-rsvp-category="Drinks / Booze" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
-                  <span>Drinks / Booze</span>
-                </button>
-              </div>
-              <input id="rsvp-dish" type="text" placeholder="e.g. Baked Mac &amp; Cheese (adds to Potluck menu)" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+          <!-- Optional Potluck / Drinks Contribution -->
+          <div class="flex flex-col gap-2">
+            <label for="rsvp-dish" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Potluck / Drinks Contribution (Optional)</label>
+            <div class="flex flex-wrap gap-1.5" id="rsvp-dish-category-pills" role="radiogroup" aria-label="Contribution category">
+              <button type="button" data-rsvp-category="Mains" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
+                <span>Mains</span>
+              </button>
+              <button type="button" data-rsvp-category="Sides" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-primary text-on-primary border border-primary transition-colors">
+                <span>Sides</span>
+              </button>
+              <button type="button" data-rsvp-category="Desserts" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
+                <span>Desserts</span>
+              </button>
+              <button type="button" data-rsvp-category="Drinks / Booze" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
+                <span>Drinks / Booze</span>
+              </button>
             </div>
+            <input id="rsvp-dish" type="text" placeholder="e.g. Baked Mac &amp; Cheese (adds to Potluck menu)" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+          </div>
 
-            <!-- Dietary Restrictions -->
-            <div>
-              <label for="rsvp-dietary" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Dietary Notes / Allergies (Optional)</label>
-              <input id="rsvp-dietary" type="text" placeholder="e.g. Nut allergy, vegetarian" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
-            </div>
+          <!-- Dietary Restrictions -->
+          <div>
+            <label for="rsvp-dietary" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Dietary Notes / Allergies (Optional)</label>
+            <input id="rsvp-dietary" type="text" placeholder="e.g. Nut allergy, vegetarian" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
           </div>
 
           <!-- Note to Hosts -->
@@ -1070,7 +1049,7 @@
       let activeCategory = 'All';
       let activeGuestFamily = 'All';
       let rsvpDishCategory = 'Sides';
-      let guestCount = 2;
+      let guestCount = 1;
       let toastTimer = null;
 
       // ---------- Helpers ----------
@@ -1212,14 +1191,32 @@
       function getAllAttendingGuests() {
         const list = PLACEHOLDER_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
         const saved = loadRsvp();
-        if (saved && saved.status === 'attending' && saved.name) {
-          list.unshift({
-            name: saved.name,
-            familyMember: saved.familyMember || FAMILY_MEMBERS[0],
-            seats: Math.max(1, Number(saved.guests || 1)),
-            dish: saved.dish || '',
-            isUserRsvp: true
-          });
+        if (saved && saved.status !== 'declined' && saved.name) {
+          const fam = saved.familyMember || FAMILY_MEMBERS[0];
+          const extras = Array.isArray(saved.additionalGuests)
+            ? saved.additionalGuests.map((n) => String(n).trim()).filter(Boolean)
+            : [];
+          const totalSeats = Math.max(1, Number(saved.guests || (1 + extras.length)));
+          const primarySeats = extras.length > 0 ? Math.max(1, totalSeats - extras.length) : totalSeats;
+
+          const partyEntries = [
+            {
+              name: saved.name,
+              familyMember: fam,
+              seats: primarySeats,
+              dish: saved.dish || '',
+              isUserRsvp: true
+            },
+            ...extras.map((extraName) => ({
+              name: extraName,
+              familyMember: fam,
+              seats: 1,
+              dish: '',
+              isUserRsvp: true
+            }))
+          ];
+
+          list.unshift(...partyEntries);
         }
         return list;
       }
@@ -1574,8 +1571,8 @@
       // ---------- RSVP Form ----------
       const rsvpForm = document.getElementById('rsvp-form');
       const rsvpConfirm = document.getElementById('rsvp-confirmation');
-      const attendingFields = document.getElementById('rsvp-attending-fields');
       const guestDisplay = document.getElementById('guest-count-display');
+      const additionalGuestsContainer = document.getElementById('additional-guests-container');
       const rsvpDishInput = document.getElementById('rsvp-dish');
 
       const RSVP_DISH_PLACEHOLDERS = {
@@ -1608,8 +1605,51 @@
         rsvpDishInput?.focus();
       });
 
-      function updateGuestDisplay() {
+      function renderAdditionalGuestInputs(prefillValues) {
+        if (!additionalGuestsContainer) return;
+        const extraCount = Math.max(0, guestCount - 1);
+
+        // Preserve any values already typed unless prefillValues is explicitly passed
+        const currentValues = Array.isArray(prefillValues)
+          ? prefillValues
+          : Array.from(additionalGuestsContainer.querySelectorAll('.additional-guest-input')).map((el) => el.value);
+
+        if (extraCount === 0) {
+          additionalGuestsContainer.innerHTML = '';
+          additionalGuestsContainer.classList.add('hidden');
+          additionalGuestsContainer.classList.remove('flex');
+          return;
+        }
+
+        additionalGuestsContainer.classList.remove('hidden');
+        additionalGuestsContainer.classList.add('flex');
+
+        const heading = extraCount === 1 ? 'Additional Guest Name *' : 'Additional Guest Names *';
+        const inputsHtml = Array.from({ length: extraCount }, (_, idx) => {
+          const val = currentValues[idx] ? escapeHtml(currentValues[idx]) : '';
+          const guestNum = idx + 2;
+          return `
+            <input
+              type="text"
+              required
+              data-guest-index="${idx}"
+              value="${val}"
+              placeholder="Full name of guest #${guestNum}"
+              aria-label="Full name of guest #${guestNum}"
+              class="additional-guest-input w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors"
+            />
+          `;
+        }).join('');
+
+        additionalGuestsContainer.innerHTML = `
+          <span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">${heading}</span>
+          ${inputsHtml}
+        `;
+      }
+
+      function updateGuestDisplay(prefillValues) {
         if (guestDisplay) guestDisplay.textContent = String(guestCount);
+        renderAdditionalGuestInputs(prefillValues);
       }
 
       document.getElementById('guest-minus')?.addEventListener('click', () => {
@@ -1626,16 +1666,6 @@
         }
       });
 
-      document.querySelectorAll('input[name="rsvp-status"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
-          const isAttending = document.querySelector('input[name="rsvp-status"]:checked')?.value === 'attending';
-          if (attendingFields) {
-            attendingFields.classList.toggle('hidden', !isAttending);
-            attendingFields.classList.toggle('flex', isAttending);
-          }
-        });
-      });
-
       function showRsvpConfirmation(data) {
         if (!rsvpForm || !rsvpConfirm) return;
         rsvpForm.classList.add('hidden');
@@ -1647,56 +1677,52 @@
         const iconEl = document.getElementById('rsvp-confirm-icon');
         const icsBtn = document.getElementById('download-ics-btn');
 
-        if (data.status === 'attending') {
-          if (iconEl) iconEl.textContent = 'check_circle';
-          if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
-          const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
-          const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
-          const dishText = data.dish ? ` Bringing: ${data.dish}${dishCatLabel}.` : '';
-          if (summaryEl) {
-            summaryEl.textContent = `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'} for Dec 30 at 3:00 PM.${dishText}`;
-          }
-          if (icsBtn) icsBtn.classList.remove('hidden');
-        } else {
-          if (iconEl) iconEl.textContent = 'favorite';
-          if (titleEl) titleEl.textContent = `We'll Miss You, ${data.name}`;
-          const friendOfText = data.familyMember ? ` (${data.familyMember}'s guest)` : '';
-          if (summaryEl) {
-            summaryEl.textContent = `Thank you for letting us know${friendOfText}. You can update your RSVP anytime before Dec 12 if your plans change.`;
-          }
-          if (icsBtn) icsBtn.classList.add('hidden');
+        if (iconEl) iconEl.textContent = 'check_circle';
+        if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
+        const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
+        const extras = Array.isArray(data.additionalGuests) ? data.additionalGuests.filter(Boolean) : [];
+        const withText = extras.length > 0 ? ` (with ${extras.join(', ')})` : '';
+        const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
+        const dishText = data.dish ? ` Bringing: ${data.dish}${dishCatLabel}.` : '';
+        if (summaryEl) {
+          summaryEl.textContent = `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'}${withText} for Dec 30 at 3:00 PM.${dishText}`;
         }
+        if (icsBtn) icsBtn.classList.remove('hidden');
       }
 
       rsvpForm?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const status = document.querySelector('input[name="rsvp-status"]:checked')?.value || 'attending';
         const name = document.getElementById('rsvp-name').value.trim();
         const contact = document.getElementById('rsvp-contact').value.trim();
         const familyMember = document.getElementById('rsvp-family-member').value;
+        const additionalGuests = Array.from(document.querySelectorAll('#additional-guests-container .additional-guest-input'))
+          .map((el) => el.value.trim())
+          .filter(Boolean);
         const dish = document.getElementById('rsvp-dish').value.trim();
         const dishCategory = rsvpDishCategory;
         const dietary = document.getElementById('rsvp-dietary').value.trim();
         const note = document.getElementById('rsvp-note').value.trim();
 
         if (!name || !contact || !familyMember) return;
+        if (guestCount > 1 && additionalGuests.length < guestCount - 1) return;
 
         const rsvpData = {
-          status,
+          status: 'attending',
           name,
           contact,
           familyMember,
-          guests: status === 'attending' ? guestCount : 0,
-          dish: status === 'attending' ? dish : '',
-          dishCategory: status === 'attending' && dish ? dishCategory : '',
-          dietary: status === 'attending' ? dietary : '',
+          guests: guestCount,
+          additionalGuests,
+          dish,
+          dishCategory: dish ? dishCategory : '',
+          dietary,
           note
         };
 
         saveRsvp(rsvpData);
 
-        // If attending and they specified a potluck/drinks item not yet on the list, add it automatically
-        if (status === 'attending' && dish) {
+        // If they specified a potluck/drinks item not yet on the list, add it automatically
+        if (dish) {
           const exists = potluckItems.some((item) => item.dish.toLowerCase() === dish.toLowerCase() && item.guest.toLowerCase() === name.toLowerCase());
           if (!exists) {
             potluckItems.unshift({
@@ -1728,13 +1754,8 @@
           setRsvpDishCategory(saved.dishCategory || 'Sides');
           document.getElementById('rsvp-dietary').value = saved.dietary || '';
           document.getElementById('rsvp-note').value = saved.note || '';
-          guestCount = saved.guests > 0 ? saved.guests : 2;
-          updateGuestDisplay();
-          const radio = document.querySelector(`input[name="rsvp-status"][value="${saved.status}"]`);
-          if (radio) {
-            radio.checked = true;
-            radio.dispatchEvent(new Event('change'));
-          }
+          guestCount = saved.guests > 0 ? saved.guests : 1;
+          updateGuestDisplay(Array.isArray(saved.additionalGuests) ? saved.additionalGuests : []);
         }
         rsvpConfirm.classList.add('hidden');
         rsvpConfirm.classList.remove('flex');
