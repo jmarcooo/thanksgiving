@@ -180,6 +180,29 @@
     #toast-banner {
       transition: opacity 220ms ease, transform 220ms ease;
     }
+    @keyframes photoMarquee {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+    .photo-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: photoMarquee 32s linear infinite;
+      will-change: transform;
+    }
+    .photo-marquee-wrap:hover .photo-marquee-track,
+    .photo-marquee-track.is-paused {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .photo-marquee-track {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
@@ -422,58 +445,106 @@
           </div>
         </div>
 
-        <!-- Order of the Evening -->
+        <!-- Order of the Evening (Collapsible) -->
         <div class="px-margin-mobile mt-space-lg">
-          <div class="bg-surface-container-low rounded-full p-space-md shadow-sm">
-            <div class="flex items-center gap-space-xs mb-space-md">
-              <span class="material-symbols-outlined text-primary-container text-[22px]">schedule</span>
-              <h2 class="font-headline-sm text-headline-sm text-primary font-serif">Order of the Evening</h2>
+          <div id="order-of-evening-card" class="faq-item bg-surface-container-low rounded-full shadow-sm overflow-hidden" data-open="false">
+            <button type="button" id="order-of-evening-toggle" aria-expanded="false" aria-controls="order-of-evening-panel" class="w-full p-space-md flex items-center justify-between gap-space-sm text-left">
+              <div class="flex items-center gap-space-xs min-w-0">
+                <span class="material-symbols-outlined text-primary-container text-[22px] shrink-0">schedule</span>
+                <div class="min-w-0">
+                  <h2 class="font-headline-sm text-headline-sm text-primary font-serif leading-tight">Order of the Evening</h2>
+                  <span class="font-label-sm text-[11px] text-on-surface-variant block">3:00 PM – Late &middot; Tap to view schedule</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined faq-chevron text-primary-container shrink-0">expand_more</span>
+            </button>
+            <div id="order-of-evening-panel" class="faq-answer">
+              <div class="px-space-md pb-space-md">
+                <div class="pt-space-sm border-t border-outline-variant/40 flex flex-col gap-space-md relative">
+                  <div class="flex gap-space-sm relative">
+                    <div class="flex flex-col items-center shrink-0">
+                      <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[12px] font-bold shadow-sm">1</div>
+                      <div class="w-0.5 h-full bg-outline-variant/50 mt-1"></div>
+                    </div>
+                    <div class="flex flex-col pb-space-sm min-w-0">
+                      <div class="flex items-baseline gap-space-xs">
+                        <span class="font-label-lg text-label-lg font-bold text-primary">3:00 PM</span>
+                        <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Arrival &amp; Welcomes</span>
+                      </div>
+                      <p class="font-body-md text-body-md text-on-surface mt-0.5">
+                        Cozy welcome with warm spiced cider, garden bench greetings, and settling in around the outdoor hearth.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex gap-space-sm relative">
+                    <div class="flex flex-col items-center shrink-0">
+                      <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[12px] font-bold shadow-sm">2</div>
+                      <div class="w-0.5 h-full bg-outline-variant/50 mt-1"></div>
+                    </div>
+                    <div class="flex flex-col pb-space-sm min-w-0">
+                      <div class="flex items-baseline gap-space-xs">
+                        <span class="font-label-lg text-label-lg font-bold text-secondary">4:30 PM</span>
+                        <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">The Potluck Feast</span>
+                      </div>
+                      <p class="font-body-md text-body-md text-on-surface mt-0.5">
+                        Gathering around the long timber table for heartfelt thanksgiving toasts, blessings, and passing the banquet dishes.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex gap-space-sm relative">
+                    <div class="flex flex-col items-center shrink-0">
+                      <div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center text-[12px] font-bold shadow-sm">3</div>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                      <div class="flex items-baseline gap-space-xs">
+                        <span class="font-label-lg text-label-lg font-bold text-tertiary-container">6:00 PM</span>
+                        <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Desserts &amp; Stories</span>
+                      </div>
+                      <p class="font-body-md text-body-md text-on-surface mt-0.5">
+                        Autumn pies, hot cocoa, storytelling under twinkle lights, acoustic holiday tunes, and parlor board games.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="flex flex-col gap-space-md relative">
-              <div class="flex gap-space-sm relative">
-                <div class="flex flex-col items-center shrink-0">
-                  <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[12px] font-bold shadow-sm">1</div>
-                  <div class="w-0.5 h-full bg-outline-variant/50 mt-1"></div>
-                </div>
-                <div class="flex flex-col pb-space-sm min-w-0">
-                  <div class="flex items-baseline gap-space-xs">
-                    <span class="font-label-lg text-label-lg font-bold text-primary">3:00 PM</span>
-                    <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Arrival &amp; Welcomes</span>
-                  </div>
-                  <p class="font-body-md text-body-md text-on-surface mt-0.5">
-                    Cozy welcome with warm spiced cider, garden bench greetings, and settling in around the outdoor hearth.
-                  </p>
+          </div>
+        </div>
+
+        <!-- Memories Through the Years (Moving Photo Carousel) -->
+        <div class="px-margin-mobile mt-space-lg">
+          <div class="bg-surface-container-low rounded-full py-space-md shadow-sm flex flex-col gap-space-sm overflow-hidden">
+            <div class="px-space-md flex items-center justify-between gap-space-xs">
+              <div class="flex items-center gap-space-xs min-w-0">
+                <span class="material-symbols-outlined text-primary-container text-[22px] shrink-0">photo_library</span>
+                <div class="min-w-0">
+                  <h2 class="font-headline-sm text-headline-sm text-primary font-serif leading-tight">Through the Years</h2>
+                  <span class="font-label-sm text-[11px] text-on-surface-variant block">Moments from our annual gatherings</span>
                 </div>
               </div>
-              <div class="flex gap-space-sm relative">
-                <div class="flex flex-col items-center shrink-0">
-                  <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[12px] font-bold shadow-sm">2</div>
-                  <div class="w-0.5 h-full bg-outline-variant/50 mt-1"></div>
-                </div>
-                <div class="flex flex-col pb-space-sm min-w-0">
-                  <div class="flex items-baseline gap-space-xs">
-                    <span class="font-label-lg text-label-lg font-bold text-secondary">4:30 PM</span>
-                    <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">The Potluck Feast</span>
-                  </div>
-                  <p class="font-body-md text-body-md text-on-surface mt-0.5">
-                    Gathering around the long timber table for heartfelt thanksgiving toasts, blessings, and passing the banquet dishes.
-                  </p>
-                </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="carousel-pause-btn" aria-label="Pause photo carousel" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">pause</span>
+                </button>
+                <a data-path="photo-gallery" href="#photo-gallery" class="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-lg bg-primary-container/10 hover:bg-primary-container/15 text-primary-container font-label-sm text-[11px] uppercase tracking-wider transition-colors">
+                  <span>View All</span>
+                  <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                </a>
               </div>
-              <div class="flex gap-space-sm relative">
-                <div class="flex flex-col items-center shrink-0">
-                  <div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center text-[12px] font-bold shadow-sm">3</div>
-                </div>
-                <div class="flex flex-col min-w-0">
-                  <div class="flex items-baseline gap-space-xs">
-                    <span class="font-label-lg text-label-lg font-bold text-tertiary-container">6:00 PM</span>
-                    <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Desserts &amp; Stories</span>
-                  </div>
-                  <p class="font-body-md text-body-md text-on-surface mt-0.5">
-                    Autumn pies, hot cocoa, storytelling under twinkle lights, acoustic holiday tunes, and parlor board games.
-                  </p>
-                </div>
-              </div>
+            </div>
+
+            <!-- Moving Filmstrip Track -->
+            <div class="photo-marquee-wrap relative w-full overflow-hidden py-1" aria-label="Moving carousel of Thanksgiving memories across the years">
+              <div id="details-photo-carousel-track" class="photo-marquee-track gap-3 px-3"></div>
+            </div>
+
+            <!-- View All Action Bar -->
+            <div class="px-space-md pt-0.5">
+              <a data-path="photo-gallery" href="#photo-gallery" class="w-full py-2.5 px-space-md rounded-lg bg-surface-container-lowest hover:bg-surface border border-outline-variant/60 text-primary font-label-lg text-[13px] transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary-container">collections</span>
+                <span id="carousel-view-all-label">Explore Full Photo Gallery</span>
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
             </div>
           </div>
         </div>
@@ -1042,6 +1113,40 @@
         </div>
       </section>
 
+      <!-- =========================================================
+           VIEW 7: PHOTO GALLERY (THROUGH THE YEARS)
+      ========================================================== -->
+      <section id="view-photo-gallery" data-view="photo-gallery" class="view-section flex-col w-full px-margin-mobile pt-space-lg pb-8 gap-space-lg">
+        <div class="flex flex-col items-start gap-space-sm">
+          <a data-path="event-details" href="#event-details" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Back to Details</span>
+          </a>
+          <div class="w-full flex items-end justify-between gap-space-sm">
+            <div>
+              <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">Through the Years</h1>
+              <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                Five years of gratitude, laughter, and shared tables.
+              </p>
+            </div>
+            <span id="gallery-photo-count" class="inline-flex items-center px-2.5 py-1 rounded-[9999px] bg-secondary-container/70 border border-secondary/20 text-secondary font-label-sm text-[11px] font-semibold shrink-0"></span>
+          </div>
+        </div>
+
+        <!-- Year Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="gallery-year-filters" role="tablist" aria-label="Filter photos by year">
+          <button type="button" data-year="All" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] uppercase tracking-wider bg-primary text-on-primary shrink-0 transition-colors">All Years</button>
+          <button type="button" data-year="2025" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2025</button>
+          <button type="button" data-year="2024" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2024</button>
+          <button type="button" data-year="2023" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2023</button>
+          <button type="button" data-year="2022" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2022</button>
+          <button type="button" data-year="2026" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2026</button>
+        </div>
+
+        <!-- Photo Grid Container (Grouped by Year or Filtered) -->
+        <div id="photo-gallery-container" class="flex flex-col gap-space-lg"></div>
+      </section>
+
     </div>
   </main>
 
@@ -1106,6 +1211,32 @@
           Confirm
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" class="hidden fixed inset-0 z-[75] bg-inverse-surface/90 backdrop-blur-md flex-col items-center justify-center p-4">
+    <div class="w-full max-w-lg flex items-center justify-between gap-2 pb-3 text-inverse-on-surface">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="lightbox-year-badge" class="px-2.5 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[11px] uppercase tracking-wider shrink-0"></span>
+        <span id="lightbox-counter" class="font-label-sm text-[12px] text-inverse-on-surface/80"></span>
+      </div>
+      <button type="button" id="lightbox-close-btn" aria-label="Close photo viewer" class="w-9 h-9 rounded-[9999px] bg-surface/15 hover:bg-surface/25 text-inverse-on-surface flex items-center justify-center transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <div class="relative w-full max-w-lg flex items-center justify-center">
+      <button type="button" id="lightbox-prev-btn" aria-label="Previous photo" class="absolute left-2 z-10 w-9 h-9 rounded-[9999px] bg-inverse-surface/70 hover:bg-inverse-surface text-inverse-on-surface flex items-center justify-center transition-colors shadow-md">
+        <span class="material-symbols-outlined text-[22px]">chevron_left</span>
+      </button>
+      <img id="lightbox-img" src="" alt="" class="w-full max-h-[68vh] object-contain rounded-xl bg-surface-container-low shadow-2xl select-none" />
+      <button type="button" id="lightbox-next-btn" aria-label="Next photo" class="absolute right-2 z-10 w-9 h-9 rounded-[9999px] bg-inverse-surface/70 hover:bg-inverse-surface text-inverse-on-surface flex items-center justify-center transition-colors shadow-md">
+        <span class="material-symbols-outlined text-[22px]">chevron_right</span>
+      </button>
+    </div>
+    <div class="w-full max-w-lg pt-3 text-center text-inverse-on-surface">
+      <p id="lightbox-title" class="font-headline-sm text-[19px] font-serif leading-snug"></p>
+      <p id="lightbox-caption" class="font-body-md text-[13px] text-inverse-on-surface/80 mt-0.5"></p>
     </div>
   </div>
 
@@ -1174,7 +1305,8 @@
       'potluck-sign-up': { subtitle: 'Potluck Sign-Up' },
       'location-and-directions': { subtitle: 'Directions' },
       'frequently-asked-questions': { subtitle: 'Event FAQ' },
-      'rsvp-form': { subtitle: 'RSVP' }
+      'rsvp-form': { subtitle: 'RSVP' },
+      'photo-gallery': { subtitle: 'Through the Years' }
     };
 
     const FAMILY_MEMBERS = [
@@ -2276,6 +2408,273 @@
         if (btnLabel) btnLabel.textContent = 'Wipe All Data';
       }
     });
+
+    // ---------- Collapsible Order of the Evening ----------
+    const orderEveningCard = document.getElementById('order-of-evening-card');
+    const orderEveningToggle = document.getElementById('order-of-evening-toggle');
+    orderEveningToggle?.addEventListener('click', () => {
+      if (!orderEveningCard) return;
+      const nextOpen = orderEveningCard.getAttribute('data-open') !== 'true';
+      orderEveningCard.setAttribute('data-open', nextOpen ? 'true' : 'false');
+      orderEveningToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    });
+
+    // ---------- Photo Memories Across the Years (Carousel, Gallery & Lightbox) ----------
+    const GALLERY_YEAR_META = {
+      '2025': { edition: '4th Annual Thanksgiving', bg: '#efe8df', accent: '#800e13', accentSoft: '#e5d5c8' },
+      '2024': { edition: '3rd Annual Thanksgiving', bg: '#eaecde', accent: '#5d6044', accentSoft: '#d7dac6' },
+      '2023': { edition: '2nd Annual Thanksgiving', bg: '#f3e7e5', accent: '#8b181a', accentSoft: '#e6cfcc' },
+      '2022': { edition: '1st Annual Thanksgiving', bg: '#e9eef2', accent: '#35536e', accentSoft: '#d2dde6' },
+      '2026': { edition: '5th Annual Thanksgiving', bg: '#f4ede2', accent: '#653000', accentSoft: '#e5d7c3' }
+    };
+
+    // Replace empty `url` values with your actual photo URLs (e.g. Imgur links or `photos/2025-1.jpg`)
+    const GALLERY_PHOTOS = [
+      { id: '2025-1', year: '2025', title: 'Full Table & Toasts', caption: 'Raising a glass together at our 4th annual year-end feast', url: '' },
+      { id: '2025-2', year: '2025', title: 'Games & Big Laughs', caption: 'Late-night friendly challenges and appreciation prizes', url: '' },
+      { id: '2024-1', year: '2024', title: 'The Potluck Spread', caption: 'Home-cooked favorites and sweet treats shared around the table', url: '' },
+      { id: '2024-2', year: '2024', title: 'Family & Friends Portrait', caption: 'Everyone gathered under the warm holiday lights', url: '' },
+      { id: '2023-1', year: '2023', title: 'Stories After Dinner', caption: 'Cozy conversations, dessert plates, and warm holiday tunes', url: '' },
+      { id: '2023-2', year: '2023', title: 'Evening Cheers', caption: 'Celebrating the friendships that made 2023 unforgettable', url: '' },
+      { id: '2022-1', year: '2022', title: 'Where It All Began', caption: 'Our very first year-end Thanksgiving gathering together', url: '' },
+      { id: '2022-2', year: '2022', title: 'First Feast Memories', caption: 'Full plates, full hearts, and the start of a yearly tradition', url: '' }
+    ];
+
+    function buildPhotoPlaceholderSvg(photo) {
+      const meta = GALLERY_YEAR_META[photo.year] || { edition: 'Thanksgiving', bg: '#f5f3ef', accent: '#800e13', accentSoft: '#e4e2de' };
+      const safeTitle = escapeHtml(photo.title || '');
+      const safeYear = escapeHtml(photo.year || '');
+      const safeEdition = escapeHtml(meta.edition);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">` +
+        `<rect width="640" height="480" fill="${meta.bg}"/>` +
+        `<rect x="24" y="24" width="592" height="432" rx="18" fill="none" stroke="${meta.accent}" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="6 6"/>` +
+        `<circle cx="520" cy="110" r="78" fill="${meta.accentSoft}" fill-opacity="0.65"/>` +
+        `<circle cx="120" cy="380" r="96" fill="${meta.accentSoft}" fill-opacity="0.5"/>` +
+        `<text x="320" y="182" text-anchor="middle" font-family="Georgia, serif" font-size="72" font-weight="700" fill="${meta.accent}" fill-opacity="0.88">${safeYear}</text>` +
+        `<text x="320" y="226" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="600" letter-spacing="3" fill="${meta.accent}" fill-opacity="0.7">${safeEdition.toUpperCase()}</text>` +
+        `<line x1="230" y1="254" x2="410" y2="254" stroke="${meta.accent}" stroke-opacity="0.3" stroke-width="1.5"/>` +
+        `<text x="320" y="294" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#2c2420">${safeTitle}</text>` +
+        `<text x="320" y="330" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#6b5c58">Photo coming soon</text>` +
+        `</svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function getPhotoSrc(photo) {
+      return photo.url ? photo.url : buildPhotoPlaceholderSvg(photo);
+    }
+
+    let activeGalleryYear = 'All';
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+
+    function renderDetailsPhotoCarousel() {
+      const track = document.getElementById('details-photo-carousel-track');
+      const viewAllLabel = document.getElementById('carousel-view-all-label');
+      if (!track) return;
+
+      if (viewAllLabel) {
+        viewAllLabel.textContent = `View All ${GALLERY_PHOTOS.length} Photos (2022–2026)`;
+      }
+
+      if (GALLERY_PHOTOS.length === 0) {
+        track.innerHTML = '<div class="px-space-md py-4 text-[13px] text-on-surface-variant">Photos across the years will appear here soon.</div>';
+        return;
+      }
+
+      const loopItems = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
+      track.innerHTML = loopItems.map((photo) => {
+        const src = getPhotoSrc(photo);
+        return `
+          <button type="button" data-lightbox-id="${escapeHtml(photo.id)}" class="carousel-photo-btn group w-56 shrink-0 bg-surface-container-lowest rounded-xl p-1.5 border border-outline-variant/40 shadow-sm text-left flex flex-col gap-1.5 hover:border-primary-container/50 transition-colors focus:outline-none">
+            <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface-container">
+              <img src="${src}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-[9999px] bg-inverse-surface/75 backdrop-blur-sm text-inverse-on-surface font-label-sm text-[10px] tracking-wider">${escapeHtml(photo.year)}</span>
+            </div>
+            <div class="px-1 pb-0.5 min-w-0">
+              <span class="font-title-md text-[13px] text-on-surface block leading-snug truncate">${escapeHtml(photo.title)}</span>
+              <span class="font-body-md text-[11px] text-on-surface-variant block truncate">${escapeHtml(photo.caption)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    const carouselPauseBtn = document.getElementById('carousel-pause-btn');
+    carouselPauseBtn?.addEventListener('click', () => {
+      const track = document.getElementById('details-photo-carousel-track');
+      if (!track) return;
+      const paused = track.classList.toggle('is-paused');
+      const icon = carouselPauseBtn.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = paused ? 'play_arrow' : 'pause';
+      carouselPauseBtn.setAttribute('aria-label', paused ? 'Resume photo carousel' : 'Pause photo carousel');
+    });
+
+    function renderPhotoGallery() {
+      const container = document.getElementById('photo-gallery-container');
+      const countBadge = document.getElementById('gallery-photo-count');
+      if (!container) return;
+
+      const filtered = activeGalleryYear === 'All'
+        ? GALLERY_PHOTOS
+        : GALLERY_PHOTOS.filter((p) => p.year === activeGalleryYear);
+
+      if (countBadge) {
+        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Photo' : 'Photos'}`;
+      }
+
+      if (filtered.length === 0) {
+        const isUpcoming = activeGalleryYear === '2026';
+        container.innerHTML = `
+          <div class="bg-surface-container-low rounded-full p-space-lg shadow-sm border border-dashed border-outline-variant/70 text-center flex flex-col items-center gap-space-xs">
+            <div class="w-12 h-12 rounded-[9999px] bg-secondary-container/70 text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]">${isUpcoming ? 'auto_awesome' : 'photo_camera'}</span>
+            </div>
+            <h2 class="font-headline-sm text-[20px] text-primary font-serif">${isUpcoming ? '5th Annual — Dec 30, 2026' : `No ${escapeHtml(activeGalleryYear)} Photos Yet`}</h2>
+            <p class="font-body-md text-[14px] text-on-surface-variant max-w-xs">
+              ${isUpcoming
+                ? "New memories from this year's celebration will be added here right after the feast!"
+                : 'Photos for this year will be added here soon.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const yearsOrder = activeGalleryYear === 'All'
+        ? ['2025', '2024', '2023', '2022', '2026'].filter((y) => filtered.some((p) => p.year === y))
+        : [activeGalleryYear];
+
+      container.innerHTML = yearsOrder.map((year) => {
+        const items = filtered.filter((p) => p.year === year);
+        const meta = GALLERY_YEAR_META[year] || { edition: `Thanksgiving ${year}` };
+        const cardsHtml = items.map((photo) => {
+          const src = getPhotoSrc(photo);
+          return `
+            <button type="button" data-lightbox-id="${escapeHtml(photo.id)}" class="gallery-photo-btn group bg-surface-container-low rounded-xl p-1.5 border border-outline-variant/40 shadow-sm text-left flex flex-col gap-1.5 hover:border-primary-container/50 transition-colors">
+              <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface-container">
+                <img src="${src}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-[9999px] bg-inverse-surface/60 text-inverse-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span class="material-symbols-outlined text-[16px]">open_in_full</span>
+                </span>
+              </div>
+              <div class="px-1 pb-0.5 min-w-0">
+                <span class="font-title-md text-[14px] text-on-surface block leading-snug truncate">${escapeHtml(photo.title)}</span>
+                <span class="font-body-md text-[12px] text-on-surface-variant block leading-tight line-clamp-2 mt-0.5">${escapeHtml(photo.caption)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex flex-col gap-space-sm">
+            <div class="flex items-center justify-between gap-2 pb-1 border-b border-outline-variant/40">
+              <div class="flex items-baseline gap-2">
+                <h2 class="font-headline-sm text-[22px] text-primary font-serif leading-tight">${escapeHtml(year)}</h2>
+                <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">${escapeHtml(meta.edition)}</span>
+              </div>
+              <span class="font-label-sm text-[11px] text-secondary font-semibold">${items.length} ${items.length === 1 ? 'photo' : 'photos'}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-space-sm">${cardsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('gallery-year-filters')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gallery-year-btn');
+      if (!btn) return;
+      activeGalleryYear = btn.getAttribute('data-year');
+      document.querySelectorAll('.gallery-year-btn').forEach((b) => {
+        const selected = b === btn;
+        b.classList.toggle('bg-primary', selected);
+        b.classList.toggle('text-on-primary', selected);
+        b.classList.toggle('bg-surface-container', !selected);
+        b.classList.toggle('text-on-surface-variant', !selected);
+      });
+      renderPhotoGallery();
+    });
+
+    // Lightbox Viewer
+    const photoLightbox = document.getElementById('photo-lightbox');
+    function renderLightboxFrame() {
+      const photo = lightboxPhotos[lightboxIndex];
+      if (!photo) return;
+      const imgEl = document.getElementById('lightbox-img');
+      const yearEl = document.getElementById('lightbox-year-badge');
+      const counterEl = document.getElementById('lightbox-counter');
+      const titleEl = document.getElementById('lightbox-title');
+      const captionEl = document.getElementById('lightbox-caption');
+      if (imgEl) {
+        imgEl.src = getPhotoSrc(photo);
+        imgEl.alt = photo.title || 'Thanksgiving memory';
+      }
+      if (yearEl) yearEl.textContent = photo.year;
+      if (counterEl) counterEl.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+      if (titleEl) titleEl.textContent = photo.title || '';
+      if (captionEl) captionEl.textContent = photo.caption || '';
+    }
+
+    function openPhotoLightbox(photoId, pool = GALLERY_PHOTOS) {
+      if (!photoLightbox || pool.length === 0) return;
+      lightboxPhotos = pool;
+      const idx = pool.findIndex((p) => p.id === photoId);
+      lightboxIndex = idx >= 0 ? idx : 0;
+      renderLightboxFrame();
+      photoLightbox.classList.remove('hidden');
+      photoLightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoLightbox() {
+      if (!photoLightbox) return;
+      photoLightbox.classList.add('hidden');
+      photoLightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('details-photo-carousel-track')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.carousel-photo-btn');
+      if (!btn) return;
+      openPhotoLightbox(btn.getAttribute('data-lightbox-id'), GALLERY_PHOTOS);
+    });
+
+    document.getElementById('photo-gallery-container')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gallery-photo-btn');
+      if (!btn) return;
+      const pool = activeGalleryYear === 'All'
+        ? GALLERY_PHOTOS
+        : GALLERY_PHOTOS.filter((p) => p.year === activeGalleryYear);
+      openPhotoLightbox(btn.getAttribute('data-lightbox-id'), pool);
+    });
+
+    document.getElementById('lightbox-close-btn')?.addEventListener('click', closePhotoLightbox);
+    document.getElementById('lightbox-prev-btn')?.addEventListener('click', () => {
+      if (lightboxPhotos.length === 0) return;
+      lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+      renderLightboxFrame();
+    });
+    document.getElementById('lightbox-next-btn')?.addEventListener('click', () => {
+      if (lightboxPhotos.length === 0) return;
+      lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
+      renderLightboxFrame();
+    });
+    photoLightbox?.addEventListener('click', (e) => {
+      if (e.target === photoLightbox) closePhotoLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!photoLightbox || photoLightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closePhotoLightbox();
+      else if (e.key === 'ArrowLeft') {
+        lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+        renderLightboxFrame();
+      } else if (e.key === 'ArrowRight') {
+        lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
+        renderLightboxFrame();
+      }
+    });
+
+    renderDetailsPhotoCarousel();
+    renderPhotoGallery();
 
     // ---------- Real-Time Firestore Listeners ----------
     if (db) {
