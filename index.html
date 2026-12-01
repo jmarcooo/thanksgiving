@@ -504,7 +504,7 @@
         <div class="flex flex-col gap-space-xs">
           <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">Location &amp; Directions</h1>
           <p class="font-body-md text-body-md text-on-surface-variant">
-            Everything you need for a smooth arrival at the Odoño home.
+            Everything you need for a smooth arrival at the venue.
           </p>
         </div>
 
@@ -512,20 +512,20 @@
         <div class="bg-surface-container rounded-full p-space-md shadow-sm flex flex-col gap-space-md">
           <div class="flex items-start gap-space-sm">
             <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[22px]">home_pin</span>
+              <span class="material-symbols-outlined text-[22px]">pin_drop</span>
             </div>
             <div class="flex flex-col min-w-0 flex-1">
-              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">The Odoño Residence</span>
-              <span class="font-title-md text-title-md text-on-surface">203 St. Jude, San Jose Village</span>
-              <span class="font-body-md text-body-md text-on-surface-variant">Alabang, Muntinlupa, Metro Manila</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Pinned Map Location</span>
+              <span class="font-title-md text-title-md text-on-surface">Casa Miani San Jose Village</span>
+              <span class="font-body-md text-body-md text-on-surface-variant">203 St. Jude, San Jose Village, Alabang, Muntinlupa</span>
             </div>
           </div>
 
           <!-- Embedded Map -->
           <div class="w-full h-52 rounded-xl overflow-hidden bg-surface-container-high border border-outline-variant/40 relative">
             <iframe
-              title="Exact Venue Map — 203 St. Jude, San Jose Village, Alabang, Muntinlupa"
-              src="https://www.google.com/maps?q=14.4290643,121.0339579&amp;z=18&amp;output=embed"
+              title="Exact Venue Map — Casa Miani San Jose Village"
+              src="https://www.google.com/maps?q=Casa+Miani+San+Jose,+Alabang,+Muntinlupa&amp;ll=14.4290643,121.0339579&amp;z=18&amp;output=embed"
               class="w-full h-full border-0"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
@@ -560,7 +560,7 @@
             <div>
               <h2 class="font-title-md text-[16px] text-on-surface">Village Gate Pass</h2>
               <p class="font-body-md text-[14px] text-on-surface-variant mt-0.5">
-                At the San Jose Village main gate, let the guard know you are visiting the <strong>Odoño Residence (203 St. Jude)</strong>. Please have a valid ID ready for gate entry.
+                At the San Jose Village main gate, please tell the guards that you are for <strong>Odoño Residence</strong> (203 St. Jude). Have a valid ID ready for gate entry.
               </p>
             </div>
           </div>
@@ -596,7 +596,7 @@
             <ol class="list-decimal list-inside flex flex-col gap-1.5 font-body-md text-[14px] text-on-surface-variant">
               <li>Take Skyway Southbound and exit at <strong>Alabang / Filinvest</strong>.</li>
               <li>Merge onto Alabang-Zapote Road heading west past Alabang Town Center.</li>
-              <li>Turn into San Jose Village main gate and proceed straight to St. Jude Street (house #203 is on the left with warm porch lights).</li>
+              <li>Enter the San Jose Village main gate (tell the guards you are for <strong>Odoño Residence</strong>) and follow the pin to <strong>Casa Miani San Jose Village</strong> on St. Jude Street.</li>
             </ol>
           </div>
           <div id="route-panel-south" class="route-panel hidden flex-col gap-2 pt-1">
@@ -606,7 +606,7 @@
             <ol class="list-decimal list-inside flex flex-col gap-1.5 font-body-md text-[14px] text-on-surface-variant">
               <li>Head north on SLEX and exit at <strong>Alabang</strong> or take Daang Hari toward Ayala Alabang.</li>
               <li>Follow Commerce Ave to Alabang-Zapote Road toward San Jose Village.</li>
-              <li>Enter the main gate and turn onto St. Jude Street; look for #203.</li>
+              <li>Enter the main gate (tell the guards you are for <strong>Odoño Residence</strong>) and follow the pin to <strong>Casa Miani San Jose Village</strong> on St. Jude Street.</li>
             </ol>
           </div>
           <div id="route-panel-grab" class="route-panel hidden flex-col gap-2 pt-1">
@@ -614,7 +614,7 @@
               <strong>Grab / Taxi Drop-Off Tip:</strong>
             </p>
             <p class="font-body-md text-[14px] text-on-surface-variant">
-              Pin <strong>"San Jose Village, Alabang"</strong> and message your driver: <em>"203 St. Jude, Odoño Residence."</em> Village security allows ride-hail drop-offs straight to the gate and doorstep.
+              Pin <strong>"Casa Miani San Jose Village"</strong> in your ride-hailing app and let your driver know to tell the village gate guards you are for <strong>Odoño Residence</strong> (203 St. Jude).
             </p>
           </div>
         </div>
@@ -1563,7 +1563,7 @@
 
     // ---------- Directions & FAQ ----------
     document.getElementById('copy-address-btn')?.addEventListener('click', async () => {
-      const addr = '203 St. Jude, San Jose Village, Alabang, Muntinlupa';
+      const addr = 'Casa Miani San Jose Village, 203 St. Jude, San Jose Village, Alabang, Muntinlupa';
       try {
         await navigator.clipboard.writeText(addr);
         showToast('Address copied to clipboard');
@@ -1823,8 +1823,8 @@
         'DTSTART:20261230T070000Z',
         'DTEND:20261230T130000Z',
         'SUMMARY:Thanksgiving 2026 — Fireside Potluck Feast',
-        'DESCRIPTION:Potluck Feast hosted by The Odoño Family. Arrival at 3:00 PM PST.',
-        'LOCATION:203 St. Jude, San Jose Village, Alabang, Muntinlupa',
+        'DESCRIPTION:Potluck Feast hosted by The Odoño Family. Arrival at 3:00 PM PST. At the San Jose Village gate, please tell the guards you are for Odoño Residence.',
+        'LOCATION:Casa Miani San Jose Village, 203 St. Jude, San Jose Village, Alabang, Muntinlupa',
         'END:VEVENT',
         'END:VCALENDAR'
       ].join('\r\n');
