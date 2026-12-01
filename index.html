@@ -289,13 +289,13 @@
                 <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
                 <span class="font-title-md text-title-md text-on-surface font-serif">Table Attendance</span>
               </div>
-              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">18 Confirmed</span>
+              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">0 Confirmed</span>
             </div>
             <div class="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
-              <div id="attendance-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 72%;"></div>
+              <div id="attendance-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
             <div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-              <span id="attendance-percent">72% of table accounted for</span>
+              <span id="attendance-percent">0% of table accounted for</span>
               <span>Goal: 25 Family &amp; Friends</span>
             </div>
             <div class="h-px w-full bg-secondary/15 mt-0.5"></div>
@@ -465,8 +465,8 @@
               <span class="material-symbols-outlined text-[22px]">skillet</span>
             </div>
             <div>
-              <span id="potluck-count-label" class="font-title-md text-title-md text-on-surface block leading-tight">6 Dishes Claimed</span>
-              <span id="potluck-open-label" class="font-label-sm text-label-sm text-on-surface-variant">3 open spots on the menu</span>
+              <span id="potluck-count-label" class="font-title-md text-title-md text-on-surface block leading-tight">0 Dishes Added</span>
+              <span id="potluck-open-label" class="font-label-sm text-label-sm text-on-surface-variant">Share what you're bringing</span>
             </div>
           </div>
           <button type="button" id="scroll-to-add-dish-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] transition-colors shrink-0">
@@ -866,13 +866,13 @@
               <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
               <span class="font-title-md text-title-md text-on-surface font-serif">Confirmed Headcount</span>
             </div>
-            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">18 Confirmed</span>
+            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">0 Confirmed</span>
           </div>
           <div class="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
-            <div id="guestlist-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 72%;"></div>
+            <div id="guestlist-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
           </div>
           <div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-            <span id="guestlist-groups-label">8 family circles represented</span>
+            <span id="guestlist-groups-label">0 family circles represented</span>
             <span>Goal: 25 Family &amp; Friends</span>
           </div>
         </div>
@@ -976,7 +976,7 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        POTLUCK: 'tg2026_potluck_v2',
+        POTLUCK: 'tg2026_potluck_v3',
         RSVP: 'tg2026_rsvp_v1'
       };
 
@@ -1000,41 +1000,12 @@
         'Janis'
       ];
 
-      const PLACEHOLDER_GUESTS = [
-        { name: 'Guest #1', familyMember: 'Wally & Joji', seats: 1 },
-        { name: 'Guest #2', familyMember: 'Wally & Joji', seats: 1 },
-        { name: 'Guest #3', familyMember: 'Wally & Joji', seats: 1 },
-        { name: 'Guest #4', familyMember: 'James & Hazel', seats: 1 },
-        { name: 'Guest #5', familyMember: 'James & Hazel', seats: 1 },
-        { name: 'Guest #6', familyMember: 'Jamie', seats: 1 },
-        { name: 'Guest #7', familyMember: 'Jamie', seats: 1 },
-        { name: 'Guest #8', familyMember: 'Marco & Chai', seats: 1 },
-        { name: 'Guest #9', familyMember: 'Marco & Chai', seats: 1 },
-        { name: 'Guest #10', familyMember: 'Marco & Chai', seats: 1 },
-        { name: 'Guest #11', familyMember: 'Jeanne', seats: 1 },
-        { name: 'Guest #12', familyMember: 'Jeanne', seats: 1 },
-        { name: 'Guest #13', familyMember: 'Jan Marie', seats: 1 },
-        { name: 'Guest #14', familyMember: 'Jan Marie', seats: 1 },
-        { name: 'Guest #15', familyMember: 'Joanna & Ced', seats: 1 },
-        { name: 'Guest #16', familyMember: 'Joanna & Ced', seats: 1 },
-        { name: 'Guest #17', familyMember: 'Janis', seats: 1 },
-        { name: 'Guest #18', familyMember: 'Janis', seats: 1 }
-      ];
+      const PLACEHOLDER_GUESTS = [];
 
       const BASE_ATTENDANCE = PLACEHOLDER_GUESTS.reduce((sum, g) => sum + g.seats, 0);
       const ATTENDANCE_GOAL = 25;
 
-      const DEFAULT_POTLUCK = [
-        { id: 'd1', dish: 'Herb-Roasted Turkey & Pan Gravy', guest: 'The Odoño Family', category: 'Mains', dietary: ['Gluten-Free'], open: false, removable: false },
-        { id: 'd2', dish: 'Honey-Glazed Roast Pork Belly', guest: 'Tito Miguel & Tita Joy', category: 'Mains', dietary: ['Nut-Free'], open: false, removable: false },
-        { id: 'd3', dish: 'Garlic Mashed Potatoes & Chives', guest: 'Elena & Sam', category: 'Sides', dietary: ['Vegetarian', 'Gluten-Free'], open: false, removable: false },
-        { id: 'd4', dish: 'Roasted Pumpkin & Pecan Salad', guest: '', category: 'Sides', dietary: ['Vegetarian'], open: true, removable: false },
-        { id: 'd5', dish: 'Brioche Dinner Rolls & Cultured Butter', guest: 'Camille', category: 'Sides', dietary: ['Vegetarian', 'Nut-Free'], open: false, removable: false },
-        { id: 'd6', dish: 'Classic Spiced Pumpkin Pie', guest: 'Lola Tessa', category: 'Desserts', dietary: ['Vegetarian'], open: false, removable: false },
-        { id: 'd7', dish: 'Warm Apple Crumble or Tart', guest: '', category: 'Desserts', dietary: [], open: true, removable: false },
-        { id: 'd8', dish: 'Mulled Spiced Apple Cider', guest: 'The Odoño Family', category: 'Drinks / Booze', dietary: ['Vegetarian', 'Gluten-Free', 'Nut-Free'], open: false, removable: false },
-        { id: 'd9', dish: 'Red Wine, Craft Beer, or Mixers', guest: '', category: 'Drinks / Booze', dietary: [], open: true, removable: false }
-      ];
+      const DEFAULT_POTLUCK = [];
 
       let activeCategory = 'All';
       let activeGuestFamily = 'All';
@@ -1361,15 +1332,26 @@
         const claimedCount = potluckItems.filter((i) => !i.open).length;
         const openCount = potluckItems.filter((i) => i.open).length;
 
-        if (countEl) countEl.textContent = `${claimedCount} ${claimedCount === 1 ? 'Dish' : 'Dishes'} Claimed`;
-        if (openEl) openEl.textContent = openCount > 0 ? `${openCount} open ${openCount === 1 ? 'spot' : 'spots'} on the menu` : 'All suggested spots filled — add yours!';
+        if (countEl) countEl.textContent = `${claimedCount} ${claimedCount === 1 ? 'Dish' : 'Dishes'} Added`;
+        if (openEl) {
+          if (openCount > 0) {
+            openEl.textContent = `${openCount} open ${openCount === 1 ? 'spot' : 'spots'} on the menu`;
+          } else if (claimedCount === 0) {
+            openEl.textContent = 'Share what you\'re bringing';
+          } else {
+            openEl.textContent = 'Tap Add Dish to contribute more';
+          }
+        }
 
         const filtered = activeCategory === 'All'
           ? potluckItems
           : potluckItems.filter((item) => item.category === activeCategory);
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<div class="bg-surface-container-low rounded-xl p-space-md text-center text-on-surface-variant font-body-md text-[14px]">No dishes in this category yet. Tap Add Dish above to be the first!</div>';
+          const emptyMsg = activeCategory === 'All'
+            ? 'No dishes or drinks added yet. Tap Add Dish above to be the first!'
+            : `No ${escapeHtml(activeCategory)} added yet. Tap Add Dish above to be the first!`;
+          listEl.innerHTML = `<div class="bg-surface-container-low rounded-xl p-space-lg text-center text-on-surface-variant font-body-md text-[14px]">${emptyMsg}</div>`;
           return;
         }
 
