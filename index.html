@@ -770,15 +770,15 @@
            VIEW 5: RSVP FORM
       ========================================================== -->
       <section id="view-rsvp-form" data-view="rsvp-form" class="view-section flex-col w-full px-margin-mobile pt-space-lg pb-8 gap-space-lg">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col items-start gap-space-sm">
+          <a data-path="event-details" href="#event-details" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Back</span>
+          </a>
           <div>
             <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">RSVP for the Feast</h1>
             <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Wednesday, Dec 30, 2026 &middot; 3:00 PM PST</p>
           </div>
-          <a data-path="event-details" href="#event-details" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors shrink-0">
-            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-            <span>Back</span>
-          </a>
         </div>
 
         <!-- Saved Confirmation Card (shown when submitted) -->
@@ -877,18 +877,6 @@
               </div>
             </div>
 
-            <!-- Bringing a Pet -->
-            <label class="flex items-center justify-between bg-surface-container-lowest rounded-xl px-3.5 py-3 border border-outline-variant/60 cursor-pointer select-none">
-              <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-secondary text-[20px]">pets</span>
-                <div>
-                  <span class="font-title-md text-[14px] text-on-surface block leading-tight">Bringing a furry friend?</span>
-                  <span class="font-label-sm text-[11px] text-on-surface-variant">We'll set out extra puppy treats</span>
-                </div>
-              </div>
-              <input id="rsvp-pet" type="checkbox" class="w-5 h-5 accent-secondary rounded" />
-            </label>
-
             <!-- Optional Potluck / Drinks Contribution -->
             <div class="flex flex-col gap-2">
               <label for="rsvp-dish" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Potluck / Drinks Contribution (Optional)</label>
@@ -903,7 +891,6 @@
                   <span>Desserts</span>
                 </button>
                 <button type="button" data-rsvp-category="Drinks / Booze" class="rsvp-cat-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-primary-container transition-colors">
-                  <span class="material-symbols-outlined text-[14px]">local_bar</span>
                   <span>Drinks / Booze</span>
                 </button>
               </div>
@@ -1230,7 +1217,6 @@
             name: saved.name,
             familyMember: saved.familyMember || FAMILY_MEMBERS[0],
             seats: Math.max(1, Number(saved.guests || 1)),
-            pet: Boolean(saved.pet),
             dish: saved.dish || '',
             isUserRsvp: true
           });
@@ -1276,9 +1262,6 @@
                 const userBadge = guest.isUserRsvp
                   ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 text-primary-container font-label-sm text-[10px] font-semibold uppercase tracking-wider">Your RSVP</span>'
                   : '';
-                const petBadge = guest.pet
-                  ? '<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-tertiary-fixed-dim/30 text-tertiary-container text-[11px] font-medium"><span class="material-symbols-outlined text-[13px]">pets</span>Pet</span>'
-                  : '';
                 const dishNote = guest.dish
                   ? `<span class="font-body-md text-[12px] text-on-surface-variant block truncate">Bringing: ${escapeHtml(guest.dish)}</span>`
                   : '';
@@ -1296,7 +1279,6 @@
                         <div class="flex items-center flex-wrap gap-1.5">
                           <span class="font-title-md text-[15px] text-on-surface leading-snug">${escapeHtml(guest.name)}</span>
                           ${userBadge}
-                          ${petBadge}
                         </div>
                         ${dishNote}
                       </div>
@@ -1669,11 +1651,10 @@
           if (iconEl) iconEl.textContent = 'check_circle';
           if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
           const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
-          const petText = data.pet ? ' (with your furry friend!)' : '';
           const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
           const dishText = data.dish ? ` Bringing: ${data.dish}${dishCatLabel}.` : '';
           if (summaryEl) {
-            summaryEl.textContent = `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'} for Dec 30 at 3:00 PM${petText}.${dishText}`;
+            summaryEl.textContent = `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'} for Dec 30 at 3:00 PM.${dishText}`;
           }
           if (icsBtn) icsBtn.classList.remove('hidden');
         } else {
@@ -1693,7 +1674,6 @@
         const name = document.getElementById('rsvp-name').value.trim();
         const contact = document.getElementById('rsvp-contact').value.trim();
         const familyMember = document.getElementById('rsvp-family-member').value;
-        const pet = document.getElementById('rsvp-pet').checked;
         const dish = document.getElementById('rsvp-dish').value.trim();
         const dishCategory = rsvpDishCategory;
         const dietary = document.getElementById('rsvp-dietary').value.trim();
@@ -1707,7 +1687,6 @@
           contact,
           familyMember,
           guests: status === 'attending' ? guestCount : 0,
-          pet: status === 'attending' ? pet : false,
           dish: status === 'attending' ? dish : '',
           dishCategory: status === 'attending' && dish ? dishCategory : '',
           dietary: status === 'attending' ? dietary : '',
@@ -1745,7 +1724,6 @@
           document.getElementById('rsvp-name').value = saved.name || '';
           document.getElementById('rsvp-contact').value = saved.contact || '';
           document.getElementById('rsvp-family-member').value = saved.familyMember || '';
-          document.getElementById('rsvp-pet').checked = Boolean(saved.pet);
           document.getElementById('rsvp-dish').value = saved.dish || '';
           setRsvpDishCategory(saved.dishCategory || 'Sides');
           document.getElementById('rsvp-dietary').value = saved.dietary || '';
