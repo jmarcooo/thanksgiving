@@ -820,6 +820,7 @@
             <span class="material-symbols-outlined text-[18px]">delete_forever</span>
             <span>Wipe All Data</span>
           </button>
+          <p id="wipe-status-msg" class="hidden font-body-md text-[12px] rounded-lg px-3 py-2 border"></p>
         </div>
       </section>
 
@@ -1092,6 +1093,25 @@
     </div>
   </div>
 
+  <!-- Reusable Confirmation Modal (works reliably in mobile in-app browsers) -->
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-[70] bg-inverse-surface/50 backdrop-blur-sm items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface rounded-full p-space-md shadow-xl border border-outline-variant/40 flex flex-col gap-space-sm">
+      <div class="flex items-center gap-space-xs text-error">
+        <span class="material-symbols-outlined text-[22px]">warning</span>
+        <h2 id="confirm-modal-title" class="font-headline-sm text-[20px] text-primary font-serif">Confirm Action</h2>
+      </div>
+      <p id="confirm-modal-message" class="font-body-md text-[14px] text-on-surface-variant leading-relaxed"></p>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="confirm-modal-cancel-btn" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-[13px] hover:bg-surface-dim transition-colors">
+          Cancel
+        </button>
+        <button type="button" id="confirm-modal-ok-btn" class="flex-1 py-2.5 px-3 rounded-lg bg-error hover:bg-primary text-on-error font-label-lg text-[13px] shadow-sm transition-colors">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-[9999px] bg-inverse-surface text-inverse-on-surface font-label-lg text-[13px] shadow-lg flex items-center gap-2 pointer-events-none opacity-0 translate-y-2 max-w-[90vw]">
     <span class="material-symbols-outlined text-[18px] text-secondary-fixed">check_circle</span>
@@ -1211,7 +1231,7 @@
     let toastTimer = null;
 
     // ---------- Helpers ----------
-    function showToast(message) {
+    function showToast(message, duration = 2800) {
       const banner = document.getElementById('toast-banner');
       const msgEl = document.getElementById('toast-message');
       if (!banner || !msgEl) return;
@@ -1222,7 +1242,46 @@
       toastTimer = setTimeout(() => {
         banner.classList.add('opacity-0', 'translate-y-2');
         banner.classList.remove('opacity-100', 'translate-y-0');
-      }, 2600);
+      }, duration);
+    }
+
+    function confirmAction({ title = 'Confirm Action', message = '', confirmLabel = 'Confirm' }) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-modal-title');
+      const msgEl = document.getElementById('confirm-modal-message');
+      const okBtn = document.getElementById('confirm-modal-ok-btn');
+      const cancelBtn = document.getElementById('confirm-modal-cancel-btn');
+      if (!modal || !okBtn || !cancelBtn) return Promise.resolve(true);
+
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      okBtn.textContent = confirmLabel;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      return new Promise((resolve) => {
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.body.style.overflow = '';
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKey);
+          resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        const onBackdrop = (e) => { if (e.target === modal) cleanup(false); };
+        const onKey = (e) => { if (e.key === 'Escape') cleanup(false); };
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKey);
+      });
     }
 
     function escapeHtml(str) {
@@ -1638,13 +1697,21 @@
         }
         const id = removeBtn.getAttribute('data-remove-id');
         const dishName = removeBtn.getAttribute('data-remove-name') || 'this item';
-        if (!window.confirm(`Remove "${dishName}" from the potluck menu?`)) return;
+        const confirmed = await confirmAction({
+          title: 'Remove Dish?',
+          message: `Remove "${dishName}" from the potluck menu?`,
+          confirmLabel: 'Remove'
+        });
+        if (!confirmed) return;
         try {
           await deleteDoc(doc(db, 'potluck', id));
           showToast('Dish removed from the menu');
         } catch (err) {
-          console.error(err);
-          showToast('Could not remove dish');
+          console.error('Failed to remove dish:', err);
+          const msg = err?.code === 'permission-denied'
+            ? 'Delete blocked by Firestore Rules (enable allow delete on potluck)'
+            : `Could not remove dish (${err?.code || 'error'})`;
+          showToast(msg, 4500);
         }
       }
     });
@@ -1995,57 +2062,99 @@
         showToast('Firebase is not configured');
         return;
       }
-      if (!window.confirm('TEMPORARY TOOL: Permanently delete ALL RSVPs and ALL Potluck data from Firebase and clear local browser storage?')) return;
+
+      const confirmed = await confirmAction({
+        title: 'Wipe All Data?',
+        message: 'Permanently delete ALL RSVPs and ALL Potluck data from Firebase Firestore and clear local browser storage? (The 14 core Odoño family members remain built-in.)',
+        confirmLabel: 'Wipe All Data'
+      });
+      if (!confirmed) return;
 
       const btn = document.getElementById('wipe-cloud-data-btn');
+      const btnLabel = btn?.querySelector('span:last-child');
+      const statusEl = document.getElementById('wipe-status-msg');
+
+      const setWipeStatus = (text, isError = false) => {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.classList.remove(
+          'hidden',
+          'bg-error-container/50', 'text-on-error-container', 'border-error/30',
+          'bg-secondary-container/50', 'text-on-secondary-fixed-variant', 'border-secondary/30',
+          'bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/50'
+        );
+        if (isError === 'pending') {
+          statusEl.classList.add('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/50');
+        } else if (isError) {
+          statusEl.classList.add('bg-error-container/50', 'text-on-error-container', 'border-error/30');
+        } else {
+          statusEl.classList.add('bg-secondary-container/50', 'text-on-secondary-fixed-variant', 'border-secondary/30');
+        }
+      };
+
+      const wipeCollection = async (colName) => {
+        try {
+          const snap = await getDocs(collection(db, colName));
+          if (snap.empty) return { deleted: 0, failed: 0, error: null };
+          const results = await Promise.allSettled(
+            snap.docs.map((d) => deleteDoc(doc(db, colName, d.id)))
+          );
+          const deleted = results.filter((r) => r.status === 'fulfilled').length;
+          const firstFailure = results.find((r) => r.status === 'rejected');
+          const failed = results.length - deleted;
+          if (firstFailure) console.error(`Failed wiping ${colName}:`, firstFailure.reason);
+          return { deleted, failed, error: firstFailure ? firstFailure.reason : null };
+        } catch (err) {
+          console.error(`Failed reading/wiping ${colName}:`, err);
+          return { deleted: 0, failed: 1, error: err };
+        }
+      };
+
       if (btn) btn.disabled = true;
-
-      let rsvpDeleted = 0;
-      let potluckDeleted = 0;
-      let rsvpErr = null;
-      let potluckErr = null;
+      if (btnLabel) btnLabel.textContent = 'Wiping...';
+      setWipeStatus('Deleting all RSVPs and Potluck data from Firebase...', 'pending');
 
       try {
-        const potluckSnap = await getDocs(collection(db, 'potluck'));
-        await Promise.all(potluckSnap.docs.map((d) => deleteDoc(doc(db, 'potluck', d.id))));
-        potluckDeleted = potluckSnap.size;
-      } catch (err) {
-        console.error('Failed wiping potluck:', err);
-        potluckErr = err;
-      }
+        const [potluckRes, rsvpRes] = await Promise.all([
+          wipeCollection('potluck'),
+          wipeCollection('rsvps')
+        ]);
 
-      try {
-        const rsvpSnap = await getDocs(collection(db, 'rsvps'));
-        await Promise.all(rsvpSnap.docs.map((d) => deleteDoc(doc(db, 'rsvps', d.id))));
-        rsvpDeleted = rsvpSnap.size;
-      } catch (err) {
-        console.error('Failed wiping rsvps:', err);
-        rsvpErr = err;
-      }
+        try {
+          localStorage.clear();
+          sessionStorage.clear();
+        } catch (_) {}
 
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch (_) {}
+        sessionRsvpId = null;
+        rsvpForm?.reset();
+        updateRsvpColorHint();
+        guestCount = 1;
+        updateGuestDisplay([]);
+        setRsvpDishCategory('Sides');
+        rsvpConfirm?.classList.add('hidden');
+        rsvpConfirm?.classList.remove('flex');
+        rsvpForm?.classList.remove('hidden');
 
-      sessionRsvpId = null;
-      rsvpForm?.reset();
-      updateRsvpColorHint();
-      guestCount = 1;
-      updateGuestDisplay([]);
-      setRsvpDishCategory('Sides');
-      rsvpConfirm?.classList.add('hidden');
-      rsvpConfirm?.classList.remove('flex');
-      rsvpForm?.classList.remove('hidden');
+        const blockedCols = [];
+        if (rsvpRes.error) blockedCols.push(`rsvps (${rsvpRes.error?.code || 'error'})`);
+        if (potluckRes.error) blockedCols.push(`potluck (${potluckRes.error?.code || 'error'})`);
 
-      if (btn) btn.disabled = false;
-
-      if (rsvpErr && potluckErr) {
-        showToast('Cloud wipe blocked by Firestore rules — local data cleared');
-      } else if (rsvpErr) {
-        showToast(`Wiped ${potluckDeleted} potluck items & local data; RSVPs need allow delete in Firestore rules`);
-      } else {
-        showToast(`Wiped all data (${rsvpDeleted} RSVPs, ${potluckDeleted} potluck items & local storage)`);
+        if (blockedCols.length > 0) {
+          const isPerm = [rsvpRes.error, potluckRes.error].some((e) => e?.code === 'permission-denied');
+          const hint = isPerm
+            ? ' Enable "allow delete: if true;" in Firebase Console → Firestore Database → Rules.'
+            : '';
+          const msg = `Deleted ${rsvpRes.deleted} RSVPs & ${potluckRes.deleted} potluck items, cleared local storage, but failed on: ${blockedCols.join(', ')}.${hint}`;
+          setWipeStatus(msg, true);
+          showToast('Some cloud deletes were blocked by Firestore Rules', 4500);
+        } else {
+          const msg = `Done! Deleted ${rsvpRes.deleted} RSVPs, ${potluckRes.deleted} potluck items, and cleared local browser storage.`;
+          setWipeStatus(msg, false);
+          showToast(`Wiped ${rsvpRes.deleted} RSVPs & ${potluckRes.deleted} potluck items`, 3500);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        if (btnLabel) btnLabel.textContent = 'Wipe All Data';
       }
     });
 
