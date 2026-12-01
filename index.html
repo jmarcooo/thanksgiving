@@ -497,7 +497,7 @@
             <input type="hidden" id="potluck-claim-id" value="" />
             <div>
               <label for="potluck-guest-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Your Name</label>
-              <input id="potluck-guest-name" type="text" required placeholder="e.g. Marco &amp; Clara" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+              <input id="potluck-guest-name" type="text" required placeholder="e.g. Juan &amp; Jane" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
             </div>
             <div>
               <label for="potluck-dish-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Dish or Drink Name</label>
@@ -511,23 +511,6 @@
                 <option value="Desserts">Desserts</option>
                 <option value="Drinks / Booze">Drinks / Booze</option>
               </select>
-            </div>
-            <div>
-              <span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1.5">Dietary Notes (Optional)</span>
-              <div class="flex flex-wrap gap-2">
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-[13px] cursor-pointer select-none">
-                  <input type="checkbox" name="dietary" value="Vegetarian" class="accent-secondary" />
-                  <span>Vegetarian</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-[13px] cursor-pointer select-none">
-                  <input type="checkbox" name="dietary" value="Gluten-Free" class="accent-secondary" />
-                  <span>Gluten-Free</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-[13px] cursor-pointer select-none">
-                  <input type="checkbox" name="dietary" value="Nut-Free" class="accent-secondary" />
-                  <span>Nut-Free</span>
-                </label>
-              </div>
             </div>
             <div class="flex items-center gap-2 pt-1">
               <button type="submit" id="potluck-submit-btn" class="flex-1 py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-sm transition-colors flex items-center justify-center gap-1.5">
@@ -1385,9 +1368,6 @@
 
         listEl.innerHTML = filtered.map((item) => {
           const badgeClass = categoryBadgeStyle(item.category);
-          const tagsHtml = (item.dietary || []).map((tag) =>
-            `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-surface-container-high text-on-surface-variant text-[11px] font-medium">${escapeHtml(tag)}</span>`
-          ).join('');
 
           if (item.open) {
             return `
@@ -1412,7 +1392,6 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center flex-wrap gap-1.5 mb-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider ${badgeClass}">${escapeHtml(item.category)}</span>
-                  ${tagsHtml}
                 </div>
                 <p class="font-title-md text-[16px] text-on-surface leading-snug">${escapeHtml(item.dish)}</p>
                 <p class="font-body-md text-[13px] text-on-surface-variant mt-0.5 flex items-center gap-1">
@@ -1494,14 +1473,13 @@
         const dish = document.getElementById('potluck-dish-name').value.trim();
         const category = document.getElementById('potluck-category').value;
         const claimId = document.getElementById('potluck-claim-id').value;
-        const dietary = Array.from(document.querySelectorAll('#potluck-form input[name="dietary"]:checked')).map((el) => el.value);
 
         if (!guest || !dish) return;
 
         if (claimId) {
           potluckItems = potluckItems.map((item) =>
             item.id === claimId
-              ? { ...item, dish, guest, category, dietary, open: false, removable: true }
+              ? { ...item, dish, guest, category, open: false, removable: true }
               : item
           );
           showToast(`Claimed "${dish}"!`);
@@ -1511,7 +1489,6 @@
             dish,
             guest,
             category,
-            dietary,
             open: false,
             removable: true
           });
