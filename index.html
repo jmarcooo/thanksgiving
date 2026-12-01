@@ -289,7 +289,7 @@
                 <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
                 <span class="font-title-md text-title-md text-on-surface font-serif">Table Attendance</span>
               </div>
-              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">14 Confirmed</span>
+              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary"><span class="inline-block h-4 w-24 rounded-lg bg-secondary/20 animate-pulse align-middle" aria-label="Loading attendance"></span></span>
             </div>
             <div class="h-px w-full bg-secondary/15"></div>
             <a data-path="guest-list" href="#guest-list" class="flex items-center justify-between pt-0.5 font-label-lg text-[13px] text-secondary hover:text-on-secondary-fixed-variant transition-colors group">
@@ -458,8 +458,8 @@
               <span class="material-symbols-outlined text-[22px]">skillet</span>
             </div>
             <div>
-              <span id="potluck-count-label" class="font-title-md text-title-md text-on-surface block leading-tight">0 Dishes Added</span>
-              <span id="potluck-open-label" class="font-label-sm text-label-sm text-on-surface-variant">Share what you're bringing</span>
+              <span id="potluck-count-label" class="font-title-md text-title-md text-on-surface block leading-tight"><span class="inline-block h-5 w-28 rounded-lg bg-surface-container-highest animate-pulse align-middle"></span></span>
+              <span id="potluck-open-label" class="font-label-sm text-label-sm text-on-surface-variant block mt-1"><span class="inline-block h-3.5 w-36 rounded-lg bg-surface-container-highest/80 animate-pulse align-middle"></span></span>
             </div>
           </div>
           <button type="button" id="scroll-to-add-dish-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] transition-colors shrink-0">
@@ -478,7 +478,23 @@
         </div>
 
         <!-- Dish List Container -->
-        <div id="potluck-list" class="flex flex-col gap-space-sm"></div>
+        <div id="potluck-list" class="flex flex-col gap-space-sm" aria-busy="true">
+          <div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex flex-col gap-2 animate-pulse">
+            <div class="h-4 w-16 rounded-lg bg-surface-container-highest"></div>
+            <div class="h-5 w-2/3 rounded-lg bg-surface-container-highest"></div>
+            <div class="h-3.5 w-1/2 rounded-lg bg-surface-container-high"></div>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex flex-col gap-2 animate-pulse">
+            <div class="h-4 w-20 rounded-lg bg-surface-container-highest"></div>
+            <div class="h-5 w-3/4 rounded-lg bg-surface-container-highest"></div>
+            <div class="h-3.5 w-2/5 rounded-lg bg-surface-container-high"></div>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex flex-col gap-2 animate-pulse">
+            <div class="h-4 w-14 rounded-lg bg-surface-container-highest"></div>
+            <div class="h-5 w-1/2 rounded-lg bg-surface-container-highest"></div>
+            <div class="h-3.5 w-1/3 rounded-lg bg-surface-container-high"></div>
+          </div>
+        </div>
       </section>
 
       <!-- =========================================================
@@ -865,9 +881,9 @@
               <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
               <span class="font-title-md text-title-md text-on-surface font-serif">Confirmed Headcount</span>
             </div>
-            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">14 Confirmed</span>
+            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary"><span class="inline-block h-4 w-24 rounded-lg bg-secondary/20 animate-pulse align-middle"></span></span>
           </div>
-          <span id="guestlist-groups-label" class="font-label-sm text-label-sm text-on-surface-variant">8 family circles represented</span>
+          <span id="guestlist-groups-label" class="font-label-sm text-label-sm text-on-surface-variant"><span class="inline-block h-3.5 w-40 rounded-lg bg-secondary/15 animate-pulse align-middle"></span></span>
         </div>
 
         <!-- Family Member Filter Chips -->
@@ -884,7 +900,44 @@
         </div>
 
         <!-- Grouped Guest List Container -->
-        <div id="guest-groups-container" class="flex flex-col gap-space-md"></div>
+        <div id="guest-groups-container" class="flex flex-col gap-space-md" aria-busy="true">
+          <div class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-3 animate-pulse">
+            <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-surface-container-highest"></div>
+                <div class="flex flex-col gap-1">
+                  <div class="h-2.5 w-20 rounded bg-surface-container-highest"></div>
+                  <div class="h-4 w-28 rounded bg-surface-container-highest"></div>
+                </div>
+              </div>
+              <div class="h-6 w-16 rounded-[9999px] bg-surface-container-highest"></div>
+            </div>
+            <div class="flex items-center gap-2.5 py-1">
+              <div class="w-8 h-8 rounded-[9999px] bg-surface-container-highest"></div>
+              <div class="h-4 w-32 rounded bg-surface-container-highest"></div>
+            </div>
+            <div class="flex items-center gap-2.5 py-1">
+              <div class="w-8 h-8 rounded-[9999px] bg-surface-container-highest"></div>
+              <div class="h-4 w-28 rounded bg-surface-container-highest"></div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-3 animate-pulse">
+            <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-surface-container-highest"></div>
+                <div class="flex flex-col gap-1">
+                  <div class="h-2.5 w-20 rounded bg-surface-container-highest"></div>
+                  <div class="h-4 w-32 rounded bg-surface-container-highest"></div>
+                </div>
+              </div>
+              <div class="h-6 w-16 rounded-[9999px] bg-surface-container-highest"></div>
+            </div>
+            <div class="flex items-center gap-2.5 py-1">
+              <div class="w-8 h-8 rounded-[9999px] bg-surface-container-highest"></div>
+              <div class="h-4 w-36 rounded bg-surface-container-highest"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
     </div>
@@ -1032,6 +1085,8 @@
     let liveRsvps = [];
     let potluckItems = [];
     let sessionRsvpId = null;
+    let isRsvpsLoading = Boolean(db);
+    let isPotluckLoading = Boolean(db);
 
     let activeCategory = 'All';
     let activeGuestFamily = 'All';
@@ -1185,7 +1240,8 @@
       const container = document.getElementById('guest-groups-container');
       const totalBadge = document.getElementById('guestlist-total-badge');
       const groupsLabel = document.getElementById('guestlist-groups-label');
-      if (!container) return;
+      if (!container || isRsvpsLoading) return;
+      container.setAttribute('aria-busy', 'false');
 
       const allGuests = getAllAttendingGuests();
       const totalSeats = allGuests.reduce((sum, g) => sum + g.seats, 0);
@@ -1311,7 +1367,8 @@
       const listEl = document.getElementById('potluck-list');
       const countEl = document.getElementById('potluck-count-label');
       const openEl = document.getElementById('potluck-open-label');
-      if (!listEl) return;
+      if (!listEl || isPotluckLoading) return;
+      listEl.setAttribute('aria-busy', 'false');
 
       const claimedCount = potluckItems.filter((i) => !i.open).length;
       const openCount = potluckItems.filter((i) => i.open).length;
@@ -1792,10 +1849,13 @@
           liveRsvps = snapshot.docs
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => toMillis(a.createdAt || a.updatedAt) - toMillis(b.createdAt || b.updatedAt));
+          isRsvpsLoading = false;
           renderGuestList();
         },
         (err) => {
           console.error('Firestore rsvps listener error:', err);
+          isRsvpsLoading = false;
+          renderGuestList();
           showToast('Unable to sync guest list right now');
         }
       );
@@ -1806,20 +1866,23 @@
           potluckItems = snapshot.docs
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => toMillis(b.createdAt || b.updatedAt) - toMillis(a.createdAt || a.updatedAt));
+          isPotluckLoading = false;
           renderPotluck();
         },
         (err) => {
           console.error('Firestore potluck listener error:', err);
+          isPotluckLoading = false;
+          renderPotluck();
           showToast('Unable to sync potluck menu right now');
         }
       );
     } else {
       console.warn('Firebase config placeholders detected. Paste your Firebase web app config in index.html to enable live sync.');
+      renderGuestList();
+      renderPotluck();
     }
 
     // ---------- Initial Boot ----------
-    renderGuestList();
-    renderPotluck();
     const initialHash = window.location.hash.replace(/^#/, '');
     navigateTo(initialHash || 'event-details', false);
   </script>
