@@ -711,7 +711,7 @@
             <span class="font-title-md text-[15px] font-semibold">Manage Local Data</span>
           </div>
           <p class="font-body-md text-[13px] text-on-surface-variant">
-            Clear your saved RSVP and potluck test entries stored on this device.
+            Unlink your saved RSVP from this device (this won't delete other guests' RSVPs or potluck items).
           </p>
           <button type="button" id="clear-local-data-btn" class="w-full py-2.5 px-3 rounded-lg bg-error-container hover:bg-error text-on-error-container hover:text-on-error font-label-lg text-[13px] transition-colors flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">delete_forever</span>
@@ -975,580 +975,569 @@
     </div>
   </nav>
 
-  <script>
-    (function () {
-      const STORAGE_KEYS = {
-        POTLUCK: 'tg2026_potluck_v3',
-        RSVP: 'tg2026_rsvp_v1'
-      };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-      const VIEW_META = {
-        'event-details': { subtitle: 'Event Details' },
-        'guest-list': { subtitle: 'Guests in Attendance' },
-        'potluck-sign-up': { subtitle: 'Potluck Sign-Up' },
-        'location-and-directions': { subtitle: 'Directions' },
-        'frequently-asked-questions': { subtitle: 'Event FAQ' },
-        'rsvp-form': { subtitle: 'RSVP' }
-      };
+    // Firebase Web App Config (thanksgiving-party)
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-oPsGJH7jxWchqrg0l64vIwvTt0xr8EQ",
+      authDomain: "thanksgiving-party.firebaseapp.com",
+      projectId: "thanksgiving-party",
+      storageBucket: "thanksgiving-party.firebasestorage.app",
+      messagingSenderId: "615906056849",
+      appId: "1:615906056849:web:af90d637c7f63a1e583d30",
+      measurementId: "G-B50N3691B1"
+    };
 
-      const FAMILY_MEMBERS = [
-        'Wally & Joji',
-        'James & Hazel',
-        'Jamie',
-        'Marco & Chai',
-        'Jeanne',
-        'Jan Marie',
-        'Joanna & Ced',
-        'Janis'
-      ];
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.startsWith('YOUR_') &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.startsWith('YOUR_')
+    );
 
-      const EXTRA_FAMILY_GUESTS = {
-        'James & Hazel': ['Jia', 'Xavi']
-      };
+    const db = isFirebaseConfigured ? getFirestore(initializeApp(firebaseConfig)) : null;
 
-      const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) => {
-        const baseNames = group.split('&').map((part) => part.trim());
-        const extraNames = EXTRA_FAMILY_GUESTS[group] || [];
-        return [...baseNames, ...extraNames].map((name) => ({
-          name,
-          familyMember: group,
-          seats: 1,
-          isFamily: true
-        }));
+    const STORAGE_KEYS = {
+      MY_RSVP_ID: 'tg2026_my_rsvp_id',
+      DEVICE_ID: 'tg2026_device_id'
+    };
+
+    function getDeviceId() {
+      let id = localStorage.getItem(STORAGE_KEYS.DEVICE_ID);
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
+      }
+      return id;
+    }
+    const DEVICE_ID = getDeviceId();
+
+    const VIEW_META = {
+      'event-details': { subtitle: 'Event Details' },
+      'guest-list': { subtitle: 'Guests in Attendance' },
+      'potluck-sign-up': { subtitle: 'Potluck Sign-Up' },
+      'location-and-directions': { subtitle: 'Directions' },
+      'frequently-asked-questions': { subtitle: 'Event FAQ' },
+      'rsvp-form': { subtitle: 'RSVP' }
+    };
+
+    const FAMILY_MEMBERS = [
+      'Wally & Joji',
+      'James & Hazel',
+      'Jamie',
+      'Marco & Chai',
+      'Jeanne',
+      'Jan Marie',
+      'Joanna & Ced',
+      'Janis'
+    ];
+
+    const EXTRA_FAMILY_GUESTS = {
+      'James & Hazel': ['Jia', 'Xavi']
+    };
+
+    const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) => {
+      const baseNames = group.split('&').map((part) => part.trim());
+      const extraNames = EXTRA_FAMILY_GUESTS[group] || [];
+      return [...baseNames, ...extraNames].map((name) => ({
+        name,
+        familyMember: group,
+        seats: 1,
+        isFamily: true
+      }));
+    });
+
+    // Live state synced from Firestore
+    let liveRsvps = [];
+    let potluckItems = [];
+    let myRsvpId = localStorage.getItem(STORAGE_KEYS.MY_RSVP_ID) || null;
+    let isEditingRsvp = false;
+
+    let activeCategory = 'All';
+    let activeGuestFamily = 'All';
+    let rsvpDishCategory = 'Sides';
+    let guestCount = 1;
+    let toastTimer = null;
+
+    // ---------- Helpers ----------
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-2');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function toMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === 'function') return ts.toMillis();
+      if (typeof ts.seconds === 'number') return ts.seconds * 1000;
+      return 0;
+    }
+
+    function getMyRsvp() {
+      if (!myRsvpId) return null;
+      return liveRsvps.find((r) => r.id === myRsvpId) || null;
+    }
+
+    // ---------- Navigation ----------
+    function navigateTo(path, updateHash = true) {
+      const target = VIEW_META[path] ? path : 'event-details';
+
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.toggle('is-active', sec.getAttribute('data-view') === target);
       });
 
-      const BASE_ATTENDANCE = DEFAULT_FAMILY_GUESTS.reduce((sum, g) => sum + g.seats, 0);
-
-      const DEFAULT_POTLUCK = [];
-
-      let activeCategory = 'All';
-      let activeGuestFamily = 'All';
-      let rsvpDishCategory = 'Sides';
-      let guestCount = 1;
-      let toastTimer = null;
-
-      // ---------- Helpers ----------
-      function showToast(message) {
-        const banner = document.getElementById('toast-banner');
-        const msgEl = document.getElementById('toast-message');
-        if (!banner || !msgEl) return;
-        msgEl.textContent = message;
-        banner.classList.remove('opacity-0', 'translate-y-2');
-        banner.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          banner.classList.add('opacity-0', 'translate-y-2');
-          banner.classList.remove('opacity-100', 'translate-y-0');
-        }, 2600);
-      }
-
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, (m) => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[m]));
-      }
-
-      function loadPotluck() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.POTLUCK);
-          if (saved) {
-            return JSON.parse(saved).map((item) =>
-              item.category === 'Drinks' ? { ...item, category: 'Drinks / Booze' } : item
-            );
-          }
-        } catch (_) {}
-        return DEFAULT_POTLUCK.slice();
-      }
-
-      function savePotluck(items) {
-        try {
-          localStorage.setItem(STORAGE_KEYS.POTLUCK, JSON.stringify(items));
-        } catch (_) {}
-      }
-
-      function loadRsvp() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.RSVP);
-          if (saved) return JSON.parse(saved);
-        } catch (_) {}
-        return null;
-      }
-
-      function saveRsvp(data) {
-        try {
-          localStorage.setItem(STORAGE_KEYS.RSVP, JSON.stringify(data));
-        } catch (_) {}
-      }
-
-      // ---------- Navigation / Action Bars ----------
-      function navigateTo(path, updateHash = true) {
-        const target = VIEW_META[path] ? path : 'event-details';
-
-        document.querySelectorAll('.view-section').forEach((sec) => {
-          const isMatch = sec.getAttribute('data-view') === target;
-          sec.classList.toggle('is-active', isMatch);
-        });
-
-        // Update bottom nav active state
-        document.querySelectorAll('#bottom-nav .nav-tab').forEach((tab) => {
-          const isMatch = tab.getAttribute('data-path') === target;
-          const icon = tab.querySelector('.material-symbols-outlined');
-          if (isMatch) {
-            tab.setAttribute('aria-current', 'page');
-            tab.classList.add('text-primary', 'font-semibold');
-            tab.classList.remove('text-on-surface-variant');
-            if (icon) icon.classList.add('icon-filled');
-          } else {
-            tab.removeAttribute('aria-current');
-            tab.classList.remove('text-primary', 'font-semibold');
-            tab.classList.add('text-on-surface-variant');
-            if (icon) icon.classList.remove('icon-filled');
-          }
-        });
-
-        if (updateHash && window.location.hash !== '#' + target) {
-          history.pushState(null, '', '#' + target);
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      document.addEventListener('click', (e) => {
-        const link = e.target.closest('[data-path]');
-        if (!link) return;
-        e.preventDefault();
-        navigateTo(link.getAttribute('data-path'));
-      });
-
-      function syncFromHash() {
-        const hashPath = window.location.hash.replace(/^#/, '');
-        navigateTo(hashPath || 'event-details', false);
-      }
-
-      window.addEventListener('hashchange', syncFromHash);
-      window.addEventListener('popstate', syncFromHash);
-
-      // ---------- Countdown Timer ----------
-      const targetDate = new Date('December 30, 2026 15:00:00 PST').getTime();
-      function updateCountdown() {
-        const now = Date.now();
-        const difference = targetDate - now;
-
-        if (difference > 0) {
-          const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-          const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-          const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-          const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-          const dEl = document.getElementById('count-days');
-          const hEl = document.getElementById('count-hours');
-          const mEl = document.getElementById('count-mins');
-          const sEl = document.getElementById('count-secs');
-
-          if (dEl) dEl.textContent = days;
-          if (hEl) hEl.textContent = String(hours).padStart(2, '0');
-          if (mEl) mEl.textContent = String(minutes).padStart(2, '0');
-          if (sEl) sEl.textContent = String(seconds).padStart(2, '0');
+      document.querySelectorAll('#bottom-nav .nav-tab').forEach((tab) => {
+        const isMatch = tab.getAttribute('data-path') === target;
+        const icon = tab.querySelector('.material-symbols-outlined');
+        if (isMatch) {
+          tab.setAttribute('aria-current', 'page');
+          tab.classList.add('text-primary', 'font-semibold');
+          tab.classList.remove('text-on-surface-variant');
+          if (icon) icon.classList.add('icon-filled');
         } else {
-          const timerContainer = document.getElementById('countdown-timer');
-          if (timerContainer) {
-            timerContainer.innerHTML = '<div class="col-span-4 py-2 text-center font-serif text-primary text-title-md">The Celebration is Underway!</div>';
-          }
+          tab.removeAttribute('aria-current');
+          tab.classList.remove('text-primary', 'font-semibold');
+          tab.classList.add('text-on-surface-variant');
+          if (icon) icon.classList.remove('icon-filled');
         }
-      }
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-
-      // ---------- Attendance & Guest List Sync ----------
-      function getAllAttendingGuests() {
-        const list = DEFAULT_FAMILY_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
-        const saved = loadRsvp();
-        if (saved && saved.status !== 'declined' && saved.name) {
-          const fam = saved.familyMember || FAMILY_MEMBERS[0];
-          const extras = Array.isArray(saved.additionalGuests)
-            ? saved.additionalGuests.map((n) => String(n).trim()).filter(Boolean)
-            : [];
-          const totalSeats = Math.max(1, Number(saved.guests || (1 + extras.length)));
-          const primarySeats = extras.length > 0 ? Math.max(1, totalSeats - extras.length) : totalSeats;
-
-          const partyEntries = [
-            {
-              name: saved.name,
-              familyMember: fam,
-              seats: primarySeats,
-              dish: saved.dish || '',
-              isFamily: false,
-              isUserRsvp: true
-            },
-            ...extras.map((extraName) => ({
-              name: extraName,
-              familyMember: fam,
-              seats: 1,
-              dish: '',
-              isFamily: false,
-              isUserRsvp: true
-            }))
-          ];
-
-          list.push(...partyEntries);
-        }
-        return list;
-      }
-
-      function renderGuestList() {
-        const container = document.getElementById('guest-groups-container');
-        const totalBadge = document.getElementById('guestlist-total-badge');
-        const groupsLabel = document.getElementById('guestlist-groups-label');
-        if (!container) return;
-
-        const allGuests = getAllAttendingGuests();
-        const totalSeats = allGuests.reduce((sum, g) => sum + g.seats, 0);
-
-        const activeFamilies = FAMILY_MEMBERS.filter((fam) =>
-          allGuests.some((g) => g.familyMember === fam)
-        );
-
-        if (totalBadge) totalBadge.textContent = `${totalSeats} Confirmed`;
-        if (groupsLabel) {
-          groupsLabel.textContent = `${activeFamilies.length} family ${activeFamilies.length === 1 ? 'circle' : 'circles'} represented`;
-        }
-
-        const familiesToRender = activeGuestFamily === 'All'
-          ? FAMILY_MEMBERS
-          : FAMILY_MEMBERS.filter((fam) => fam === activeGuestFamily);
-
-        container.innerHTML = familiesToRender.map((family) => {
-          const members = allGuests.filter((g) => g.familyMember === family);
-          const groupSeats = members.reduce((sum, g) => sum + g.seats, 0);
-
-          const rowsHtml = members.length === 0
-            ? '<p class="font-body-md text-[13px] text-on-surface-variant italic py-1">No confirmed guests yet.</p>'
-            : members.map((guest, idx) => {
-                const seatBadge = guest.seats > 1
-                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[11px] font-semibold">${guest.seats} seats</span>`
-                  : '';
-                const familyBadge = guest.isFamily
-                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[10px] font-semibold uppercase tracking-wider">Family</span>'
-                  : '';
-                const userBadge = guest.isUserRsvp
-                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 text-primary-container font-label-sm text-[10px] font-semibold uppercase tracking-wider">Your RSVP</span>'
-                  : '';
-                const dishNote = guest.dish
-                  ? `<span class="font-body-md text-[12px] text-on-surface-variant block truncate">Bringing: ${escapeHtml(guest.dish)}</span>`
-                  : '';
-                const avatarBg = guest.isUserRsvp
-                  ? 'bg-primary-container text-on-primary'
-                  : guest.isFamily
-                    ? 'bg-secondary/15 text-secondary'
-                    : 'bg-surface-container-high text-primary';
-
-                return `
-                  <div class="flex items-center justify-between gap-space-sm py-2 ${idx > 0 ? 'border-t border-outline-variant/30' : ''}">
-                    <div class="flex items-center gap-space-sm min-w-0">
-                      <div class="w-8 h-8 rounded-[9999px] ${avatarBg} flex items-center justify-center shrink-0 font-label-sm text-[12px] font-bold">
-                        ${guest.isUserRsvp ? '<span class="material-symbols-outlined text-[16px]">check</span>' : idx + 1}
-                      </div>
-                      <div class="min-w-0">
-                        <div class="flex items-center flex-wrap gap-1.5">
-                          <span class="font-title-md text-[15px] text-on-surface leading-snug">${escapeHtml(guest.name)}</span>
-                          ${familyBadge}
-                          ${userBadge}
-                        </div>
-                        ${dishNote}
-                      </div>
-                    </div>
-                    <div class="shrink-0 flex items-center gap-1.5">
-                      ${seatBadge}
-                      <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
-                    </div>
-                  </div>
-                `;
-              }).join('');
-
-          return `
-            <div class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-space-xs">
-              <div class="flex items-center justify-between gap-space-sm pb-1.5 border-b border-outline-variant/40">
-                <div class="flex items-center gap-space-xs min-w-0">
-                  <div class="w-8 h-8 rounded-lg bg-primary-container/10 text-primary-container flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">diversity_1</span>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block leading-none">Family &amp; Friends</span>
-                    <h2 class="font-headline-sm text-[19px] text-primary font-serif leading-tight truncate">${escapeHtml(family)}</h2>
-                  </div>
-                </div>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-[9999px] bg-secondary-container/60 text-on-secondary-fixed-variant font-label-sm text-[11px] font-semibold shrink-0">
-                  ${groupSeats} ${groupSeats === 1 ? 'Guest' : 'Guests'}
-                </span>
-              </div>
-              <div class="flex flex-col">
-                ${rowsHtml}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('guest-family-filters')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.guest-filter-btn');
-        if (!btn) return;
-        activeGuestFamily = btn.getAttribute('data-family');
-        document.querySelectorAll('.guest-filter-btn').forEach((b) => {
-          const selected = b === btn;
-          b.classList.toggle('bg-primary', selected);
-          b.classList.toggle('text-on-primary', selected);
-          b.classList.toggle('bg-surface-container', !selected);
-          b.classList.toggle('text-on-surface-variant', !selected);
-        });
-        renderGuestList();
       });
 
-      function refreshAttendanceUI() {
-        const saved = loadRsvp();
-        const extra = saved && saved.status !== 'declined' ? Number(saved.guests || 1) : 0;
-        const total = BASE_ATTENDANCE + extra;
+      if (updateHash && window.location.hash !== '#' + target) {
+        history.pushState(null, '', '#' + target);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-        const confirmedEl = document.getElementById('attendance-confirmed');
-        const heroText = document.getElementById('hero-rsvp-text');
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-path]');
+      if (!link) return;
+      e.preventDefault();
+      navigateTo(link.getAttribute('data-path'));
+    });
 
-        if (confirmedEl) confirmedEl.textContent = `${total} Confirmed`;
+    function syncFromHash() {
+      const hashPath = window.location.hash.replace(/^#/, '');
+      navigateTo(hashPath || 'event-details', false);
+    }
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromHash);
 
-        if (saved && saved.status !== 'declined') {
-          if (heroText) heroText.textContent = `You're on the List (${saved.guests})`;
-        } else if (heroText) {
-          heroText.textContent = 'RSVP Now (By Dec. 12)';
+    // ---------- Countdown Timer ----------
+    const targetDate = new Date('December 30, 2026 15:00:00 GMT+0800').getTime();
+    function updateCountdown() {
+      const difference = targetDate - Date.now();
+      if (difference > 0) {
+        const dEl = document.getElementById('count-days');
+        const hEl = document.getElementById('count-hours');
+        const mEl = document.getElementById('count-mins');
+        const sEl = document.getElementById('count-secs');
+        if (dEl) dEl.textContent = Math.floor(difference / (1000 * 60 * 60 * 24));
+        if (hEl) hEl.textContent = String(Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+        if (mEl) mEl.textContent = String(Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+        if (sEl) sEl.textContent = String(Math.floor((difference % (1000 * 60)) / 1000)).padStart(2, '0');
+      } else {
+        const timerContainer = document.getElementById('countdown-timer');
+        if (timerContainer) {
+          timerContainer.innerHTML = '<div class="col-span-4 py-2 text-center font-serif text-primary text-title-md">The Celebration is Underway!</div>';
         }
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
-        renderGuestList();
+    // ---------- Attendance & Guest List (Real-Time) ----------
+    function getAllAttendingGuests() {
+      const list = DEFAULT_FAMILY_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
+
+      liveRsvps.forEach((rsvp) => {
+        if (rsvp.status === 'declined' || !rsvp.name) return;
+        const fam = rsvp.familyMember || FAMILY_MEMBERS[0];
+        const extras = Array.isArray(rsvp.additionalGuests)
+          ? rsvp.additionalGuests.map((n) => String(n).trim()).filter(Boolean)
+          : [];
+        const totalSeats = Math.max(1, Number(rsvp.guests || (1 + extras.length)));
+        const primarySeats = extras.length > 0 ? Math.max(1, totalSeats - extras.length) : totalSeats;
+        const isMine = rsvp.id === myRsvpId;
+
+        list.push({
+          name: rsvp.name,
+          familyMember: fam,
+          seats: primarySeats,
+          dish: rsvp.dish || '',
+          isFamily: false,
+          isUserRsvp: isMine
+        });
+
+        extras.forEach((extraName) => {
+          list.push({
+            name: extraName,
+            familyMember: fam,
+            seats: 1,
+            dish: '',
+            isFamily: false,
+            isUserRsvp: isMine
+          });
+        });
+      });
+
+      return list;
+    }
+
+    function renderGuestList() {
+      const container = document.getElementById('guest-groups-container');
+      const totalBadge = document.getElementById('guestlist-total-badge');
+      const groupsLabel = document.getElementById('guestlist-groups-label');
+      if (!container) return;
+
+      const allGuests = getAllAttendingGuests();
+      const totalSeats = allGuests.reduce((sum, g) => sum + g.seats, 0);
+      const activeFamilies = FAMILY_MEMBERS.filter((fam) => allGuests.some((g) => g.familyMember === fam));
+
+      if (totalBadge) totalBadge.textContent = `${totalSeats} Confirmed`;
+      if (groupsLabel) {
+        groupsLabel.textContent = `${activeFamilies.length} family ${activeFamilies.length === 1 ? 'circle' : 'circles'} represented`;
       }
 
-      // ---------- Potluck Module ----------
-      let potluckItems = loadPotluck();
+      const confirmedEl = document.getElementById('attendance-confirmed');
+      if (confirmedEl) confirmedEl.textContent = `${totalSeats} Confirmed`;
 
-      function categoryBadgeStyle(category) {
-        switch (category) {
-          case 'Mains': return 'bg-primary-container/10 text-primary-container';
-          case 'Sides': return 'bg-secondary/15 text-secondary';
-          case 'Desserts': return 'bg-tertiary-fixed-dim/35 text-tertiary-container';
-          case 'Drinks':
-          case 'Drinks / Booze': return 'bg-primary/10 text-primary';
-          default: return 'bg-surface-container-high text-on-surface-variant';
-        }
+      const myRsvp = getMyRsvp();
+      const heroText = document.getElementById('hero-rsvp-text');
+      if (heroText) {
+        heroText.textContent = myRsvp && myRsvp.status !== 'declined'
+          ? `You're on the List (${myRsvp.guests})`
+          : 'RSVP Now (By Dec. 12)';
       }
 
-      function renderPotluck() {
-        const listEl = document.getElementById('potluck-list');
-        const countEl = document.getElementById('potluck-count-label');
-        const openEl = document.getElementById('potluck-open-label');
-        if (!listEl) return;
+      const familiesToRender = activeGuestFamily === 'All'
+        ? FAMILY_MEMBERS
+        : FAMILY_MEMBERS.filter((fam) => fam === activeGuestFamily);
 
-        const claimedCount = potluckItems.filter((i) => !i.open).length;
-        const openCount = potluckItems.filter((i) => i.open).length;
+      container.innerHTML = familiesToRender.map((family) => {
+        const members = allGuests.filter((g) => g.familyMember === family);
+        const groupSeats = members.reduce((sum, g) => sum + g.seats, 0);
 
-        if (countEl) countEl.textContent = `${claimedCount} ${claimedCount === 1 ? 'Dish' : 'Dishes'} Added`;
-        if (openEl) {
-          if (openCount > 0) {
-            openEl.textContent = `${openCount} open ${openCount === 1 ? 'spot' : 'spots'} on the menu`;
-          } else if (claimedCount === 0) {
-            openEl.textContent = 'Share what you\'re bringing';
-          } else {
-            openEl.textContent = 'Tap Add Dish to contribute more';
-          }
-        }
+        const rowsHtml = members.length === 0
+          ? '<p class="font-body-md text-[13px] text-on-surface-variant italic py-1">No confirmed guests yet.</p>'
+          : members.map((guest, idx) => {
+              const seatBadge = guest.seats > 1
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[11px] font-semibold">${guest.seats} seats</span>`
+                : '';
+              const familyBadge = guest.isFamily
+                ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[10px] font-semibold uppercase tracking-wider">Family</span>'
+                : '';
+              const userBadge = guest.isUserRsvp
+                ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 text-primary-container font-label-sm text-[10px] font-semibold uppercase tracking-wider">Your RSVP</span>'
+                : '';
+              const dishNote = guest.dish
+                ? `<span class="font-body-md text-[12px] text-on-surface-variant block truncate">Bringing: ${escapeHtml(guest.dish)}</span>`
+                : '';
+              const avatarBg = guest.isUserRsvp
+                ? 'bg-primary-container text-on-primary'
+                : guest.isFamily
+                  ? 'bg-secondary/15 text-secondary'
+                  : 'bg-surface-container-high text-primary';
 
-        const filtered = activeCategory === 'All'
-          ? potluckItems
-          : potluckItems.filter((item) => item.category === activeCategory);
-
-        if (filtered.length === 0) {
-          const emptyMsg = activeCategory === 'All'
-            ? 'No dishes or drinks added yet. Tap Add Dish above to be the first!'
-            : `No ${escapeHtml(activeCategory)} added yet. Tap Add Dish above to be the first!`;
-          listEl.innerHTML = `<div class="bg-surface-container-low rounded-xl p-space-lg text-center text-on-surface-variant font-body-md text-[14px]">${emptyMsg}</div>`;
-          return;
-        }
-
-        listEl.innerHTML = filtered.map((item) => {
-          const badgeClass = categoryBadgeStyle(item.category);
-
-          if (item.open) {
-            return `
-              <div class="bg-surface-container-lowest rounded-xl p-space-md border border-dashed border-outline-variant flex items-center justify-between gap-space-sm">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 mb-1">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider ${badgeClass}">${escapeHtml(item.category)}</span>
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-tertiary-container">Open Slot</span>
+              return `
+                <div class="flex items-center justify-between gap-space-sm py-2 ${idx > 0 ? 'border-t border-outline-variant/30' : ''}">
+                  <div class="flex items-center gap-space-sm min-w-0">
+                    <div class="w-8 h-8 rounded-[9999px] ${avatarBg} flex items-center justify-center shrink-0 font-label-sm text-[12px] font-bold">
+                      ${guest.isUserRsvp ? '<span class="material-symbols-outlined text-[16px]">check</span>' : idx + 1}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center flex-wrap gap-1.5">
+                        <span class="font-title-md text-[15px] text-on-surface leading-snug">${escapeHtml(guest.name)}</span>
+                        ${familyBadge}
+                        ${userBadge}
+                      </div>
+                      ${dishNote}
+                    </div>
                   </div>
-                  <p class="font-title-md text-[16px] text-on-surface leading-snug">${escapeHtml(item.dish)}</p>
-                  <p class="font-body-md text-[13px] text-on-surface-variant mt-0.5">Suggested addition to round out the feast</p>
+                  <div class="shrink-0 flex items-center gap-1.5">
+                    ${seatBadge}
+                    <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+                  </div>
                 </div>
-                <button type="button" data-claim-id="${escapeHtml(item.id)}" class="claim-slot-btn px-3 py-2 rounded-lg bg-secondary/15 hover:bg-secondary text-secondary hover:text-on-secondary font-label-lg text-[12px] transition-colors shrink-0">
-                  Claim
-                </button>
-              </div>
-            `;
-          }
+              `;
+            }).join('');
 
+        return `
+          <div class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-space-xs">
+            <div class="flex items-center justify-between gap-space-sm pb-1.5 border-b border-outline-variant/40">
+              <div class="flex items-center gap-space-xs min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-primary-container/10 text-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">diversity_1</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block leading-none">Family &amp; Friends</span>
+                  <h2 class="font-headline-sm text-[19px] text-primary font-serif leading-tight truncate">${escapeHtml(family)}</h2>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-[9999px] bg-secondary-container/60 text-on-secondary-fixed-variant font-label-sm text-[11px] font-semibold shrink-0">
+                ${groupSeats} ${groupSeats === 1 ? 'Guest' : 'Guests'}
+              </span>
+            </div>
+            <div class="flex flex-col">${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('guest-family-filters')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.guest-filter-btn');
+      if (!btn) return;
+      activeGuestFamily = btn.getAttribute('data-family');
+      document.querySelectorAll('.guest-filter-btn').forEach((b) => {
+        const selected = b === btn;
+        b.classList.toggle('bg-primary', selected);
+        b.classList.toggle('text-on-primary', selected);
+        b.classList.toggle('bg-surface-container', !selected);
+        b.classList.toggle('text-on-surface-variant', !selected);
+      });
+      renderGuestList();
+    });
+
+    // ---------- Potluck Module (Real-Time) ----------
+    function categoryBadgeStyle(category) {
+      switch (category) {
+        case 'Mains': return 'bg-primary-container/10 text-primary-container';
+        case 'Sides': return 'bg-secondary/15 text-secondary';
+        case 'Desserts': return 'bg-tertiary-fixed-dim/35 text-tertiary-container';
+        case 'Drinks':
+        case 'Drinks / Booze': return 'bg-primary/10 text-primary';
+        default: return 'bg-surface-container-high text-on-surface-variant';
+      }
+    }
+
+    function renderPotluck() {
+      const listEl = document.getElementById('potluck-list');
+      const countEl = document.getElementById('potluck-count-label');
+      const openEl = document.getElementById('potluck-open-label');
+      if (!listEl) return;
+
+      const claimedCount = potluckItems.filter((i) => !i.open).length;
+      const openCount = potluckItems.filter((i) => i.open).length;
+
+      if (countEl) countEl.textContent = `${claimedCount} ${claimedCount === 1 ? 'Dish' : 'Dishes'} Added`;
+      if (openEl) {
+        if (openCount > 0) openEl.textContent = `${openCount} open ${openCount === 1 ? 'spot' : 'spots'} on the menu`;
+        else if (claimedCount === 0) openEl.textContent = "Share what you're bringing";
+        else openEl.textContent = 'Tap Add Dish to contribute more';
+      }
+
+      const filtered = activeCategory === 'All'
+        ? potluckItems
+        : potluckItems.filter((item) => item.category === activeCategory);
+
+      if (filtered.length === 0) {
+        const emptyMsg = activeCategory === 'All'
+          ? 'No dishes or drinks added yet. Tap Add Dish above to be the first!'
+          : `No ${escapeHtml(activeCategory)} added yet. Tap Add Dish above to be the first!`;
+        listEl.innerHTML = `<div class="bg-surface-container-low rounded-xl p-space-lg text-center text-on-surface-variant font-body-md text-[14px]">${emptyMsg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const badgeClass = categoryBadgeStyle(item.category);
+        const canRemove = item.createdBy === DEVICE_ID;
+
+        if (item.open) {
           return `
-            <div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-start justify-between gap-space-sm">
+            <div class="bg-surface-container-lowest rounded-xl p-space-md border border-dashed border-outline-variant flex items-center justify-between gap-space-sm">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                <div class="flex items-center gap-2 mb-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider ${badgeClass}">${escapeHtml(item.category)}</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-tertiary-container">Open Slot</span>
                 </div>
                 <p class="font-title-md text-[16px] text-on-surface leading-snug">${escapeHtml(item.dish)}</p>
-                <p class="font-body-md text-[13px] text-on-surface-variant mt-0.5 flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span>
-                  <span>Brought by <strong>${escapeHtml(item.guest)}</strong></span>
-                </p>
+                <p class="font-body-md text-[13px] text-on-surface-variant mt-0.5">Suggested addition to round out the feast</p>
               </div>
-              ${item.removable ? `
-                <button type="button" data-remove-id="${escapeHtml(item.id)}" aria-label="Remove dish" class="remove-dish-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0">
-                  <span class="material-symbols-outlined text-[18px]">delete</span>
-                </button>
-              ` : ''}
+              <button type="button" data-claim-id="${escapeHtml(item.id)}" class="claim-slot-btn px-3 py-2 rounded-lg bg-secondary/15 hover:bg-secondary text-secondary hover:text-on-secondary font-label-lg text-[12px] transition-colors shrink-0">
+                Claim
+              </button>
             </div>
           `;
-        }).join('');
-      }
-
-      // Filter chips
-      document.getElementById('potluck-filters')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.potluck-filter-btn');
-        if (!btn) return;
-        activeCategory = btn.getAttribute('data-category');
-        document.querySelectorAll('.potluck-filter-btn').forEach((b) => {
-          const selected = b === btn;
-          b.classList.toggle('bg-primary', selected);
-          b.classList.toggle('text-on-primary', selected);
-          b.classList.toggle('bg-surface-container', !selected);
-          b.classList.toggle('text-on-surface-variant', !selected);
-        });
-        renderPotluck();
-      });
-
-      // Potluck Modal helpers
-      const potluckModal = document.getElementById('potluck-modal');
-      const potluckModalTitle = document.getElementById('potluck-modal-title');
-
-      function resetPotluckForm() {
-        const form = document.getElementById('potluck-form');
-        if (form) form.reset();
-        document.getElementById('potluck-claim-id').value = '';
-        if (potluckModalTitle) potluckModalTitle.textContent = 'Bring a Dish or Drink';
-        const submitLabel = document.getElementById('potluck-submit-btn')?.querySelector('span:last-child');
-        if (submitLabel) submitLabel.textContent = 'Add to Feast Menu';
-      }
-
-      function openPotluckModal(claimItem = null) {
-        if (!potluckModal) return;
-        resetPotluckForm();
-
-        if (claimItem) {
-          document.getElementById('potluck-claim-id').value = claimItem.id;
-          document.getElementById('potluck-dish-name').value = claimItem.dish;
-          document.getElementById('potluck-category').value = claimItem.category;
-          if (potluckModalTitle) potluckModalTitle.textContent = 'Claim This Dish';
-          const submitLabel = document.getElementById('potluck-submit-btn')?.querySelector('span:last-child');
-          if (submitLabel) submitLabel.textContent = 'Confirm Claim';
-        } else if (activeCategory !== 'All') {
-          document.getElementById('potluck-category').value = activeCategory;
         }
 
-        potluckModal.classList.remove('hidden');
-        potluckModal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
-        setTimeout(() => document.getElementById('potluck-guest-name')?.focus(), 50);
+        return `
+          <div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-start justify-between gap-space-sm">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider ${badgeClass}">${escapeHtml(item.category)}</span>
+              </div>
+              <p class="font-title-md text-[16px] text-on-surface leading-snug">${escapeHtml(item.dish)}</p>
+              <p class="font-body-md text-[13px] text-on-surface-variant mt-0.5 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span>
+                <span>Brought by <strong>${escapeHtml(item.guest)}</strong></span>
+              </p>
+            </div>
+            ${canRemove ? `
+              <button type="button" data-remove-id="${escapeHtml(item.id)}" aria-label="Remove dish" class="remove-dish-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('potluck-filters')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.potluck-filter-btn');
+      if (!btn) return;
+      activeCategory = btn.getAttribute('data-category');
+      document.querySelectorAll('.potluck-filter-btn').forEach((b) => {
+        const selected = b === btn;
+        b.classList.toggle('bg-primary', selected);
+        b.classList.toggle('text-on-primary', selected);
+        b.classList.toggle('bg-surface-container', !selected);
+        b.classList.toggle('text-on-surface-variant', !selected);
+      });
+      renderPotluck();
+    });
+
+    // Potluck Modal
+    const potluckModal = document.getElementById('potluck-modal');
+    const potluckModalTitle = document.getElementById('potluck-modal-title');
+    const potluckSubmitBtn = document.getElementById('potluck-submit-btn');
+
+    function resetPotluckForm() {
+      document.getElementById('potluck-form')?.reset();
+      document.getElementById('potluck-claim-id').value = '';
+      if (potluckModalTitle) potluckModalTitle.textContent = 'Bring a Dish or Drink';
+      const submitLabel = potluckSubmitBtn?.querySelector('span:last-child');
+      if (submitLabel) submitLabel.textContent = 'Add to Feast Menu';
+    }
+
+    function openPotluckModal(claimItem = null) {
+      if (!potluckModal) return;
+      resetPotluckForm();
+
+      if (claimItem) {
+        document.getElementById('potluck-claim-id').value = claimItem.id;
+        document.getElementById('potluck-dish-name').value = claimItem.dish;
+        document.getElementById('potluck-category').value = claimItem.category;
+        if (potluckModalTitle) potluckModalTitle.textContent = 'Claim This Dish';
+        const submitLabel = potluckSubmitBtn?.querySelector('span:last-child');
+        if (submitLabel) submitLabel.textContent = 'Confirm Claim';
+      } else if (activeCategory !== 'All') {
+        document.getElementById('potluck-category').value = activeCategory;
       }
 
-      function closePotluckModal() {
-        if (!potluckModal) return;
-        potluckModal.classList.add('hidden');
-        potluckModal.classList.remove('flex');
-        document.body.style.overflow = '';
-        resetPotluckForm();
+      potluckModal.classList.remove('hidden');
+      potluckModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('potluck-guest-name')?.focus(), 50);
+    }
+
+    function closePotluckModal() {
+      if (!potluckModal) return;
+      potluckModal.classList.add('hidden');
+      potluckModal.classList.remove('flex');
+      document.body.style.overflow = '';
+      resetPotluckForm();
+    }
+
+    document.getElementById('scroll-to-add-dish-btn')?.addEventListener('click', () => openPotluckModal());
+    document.getElementById('close-potluck-modal-btn')?.addEventListener('click', closePotluckModal);
+    document.getElementById('potluck-cancel-claim-btn')?.addEventListener('click', closePotluckModal);
+    potluckModal?.addEventListener('click', (e) => {
+      if (e.target === potluckModal) closePotluckModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && potluckModal && !potluckModal.classList.contains('hidden')) closePotluckModal();
+    });
+
+    document.getElementById('potluck-list')?.addEventListener('click', async (e) => {
+      const claimBtn = e.target.closest('.claim-slot-btn');
+      if (claimBtn) {
+        const item = potluckItems.find((x) => x.id === claimBtn.getAttribute('data-claim-id'));
+        if (item) openPotluckModal(item);
+        return;
       }
 
-      // Open modal from Add Dish button
-      document.getElementById('scroll-to-add-dish-btn')?.addEventListener('click', () => {
-        openPotluckModal();
-      });
-
-      // Close modal via close button, Cancel, backdrop click, or Escape key
-      document.getElementById('close-potluck-modal-btn')?.addEventListener('click', closePotluckModal);
-      document.getElementById('potluck-cancel-claim-btn')?.addEventListener('click', closePotluckModal);
-      potluckModal?.addEventListener('click', (e) => {
-        if (e.target === potluckModal) closePotluckModal();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && potluckModal && !potluckModal.classList.contains('hidden')) {
-          closePotluckModal();
-        }
-      });
-
-      // Claim open slot or remove custom dish
-      document.getElementById('potluck-list')?.addEventListener('click', (e) => {
-        const claimBtn = e.target.closest('.claim-slot-btn');
-        if (claimBtn) {
-          const id = claimBtn.getAttribute('data-claim-id');
-          const item = potluckItems.find((x) => x.id === id);
-          if (!item) return;
-          openPotluckModal(item);
+      const removeBtn = e.target.closest('.remove-dish-btn');
+      if (removeBtn) {
+        if (!db) {
+          showToast('Firebase is not configured yet');
           return;
         }
-
-        const removeBtn = e.target.closest('.remove-dish-btn');
-        if (removeBtn) {
-          const id = removeBtn.getAttribute('data-remove-id');
-          potluckItems = potluckItems.filter((x) => x.id !== id);
-          savePotluck(potluckItems);
-          renderPotluck();
+        const id = removeBtn.getAttribute('data-remove-id');
+        try {
+          await deleteDoc(doc(db, 'potluck', id));
           showToast('Dish removed from the menu');
+        } catch (err) {
+          console.error(err);
+          showToast('Could not remove dish');
         }
-      });
+      }
+    });
 
-      document.getElementById('potluck-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const guest = document.getElementById('potluck-guest-name').value.trim();
-        const dish = document.getElementById('potluck-dish-name').value.trim();
-        const category = document.getElementById('potluck-category').value;
-        const claimId = document.getElementById('potluck-claim-id').value;
+    document.getElementById('potluck-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!db) {
+        showToast('Paste your Firebase config in index.html first');
+        return;
+      }
 
-        if (!guest || !dish) return;
+      const guest = document.getElementById('potluck-guest-name').value.trim();
+      const dish = document.getElementById('potluck-dish-name').value.trim();
+      const category = document.getElementById('potluck-category').value;
+      const claimId = document.getElementById('potluck-claim-id').value;
+      if (!guest || !dish) return;
 
+      if (potluckSubmitBtn) potluckSubmitBtn.disabled = true;
+      try {
         if (claimId) {
-          potluckItems = potluckItems.map((item) =>
-            item.id === claimId
-              ? { ...item, dish, guest, category, open: false, removable: true }
-              : item
-          );
+          await updateDoc(doc(db, 'potluck', claimId), {
+            dish, guest, category, open: false, createdBy: DEVICE_ID, updatedAt: serverTimestamp()
+          });
           showToast(`Claimed "${dish}"!`);
         } else {
-          potluckItems.unshift({
-            id: 'u_' + Date.now(),
-            dish,
-            guest,
-            category,
-            open: false,
-            removable: true
+          await addDoc(collection(db, 'potluck'), {
+            dish, guest, category, open: false, createdBy: DEVICE_ID, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
           });
           showToast(`Added "${dish}" to the feast!`);
         }
-
-        savePotluck(potluckItems);
         closePotluckModal();
-        renderPotluck();
-      });
+      } catch (err) {
+        console.error(err);
+        showToast('Error saving dish. Please try again.');
+      } finally {
+        if (potluckSubmitBtn) potluckSubmitBtn.disabled = false;
+      }
+    });
 
-      // ---------- Directions: Copy Address & Route Tabs ----------
-      document.getElementById('copy-address-btn')?.addEventListener('click', async () => {
-        const addr = '203 St. Jude, San Jose Village, Alabang, Muntinlupa';
+    // ---------- Directions & FAQ ----------
+    document.getElementById('copy-address-btn')?.addEventListener('click', async () => {
+      const addr = '203 St. Jude, San Jose Village, Alabang, Muntinlupa';
+      try {
+        await navigator.clipboard.writeText(addr);
+        showToast('Address copied to clipboard');
+      } catch (_) {
         try {
-          await navigator.clipboard.writeText(addr);
-          showToast('Address copied to clipboard');
-        } catch (_) {
           const ta = document.createElement('textarea');
           ta.value = addr;
           document.body.appendChild(ta);
@@ -1556,301 +1545,323 @@
           document.execCommand('copy');
           document.body.removeChild(ta);
           showToast('Address copied to clipboard');
+        } catch (__) {
+          showToast('Copy failed — please copy manually');
         }
+      }
+    });
+
+    document.getElementById('route-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.route-tab-btn');
+      if (!btn) return;
+      const route = btn.getAttribute('data-route');
+      document.querySelectorAll('.route-tab-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-surface-container-lowest', active);
+        b.classList.toggle('text-primary', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-on-surface-variant', !active);
       });
-
-      document.getElementById('route-tabs')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.route-tab-btn');
-        if (!btn) return;
-        const route = btn.getAttribute('data-route');
-        document.querySelectorAll('.route-tab-btn').forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('bg-surface-container-lowest', active);
-          b.classList.toggle('text-primary', active);
-          b.classList.toggle('shadow-sm', active);
-          b.classList.toggle('text-on-surface-variant', !active);
-        });
-        document.querySelectorAll('.route-panel').forEach((panel) => {
-          const match = panel.id === 'route-panel-' + route;
-          panel.classList.toggle('hidden', !match);
-          panel.classList.toggle('flex', match);
-        });
+      document.querySelectorAll('.route-panel').forEach((panel) => {
+        const match = panel.id === 'route-panel-' + route;
+        panel.classList.toggle('hidden', !match);
+        panel.classList.toggle('flex', match);
       });
+    });
 
-      // ---------- FAQ Accordion ----------
-      document.getElementById('faq-accordion')?.addEventListener('click', (e) => {
-        const trigger = e.target.closest('.faq-trigger');
-        if (!trigger) return;
-        const item = trigger.closest('.faq-item');
-        if (!item) return;
-        const isOpen = item.getAttribute('data-open') === 'true';
-        item.setAttribute('data-open', isOpen ? 'false' : 'true');
+    document.getElementById('faq-accordion')?.addEventListener('click', (e) => {
+      const item = e.target.closest('.faq-trigger')?.closest('.faq-item');
+      if (!item) return;
+      item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
+    });
+
+    // ---------- RSVP Form (Real-Time) ----------
+    const rsvpForm = document.getElementById('rsvp-form');
+    const rsvpConfirm = document.getElementById('rsvp-confirmation');
+    const guestDisplay = document.getElementById('guest-count-display');
+    const additionalGuestsContainer = document.getElementById('additional-guests-container');
+    const rsvpDishInput = document.getElementById('rsvp-dish');
+
+    const RSVP_DISH_PLACEHOLDERS = {
+      'Mains': 'e.g. Roast Beef or Baked Lasagna (adds to Potluck menu)',
+      'Sides': 'e.g. Baked Mac & Cheese (adds to Potluck menu)',
+      'Desserts': 'e.g. Leche Flan or Apple Pie (adds to Potluck menu)',
+      'Drinks / Booze': 'e.g. Red Wine, Craft Beer, or Mixers (adds to Potluck menu)'
+    };
+
+    function setRsvpDishCategory(category) {
+      rsvpDishCategory = RSVP_DISH_PLACEHOLDERS[category] ? category : 'Sides';
+      document.querySelectorAll('#rsvp-dish-category-pills .rsvp-cat-pill').forEach((pill) => {
+        const active = pill.getAttribute('data-rsvp-category') === rsvpDishCategory;
+        pill.classList.toggle('bg-primary', active);
+        pill.classList.toggle('text-on-primary', active);
+        pill.classList.toggle('border-primary', active);
+        pill.classList.toggle('bg-surface-container-lowest', !active);
+        pill.classList.toggle('text-on-surface-variant', !active);
+        pill.classList.toggle('border-outline-variant/60', !active);
       });
+      if (rsvpDishInput) rsvpDishInput.placeholder = RSVP_DISH_PLACEHOLDERS[rsvpDishCategory];
+    }
 
-      // ---------- RSVP Form ----------
-      const rsvpForm = document.getElementById('rsvp-form');
-      const rsvpConfirm = document.getElementById('rsvp-confirmation');
-      const guestDisplay = document.getElementById('guest-count-display');
-      const additionalGuestsContainer = document.getElementById('additional-guests-container');
-      const rsvpDishInput = document.getElementById('rsvp-dish');
+    document.getElementById('rsvp-dish-category-pills')?.addEventListener('click', (e) => {
+      const pill = e.target.closest('.rsvp-cat-pill');
+      if (!pill) return;
+      setRsvpDishCategory(pill.getAttribute('data-rsvp-category'));
+      rsvpDishInput?.focus();
+    });
 
-      const RSVP_DISH_PLACEHOLDERS = {
-        'Mains': 'e.g. Roast Beef or Baked Lasagna (adds to Potluck menu)',
-        'Sides': 'e.g. Baked Mac & Cheese (adds to Potluck menu)',
-        'Desserts': 'e.g. Leche Flan or Apple Pie (adds to Potluck menu)',
-        'Drinks / Booze': 'e.g. Red Wine, Craft Beer, or Mixers (adds to Potluck menu)'
+    function renderAdditionalGuestInputs(prefillValues) {
+      if (!additionalGuestsContainer) return;
+      const extraCount = Math.max(0, guestCount - 1);
+      const currentValues = Array.isArray(prefillValues)
+        ? prefillValues
+        : Array.from(additionalGuestsContainer.querySelectorAll('.additional-guest-input')).map((el) => el.value);
+
+      if (extraCount === 0) {
+        additionalGuestsContainer.innerHTML = '';
+        additionalGuestsContainer.classList.add('hidden');
+        additionalGuestsContainer.classList.remove('flex');
+        return;
+      }
+
+      additionalGuestsContainer.classList.remove('hidden');
+      additionalGuestsContainer.classList.add('flex');
+
+      const heading = extraCount === 1 ? 'Additional Guest Name *' : 'Additional Guest Names *';
+      const inputsHtml = Array.from({ length: extraCount }, (_, idx) => {
+        const val = currentValues[idx] ? escapeHtml(currentValues[idx]) : '';
+        return `
+          <input type="text" required data-guest-index="${idx}" value="${val}"
+            placeholder="Full name of guest #${idx + 2}" aria-label="Full name of guest #${idx + 2}"
+            class="additional-guest-input w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+        `;
+      }).join('');
+
+      additionalGuestsContainer.innerHTML = `
+        <span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">${heading}</span>
+        ${inputsHtml}
+      `;
+    }
+
+    function updateGuestDisplay(prefillValues) {
+      if (guestDisplay) guestDisplay.textContent = String(guestCount);
+      renderAdditionalGuestInputs(prefillValues);
+    }
+
+    document.getElementById('guest-minus')?.addEventListener('click', () => {
+      if (guestCount > 1) { guestCount--; updateGuestDisplay(); }
+    });
+    document.getElementById('guest-plus')?.addEventListener('click', () => {
+      if (guestCount < 8) { guestCount++; updateGuestDisplay(); }
+    });
+
+    function showRsvpConfirmation(data) {
+      if (!rsvpForm || !rsvpConfirm) return;
+      rsvpForm.classList.add('hidden');
+      rsvpConfirm.classList.remove('hidden');
+      rsvpConfirm.classList.add('flex');
+
+      const titleEl = document.getElementById('rsvp-confirm-title');
+      const summaryEl = document.getElementById('rsvp-confirm-summary');
+      if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
+      const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
+      const extras = Array.isArray(data.additionalGuests) ? data.additionalGuests.filter(Boolean) : [];
+      const withText = extras.length > 0 ? ` (with ${extras.join(', ')})` : '';
+      const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
+      const dishText = data.dish ? ` Bringing: ${data.dish}${dishCatLabel}.` : '';
+
+      if (summaryEl) {
+        summaryEl.textContent =
+          `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'}${withText} for Dec 30 at 3:00 PM.${dishText}`;
+      }
+    }
+
+    rsvpForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!db) {
+        showToast('Paste your Firebase config in index.html first');
+        return;
+      }
+
+      const name = document.getElementById('rsvp-name').value.trim();
+      const contact = document.getElementById('rsvp-contact').value.trim();
+      const familyMember = document.getElementById('rsvp-family-member').value;
+      const additionalGuests = Array.from(document.querySelectorAll('#additional-guests-container .additional-guest-input'))
+        .map((el) => el.value.trim()).filter(Boolean);
+      const dish = document.getElementById('rsvp-dish').value.trim();
+      const dishCategory = rsvpDishCategory;
+      const dietary = document.getElementById('rsvp-dietary').value.trim();
+      const note = document.getElementById('rsvp-note').value.trim();
+
+      if (!name || !contact || !familyMember) return;
+      if (guestCount > 1 && additionalGuests.length < guestCount - 1) return;
+
+      const submitBtn = rsvpForm.querySelector('button[type="submit"]');
+      const prevRsvp = getMyRsvp();
+      const rsvpPayload = {
+        status: 'attending',
+        name,
+        contact,
+        familyMember,
+        guests: guestCount,
+        additionalGuests,
+        dish,
+        dishCategory: dish ? dishCategory : '',
+        dietary,
+        note,
+        updatedAt: serverTimestamp()
       };
 
-      function setRsvpDishCategory(category) {
-        rsvpDishCategory = RSVP_DISH_PLACEHOLDERS[category] ? category : 'Sides';
-        document.querySelectorAll('#rsvp-dish-category-pills .rsvp-cat-pill').forEach((pill) => {
-          const active = pill.getAttribute('data-rsvp-category') === rsvpDishCategory;
-          pill.classList.toggle('bg-primary', active);
-          pill.classList.toggle('text-on-primary', active);
-          pill.classList.toggle('border-primary', active);
-          pill.classList.toggle('bg-surface-container-lowest', !active);
-          pill.classList.toggle('text-on-surface-variant', !active);
-          pill.classList.toggle('border-outline-variant/60', !active);
-        });
-        if (rsvpDishInput) {
-          rsvpDishInput.placeholder = RSVP_DISH_PLACEHOLDERS[rsvpDishCategory];
-        }
-      }
-
-      document.getElementById('rsvp-dish-category-pills')?.addEventListener('click', (e) => {
-        const pill = e.target.closest('.rsvp-cat-pill');
-        if (!pill) return;
-        setRsvpDishCategory(pill.getAttribute('data-rsvp-category'));
-        rsvpDishInput?.focus();
-      });
-
-      function renderAdditionalGuestInputs(prefillValues) {
-        if (!additionalGuestsContainer) return;
-        const extraCount = Math.max(0, guestCount - 1);
-
-        // Preserve any values already typed unless prefillValues is explicitly passed
-        const currentValues = Array.isArray(prefillValues)
-          ? prefillValues
-          : Array.from(additionalGuestsContainer.querySelectorAll('.additional-guest-input')).map((el) => el.value);
-
-        if (extraCount === 0) {
-          additionalGuestsContainer.innerHTML = '';
-          additionalGuestsContainer.classList.add('hidden');
-          additionalGuestsContainer.classList.remove('flex');
-          return;
-        }
-
-        additionalGuestsContainer.classList.remove('hidden');
-        additionalGuestsContainer.classList.add('flex');
-
-        const heading = extraCount === 1 ? 'Additional Guest Name *' : 'Additional Guest Names *';
-        const inputsHtml = Array.from({ length: extraCount }, (_, idx) => {
-          const val = currentValues[idx] ? escapeHtml(currentValues[idx]) : '';
-          const guestNum = idx + 2;
-          return `
-            <input
-              type="text"
-              required
-              data-guest-index="${idx}"
-              value="${val}"
-              placeholder="Full name of guest #${guestNum}"
-              aria-label="Full name of guest #${guestNum}"
-              class="additional-guest-input w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors"
-            />
-          `;
-        }).join('');
-
-        additionalGuestsContainer.innerHTML = `
-          <span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">${heading}</span>
-          ${inputsHtml}
-        `;
-      }
-
-      function updateGuestDisplay(prefillValues) {
-        if (guestDisplay) guestDisplay.textContent = String(guestCount);
-        renderAdditionalGuestInputs(prefillValues);
-      }
-
-      document.getElementById('guest-minus')?.addEventListener('click', () => {
-        if (guestCount > 1) {
-          guestCount--;
-          updateGuestDisplay();
-        }
-      });
-
-      document.getElementById('guest-plus')?.addEventListener('click', () => {
-        if (guestCount < 8) {
-          guestCount++;
-          updateGuestDisplay();
-        }
-      });
-
-      function showRsvpConfirmation(data) {
-        if (!rsvpForm || !rsvpConfirm) return;
-        rsvpForm.classList.add('hidden');
-        rsvpConfirm.classList.remove('hidden');
-        rsvpConfirm.classList.add('flex');
-
-        const titleEl = document.getElementById('rsvp-confirm-title');
-        const summaryEl = document.getElementById('rsvp-confirm-summary');
-        const iconEl = document.getElementById('rsvp-confirm-icon');
-        const icsBtn = document.getElementById('download-ics-btn');
-
-        if (iconEl) iconEl.textContent = 'check_circle';
-        if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
-        const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
-        const extras = Array.isArray(data.additionalGuests) ? data.additionalGuests.filter(Boolean) : [];
-        const withText = extras.length > 0 ? ` (with ${extras.join(', ')})` : '';
-        const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
-        const dishText = data.dish ? ` Bringing: ${data.dish}${dishCatLabel}.` : '';
-        if (summaryEl) {
-          summaryEl.textContent = `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'}${withText} for Dec 30 at 3:00 PM.${dishText}`;
-        }
-        if (icsBtn) icsBtn.classList.remove('hidden');
-      }
-
-      rsvpForm?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('rsvp-name').value.trim();
-        const contact = document.getElementById('rsvp-contact').value.trim();
-        const familyMember = document.getElementById('rsvp-family-member').value;
-        const additionalGuests = Array.from(document.querySelectorAll('#additional-guests-container .additional-guest-input'))
-          .map((el) => el.value.trim())
-          .filter(Boolean);
-        const dish = document.getElementById('rsvp-dish').value.trim();
-        const dishCategory = rsvpDishCategory;
-        const dietary = document.getElementById('rsvp-dietary').value.trim();
-        const note = document.getElementById('rsvp-note').value.trim();
-
-        if (!name || !contact || !familyMember) return;
-        if (guestCount > 1 && additionalGuests.length < guestCount - 1) return;
-
-        const rsvpData = {
-          status: 'attending',
-          name,
-          contact,
-          familyMember,
-          guests: guestCount,
-          additionalGuests,
-          dish,
-          dishCategory: dish ? dishCategory : '',
-          dietary,
-          note
-        };
-
-        saveRsvp(rsvpData);
-
-        // If they specified a potluck/drinks item not yet on the list, add it automatically
-        if (dish) {
-          const exists = potluckItems.some((item) => item.dish.toLowerCase() === dish.toLowerCase() && item.guest.toLowerCase() === name.toLowerCase());
-          if (!exists) {
-            potluckItems.unshift({
-              id: 'rsvp_' + Date.now(),
-              dish,
-              guest: name,
-              category: dishCategory,
-              dietary: [],
-              open: false,
-              removable: true
-            });
-            savePotluck(potluckItems);
-            renderPotluck();
-          }
-        }
-
-        refreshAttendanceUI();
-        showRsvpConfirmation(rsvpData);
-        showToast('RSVP saved — thank you!');
-      });
-
-      document.getElementById('edit-rsvp-btn')?.addEventListener('click', () => {
-        const saved = loadRsvp();
-        if (saved) {
-          document.getElementById('rsvp-name').value = saved.name || '';
-          document.getElementById('rsvp-contact').value = saved.contact || '';
-          document.getElementById('rsvp-family-member').value = saved.familyMember || '';
-          document.getElementById('rsvp-dish').value = saved.dish || '';
-          setRsvpDishCategory(saved.dishCategory || 'Sides');
-          document.getElementById('rsvp-dietary').value = saved.dietary || '';
-          document.getElementById('rsvp-note').value = saved.note || '';
-          guestCount = saved.guests > 0 ? saved.guests : 1;
-          updateGuestDisplay(Array.isArray(saved.additionalGuests) ? saved.additionalGuests : []);
-        }
-        rsvpConfirm.classList.add('hidden');
-        rsvpConfirm.classList.remove('flex');
-        rsvpForm.classList.remove('hidden');
-      });
-
-      // Calendar (.ics) export
-      document.getElementById('download-ics-btn')?.addEventListener('click', () => {
-        const icsContent = [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'PRODID:-//Thanksgiving 2026//Odono Family//EN',
-          'BEGIN:VEVENT',
-          'UID:thanksgiving-2026-odono@event',
-          'DTSTAMP:20261130T000000Z',
-          'DTSTART:20261230T070000Z',
-          'DTEND:20261230T130000Z',
-          'SUMMARY:Thanksgiving 2026 — Fireside Potluck Feast',
-          'DESCRIPTION:Fireside Potluck Feast hosted by The Odoño Family. Arrival at 3:00 PM PST, Potluck Feast at 4:30 PM, Desserts & Stories at 6:00 PM. Dress code: Plaid & Sweaters.',
-          'LOCATION:203 St. Jude, San Jose Village, Alabang, Muntinlupa',
-          'END:VEVENT',
-          'END:VCALENDAR'
-        ].join('\r\n');
-
-        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'Thanksgiving-2026.ics';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Calendar invite downloaded');
-      });
-
-      // ---------- Clear All Local Data ----------
-      document.getElementById('clear-local-data-btn')?.addEventListener('click', () => {
-        if (!window.confirm('Remove all saved RSVP and potluck data on this device?')) return;
-
-        try {
-          Object.keys(localStorage).forEach((key) => {
-            if (key.startsWith('tg2026_')) {
-              localStorage.removeItem(key);
-            }
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (myRsvpId) {
+          await setDoc(doc(db, 'rsvps', myRsvpId), rsvpPayload, { merge: true });
+        } else {
+          const docRef = await addDoc(collection(db, 'rsvps'), {
+            ...rsvpPayload,
+            createdAt: serverTimestamp()
           });
-        } catch (_) {}
-
-        potluckItems = DEFAULT_POTLUCK.slice();
-        renderPotluck();
-
-        if (rsvpForm) rsvpForm.reset();
-        guestCount = 1;
-        updateGuestDisplay([]);
-        setRsvpDishCategory('Sides');
-        if (rsvpConfirm) {
-          rsvpConfirm.classList.add('hidden');
-          rsvpConfirm.classList.remove('flex');
+          myRsvpId = docRef.id;
+          localStorage.setItem(STORAGE_KEYS.MY_RSVP_ID, myRsvpId);
         }
-        if (rsvpForm) rsvpForm.classList.remove('hidden');
 
-        refreshAttendanceUI();
-        showToast('All local data removed');
-      });
+        // Sync potluck dish to the live potluck collection (or remove if cleared during edit)
+        const rsvpPotluckRef = doc(db, 'potluck', `rsvp_${myRsvpId}`);
+        if (dish) {
+          const potluckPayload = {
+            dish,
+            guest: name,
+            category: dishCategory,
+            open: false,
+            createdBy: DEVICE_ID,
+            updatedAt: serverTimestamp()
+          };
+          if (!prevRsvp?.dish) potluckPayload.createdAt = serverTimestamp();
+          await setDoc(rsvpPotluckRef, potluckPayload, { merge: true });
+        } else if (prevRsvp?.dish) {
+          await deleteDoc(rsvpPotluckRef).catch(() => {});
+        }
 
-      // ---------- Initial Boot ----------
-      renderPotluck();
-      refreshAttendanceUI();
-      const existingRsvp = loadRsvp();
-      if (existingRsvp) {
-        showRsvpConfirmation(existingRsvp);
+        isEditingRsvp = false;
+        showRsvpConfirmation(rsvpPayload);
+        showToast('RSVP saved — thank you!');
+      } catch (err) {
+        console.error(err);
+        showToast('Error saving RSVP. Please try again.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
+    });
 
-      const initialHash = window.location.hash.replace(/^#/, '');
-      navigateTo(initialHash || 'event-details', false);
-    })();
+    document.getElementById('edit-rsvp-btn')?.addEventListener('click', () => {
+      isEditingRsvp = true;
+      const saved = getMyRsvp();
+      if (saved) {
+        document.getElementById('rsvp-name').value = saved.name || '';
+        document.getElementById('rsvp-contact').value = saved.contact || '';
+        document.getElementById('rsvp-family-member').value = saved.familyMember || '';
+        document.getElementById('rsvp-dish').value = saved.dish || '';
+        setRsvpDishCategory(saved.dishCategory || 'Sides');
+        document.getElementById('rsvp-dietary').value = saved.dietary || '';
+        document.getElementById('rsvp-note').value = saved.note || '';
+        guestCount = saved.guests > 0 ? saved.guests : 1;
+        updateGuestDisplay(Array.isArray(saved.additionalGuests) ? saved.additionalGuests : []);
+      }
+      rsvpConfirm.classList.add('hidden');
+      rsvpConfirm.classList.remove('flex');
+      rsvpForm.classList.remove('hidden');
+    });
+
+    // Calendar (.ics) export
+    document.getElementById('download-ics-btn')?.addEventListener('click', () => {
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Thanksgiving 2026//Odono Family//EN',
+        'BEGIN:VEVENT',
+        'UID:thanksgiving-2026-odono@event',
+        'DTSTAMP:20261130T000000Z',
+        'DTSTART:20261230T070000Z',
+        'DTEND:20261230T130000Z',
+        'SUMMARY:Thanksgiving 2026 — Fireside Potluck Feast',
+        'DESCRIPTION:Potluck Feast hosted by The Odoño Family. Arrival at 3:00 PM PST.',
+        'LOCATION:203 St. Jude, San Jose Village, Alabang, Muntinlupa',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Thanksgiving-2026.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Calendar invite downloaded');
+    });
+
+    // Reset local device link (does not wipe other guests' cloud data)
+    document.getElementById('clear-local-data-btn')?.addEventListener('click', () => {
+      if (!window.confirm('Unlink your saved RSVP from this device?')) return;
+      localStorage.removeItem(STORAGE_KEYS.MY_RSVP_ID);
+      myRsvpId = null;
+      isEditingRsvp = false;
+      rsvpForm?.reset();
+      guestCount = 1;
+      updateGuestDisplay([]);
+      setRsvpDishCategory('Sides');
+      rsvpConfirm?.classList.add('hidden');
+      rsvpConfirm?.classList.remove('flex');
+      rsvpForm?.classList.remove('hidden');
+      renderGuestList();
+      showToast('Device RSVP unlinked');
+    });
+
+    // ---------- Real-Time Firestore Listeners ----------
+    if (db) {
+      onSnapshot(
+        collection(db, 'rsvps'),
+        (snapshot) => {
+          liveRsvps = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => toMillis(a.createdAt || a.updatedAt) - toMillis(b.createdAt || b.updatedAt));
+          renderGuestList();
+
+          const mine = getMyRsvp();
+          if (mine && !isEditingRsvp && rsvpConfirm?.classList.contains('hidden')) {
+            showRsvpConfirmation(mine);
+          }
+        },
+        (err) => {
+          console.error('Firestore rsvps listener error:', err);
+          showToast('Unable to sync guest list right now');
+        }
+      );
+
+      onSnapshot(
+        collection(db, 'potluck'),
+        (snapshot) => {
+          potluckItems = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => toMillis(b.createdAt || b.updatedAt) - toMillis(a.createdAt || a.updatedAt));
+          renderPotluck();
+        },
+        (err) => {
+          console.error('Firestore potluck listener error:', err);
+          showToast('Unable to sync potluck menu right now');
+        }
+      );
+    } else {
+      console.warn('Firebase config placeholders detected. Paste your Firebase web app config in index.html to enable live sync.');
+    }
+
+    // ---------- Initial Boot ----------
+    renderGuestList();
+    renderPotluck();
+    const initialHash = window.location.hash.replace(/^#/, '');
+    navigateTo(initialHash || 'event-details', false);
   </script>
 </body>
 </html>
