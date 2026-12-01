@@ -289,16 +289,9 @@
                 <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
                 <span class="font-title-md text-title-md text-on-surface font-serif">Table Attendance</span>
               </div>
-              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">0 Confirmed</span>
+              <span id="attendance-confirmed" class="font-label-lg text-label-lg font-bold text-secondary">12 Confirmed</span>
             </div>
-            <div class="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
-              <div id="attendance-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-            <div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-              <span id="attendance-percent">0% of table accounted for</span>
-              <span>Goal: 25 Family &amp; Friends</span>
-            </div>
-            <div class="h-px w-full bg-secondary/15 mt-0.5"></div>
+            <div class="h-px w-full bg-secondary/15"></div>
             <a data-path="guest-list" href="#guest-list" class="flex items-center justify-between pt-0.5 font-label-lg text-[13px] text-secondary hover:text-on-secondary-fixed-variant transition-colors group">
               <span class="inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">diversity_3</span>
@@ -860,21 +853,15 @@
         </div>
 
         <!-- Attendance Summary Banner -->
-        <div class="bg-secondary-container/40 rounded-full p-space-md shadow-sm flex flex-col gap-space-sm">
+        <div class="bg-secondary-container/40 rounded-full p-space-md shadow-sm flex flex-col gap-space-xs">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-space-xs">
               <span class="material-symbols-outlined text-secondary text-[22px]">group</span>
               <span class="font-title-md text-title-md text-on-surface font-serif">Confirmed Headcount</span>
             </div>
-            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">0 Confirmed</span>
+            <span id="guestlist-total-badge" class="font-label-lg text-label-lg font-bold text-secondary">12 Confirmed</span>
           </div>
-          <div class="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
-            <div id="guestlist-bar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
-          </div>
-          <div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-            <span id="guestlist-groups-label">0 family circles represented</span>
-            <span>Goal: 25 Family &amp; Friends</span>
-          </div>
+          <span id="guestlist-groups-label" class="font-label-sm text-label-sm text-on-surface-variant">8 family circles represented</span>
         </div>
 
         <!-- Family Member Filter Chips -->
@@ -1000,10 +987,16 @@
         'Janis'
       ];
 
-      const PLACEHOLDER_GUESTS = [];
+      const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) =>
+        group.split('&').map((part) => ({
+          name: part.trim(),
+          familyMember: group,
+          seats: 1,
+          isFamily: true
+        }))
+      );
 
-      const BASE_ATTENDANCE = PLACEHOLDER_GUESTS.reduce((sum, g) => sum + g.seats, 0);
-      const ATTENDANCE_GOAL = 25;
+      const BASE_ATTENDANCE = DEFAULT_FAMILY_GUESTS.reduce((sum, g) => sum + g.seats, 0);
 
       const DEFAULT_POTLUCK = [];
 
@@ -1150,7 +1143,7 @@
 
       // ---------- Attendance & Guest List Sync ----------
       function getAllAttendingGuests() {
-        const list = PLACEHOLDER_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
+        const list = DEFAULT_FAMILY_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
         const saved = loadRsvp();
         if (saved && saved.status !== 'declined' && saved.name) {
           const fam = saved.familyMember || FAMILY_MEMBERS[0];
@@ -1166,6 +1159,7 @@
               familyMember: fam,
               seats: primarySeats,
               dish: saved.dish || '',
+              isFamily: false,
               isUserRsvp: true
             },
             ...extras.map((extraName) => ({
@@ -1173,11 +1167,12 @@
               familyMember: fam,
               seats: 1,
               dish: '',
+              isFamily: false,
               isUserRsvp: true
             }))
           ];
 
-          list.unshift(...partyEntries);
+          list.push(...partyEntries);
         }
         return list;
       }
@@ -1185,20 +1180,17 @@
       function renderGuestList() {
         const container = document.getElementById('guest-groups-container');
         const totalBadge = document.getElementById('guestlist-total-badge');
-        const barEl = document.getElementById('guestlist-bar');
         const groupsLabel = document.getElementById('guestlist-groups-label');
         if (!container) return;
 
         const allGuests = getAllAttendingGuests();
         const totalSeats = allGuests.reduce((sum, g) => sum + g.seats, 0);
-        const pct = Math.min(100, Math.round((totalSeats / ATTENDANCE_GOAL) * 100));
 
         const activeFamilies = FAMILY_MEMBERS.filter((fam) =>
           allGuests.some((g) => g.familyMember === fam)
         );
 
         if (totalBadge) totalBadge.textContent = `${totalSeats} Confirmed`;
-        if (barEl) barEl.style.width = `${pct}%`;
         if (groupsLabel) {
           groupsLabel.textContent = `${activeFamilies.length} family ${activeFamilies.length === 1 ? 'circle' : 'circles'} represented`;
         }
@@ -1217,6 +1209,9 @@
                 const seatBadge = guest.seats > 1
                   ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[11px] font-semibold">${guest.seats} seats</span>`
                   : '';
+                const familyBadge = guest.isFamily
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary font-label-sm text-[10px] font-semibold uppercase tracking-wider">Family</span>'
+                  : '';
                 const userBadge = guest.isUserRsvp
                   ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 text-primary-container font-label-sm text-[10px] font-semibold uppercase tracking-wider">Your RSVP</span>'
                   : '';
@@ -1225,7 +1220,9 @@
                   : '';
                 const avatarBg = guest.isUserRsvp
                   ? 'bg-primary-container text-on-primary'
-                  : 'bg-surface-container-high text-primary';
+                  : guest.isFamily
+                    ? 'bg-secondary/15 text-secondary'
+                    : 'bg-surface-container-high text-primary';
 
                 return `
                   <div class="flex items-center justify-between gap-space-sm py-2 ${idx > 0 ? 'border-t border-outline-variant/30' : ''}">
@@ -1236,6 +1233,7 @@
                       <div class="min-w-0">
                         <div class="flex items-center flex-wrap gap-1.5">
                           <span class="font-title-md text-[15px] text-on-surface leading-snug">${escapeHtml(guest.name)}</span>
+                          ${familyBadge}
                           ${userBadge}
                         </div>
                         ${dishNote}
@@ -1257,7 +1255,7 @@
                     <span class="material-symbols-outlined text-[18px]">diversity_1</span>
                   </div>
                   <div class="min-w-0">
-                    <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block leading-none">Friends of</span>
+                    <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block leading-none">Family &amp; Friends</span>
                     <h2 class="font-headline-sm text-[19px] text-primary font-serif leading-tight truncate">${escapeHtml(family)}</h2>
                   </div>
                 </div>
@@ -1289,21 +1287,16 @@
 
       function refreshAttendanceUI() {
         const saved = loadRsvp();
-        const extra = saved && saved.status === 'attending' ? Number(saved.guests || 1) : 0;
+        const extra = saved && saved.status !== 'declined' ? Number(saved.guests || 1) : 0;
         const total = BASE_ATTENDANCE + extra;
-        const pct = Math.min(100, Math.round((total / ATTENDANCE_GOAL) * 100));
 
         const confirmedEl = document.getElementById('attendance-confirmed');
-        const barEl = document.getElementById('attendance-bar');
-        const pctEl = document.getElementById('attendance-percent');
         const heroText = document.getElementById('hero-rsvp-text');
 
         if (confirmedEl) confirmedEl.textContent = `${total} Confirmed`;
-        if (barEl) barEl.style.width = `${pct}%`;
-        if (pctEl) pctEl.textContent = `${pct}% of table accounted for`;
 
-        if (saved) {
-          if (heroText) heroText.textContent = saved.status === 'attending' ? `You're on the List (${saved.guests})` : 'Update Your RSVP';
+        if (saved && saved.status !== 'declined') {
+          if (heroText) heroText.textContent = `You're on the List (${saved.guests})`;
         }
 
         renderGuestList();
