@@ -703,6 +703,21 @@
             <a data-path="location-and-directions" href="#location-and-directions" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface border border-outline-variant/60 text-center font-label-lg text-[13px] transition-colors">View Directions</a>
           </div>
         </div>
+
+        <!-- Local Data Reset -->
+        <div class="bg-surface-container-low rounded-full p-space-md shadow-sm border border-outline-variant/40 flex flex-col gap-space-sm">
+          <div class="flex items-center gap-space-xs text-error">
+            <span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+            <span class="font-title-md text-[15px] font-semibold">Manage Local Data</span>
+          </div>
+          <p class="font-body-md text-[13px] text-on-surface-variant">
+            Clear your saved RSVP and potluck test entries stored on this device.
+          </p>
+          <button type="button" id="clear-local-data-btn" class="w-full py-2.5 px-3 rounded-lg bg-error-container hover:bg-error text-on-error-container hover:text-on-error font-label-lg text-[13px] transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+            <span>Remove All Local Data</span>
+          </button>
+        </div>
       </section>
 
       <!-- =========================================================
@@ -1297,6 +1312,8 @@
 
         if (saved && saved.status !== 'declined') {
           if (heroText) heroText.textContent = `You're on the List (${saved.guests})`;
+        } else if (heroText) {
+          heroText.textContent = 'RSVP Now (By Dec. 12)';
         }
 
         renderGuestList();
@@ -1786,6 +1803,35 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast('Calendar invite downloaded');
+      });
+
+      // ---------- Clear All Local Data ----------
+      document.getElementById('clear-local-data-btn')?.addEventListener('click', () => {
+        if (!window.confirm('Remove all saved RSVP and potluck data on this device?')) return;
+
+        try {
+          Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith('tg2026_')) {
+              localStorage.removeItem(key);
+            }
+          });
+        } catch (_) {}
+
+        potluckItems = DEFAULT_POTLUCK.slice();
+        renderPotluck();
+
+        if (rsvpForm) rsvpForm.reset();
+        guestCount = 1;
+        updateGuestDisplay([]);
+        setRsvpDishCategory('Sides');
+        if (rsvpConfirm) {
+          rsvpConfirm.classList.add('hidden');
+          rsvpConfirm.classList.remove('flex');
+        }
+        if (rsvpForm) rsvpForm.classList.remove('hidden');
+
+        refreshAttendanceUI();
+        showToast('All local data removed');
       });
 
       // ---------- Initial Boot ----------
