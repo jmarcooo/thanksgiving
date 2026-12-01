@@ -1096,11 +1096,12 @@
   <!-- Reusable Confirmation Modal (works reliably in mobile in-app browsers) -->
   <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-[70] bg-inverse-surface/50 backdrop-blur-sm items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm bg-surface rounded-full p-space-md shadow-xl border border-outline-variant/40 flex flex-col gap-space-sm">
-      <div class="flex items-center gap-space-xs text-error">
-        <span class="material-symbols-outlined text-[22px]">warning</span>
+      <div id="confirm-modal-header" class="flex items-center gap-space-xs text-error">
+        <span id="confirm-modal-icon" class="material-symbols-outlined text-[22px]">warning</span>
         <h2 id="confirm-modal-title" class="font-headline-sm text-[20px] text-primary font-serif">Confirm Action</h2>
       </div>
       <p id="confirm-modal-message" class="font-body-md text-[14px] text-on-surface-variant leading-relaxed"></p>
+      <div id="confirm-modal-details" class="hidden flex-col gap-1.5 bg-surface-container-low rounded-xl px-3.5 py-2.5 border border-outline-variant/40 text-[13px] text-on-surface"></div>
       <div class="flex items-center gap-2 pt-1">
         <button type="button" id="confirm-modal-cancel-btn" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-[13px] hover:bg-surface-dim transition-colors">
           Cancel
@@ -1245,17 +1246,56 @@
       }, duration);
     }
 
-    function confirmAction({ title = 'Confirm Action', message = '', confirmLabel = 'Confirm' }) {
+    function confirmAction({
+      title = 'Confirm Action',
+      message = '',
+      details = [],
+      confirmLabel = 'Confirm',
+      variant = 'danger',
+      icon = ''
+    }) {
       const modal = document.getElementById('confirm-modal');
+      const headerEl = document.getElementById('confirm-modal-header');
+      const iconEl = document.getElementById('confirm-modal-icon');
       const titleEl = document.getElementById('confirm-modal-title');
       const msgEl = document.getElementById('confirm-modal-message');
+      const detailsEl = document.getElementById('confirm-modal-details');
       const okBtn = document.getElementById('confirm-modal-ok-btn');
       const cancelBtn = document.getElementById('confirm-modal-cancel-btn');
       if (!modal || !okBtn || !cancelBtn) return Promise.resolve(true);
 
+      const isPrimary = variant === 'primary';
+      if (headerEl) {
+        headerEl.classList.toggle('text-primary-container', isPrimary);
+        headerEl.classList.toggle('text-error', !isPrimary);
+      }
+      if (iconEl) iconEl.textContent = icon || (isPrimary ? 'check_circle' : 'warning');
       if (titleEl) titleEl.textContent = title;
       if (msgEl) msgEl.textContent = message;
+
+      if (detailsEl) {
+        const rows = Array.isArray(details) ? details.filter((d) => d && d.value) : [];
+        if (rows.length > 0) {
+          detailsEl.innerHTML = rows.map((d) => `
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant shrink-0 pt-0.5">${escapeHtml(d.label)}</span>
+              <span class="font-medium text-right break-words min-w-0">${escapeHtml(d.value)}</span>
+            </div>
+          `).join('');
+          detailsEl.classList.remove('hidden');
+          detailsEl.classList.add('flex');
+        } else {
+          detailsEl.innerHTML = '';
+          detailsEl.classList.add('hidden');
+          detailsEl.classList.remove('flex');
+        }
+      }
+
       okBtn.textContent = confirmLabel;
+      okBtn.classList.toggle('bg-primary-container', isPrimary);
+      okBtn.classList.toggle('text-on-primary', isPrimary);
+      okBtn.classList.toggle('bg-error', !isPrimary);
+      okBtn.classList.toggle('text-on-error', !isPrimary);
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1265,7 +1305,8 @@
         const cleanup = (result) => {
           modal.classList.add('hidden');
           modal.classList.remove('flex');
-          document.body.style.overflow = '';
+          const otherModalOpen = potluckModal && !potluckModal.classList.contains('hidden');
+          if (!otherModalOpen) document.body.style.overflow = '';
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
           modal.removeEventListener('click', onBackdrop);
@@ -1678,6 +1719,8 @@
       if (e.target === potluckModal) closePotluckModal();
     });
     document.addEventListener('keydown', (e) => {
+      const confirmModalEl = document.getElementById('confirm-modal');
+      if (confirmModalEl && !confirmModalEl.classList.contains('hidden')) return;
       if (e.key === 'Escape' && potluckModal && !potluckModal.classList.contains('hidden')) closePotluckModal();
     });
 
@@ -1696,11 +1739,19 @@
           return;
         }
         const id = removeBtn.getAttribute('data-remove-id');
-        const dishName = removeBtn.getAttribute('data-remove-name') || 'this item';
+        const item = potluckItems.find((x) => x.id === id);
+        const dishName = removeBtn.getAttribute('data-remove-name') || item?.dish || 'this item';
         const confirmed = await confirmAction({
           title: 'Remove Dish?',
-          message: `Remove "${dishName}" from the potluck menu?`,
-          confirmLabel: 'Remove'
+          message: 'Are you sure you want to remove this item from the shared potluck menu?',
+          details: [
+            { label: 'Dish / Drink', value: dishName },
+            item?.category ? { label: 'Category', value: item.category } : null,
+            item?.guest ? { label: 'Brought by', value: item.guest } : null
+          ],
+          confirmLabel: 'Remove',
+          variant: 'danger',
+          icon: 'delete'
         });
         if (!confirmed) return;
         try {
@@ -1728,6 +1779,22 @@
       const category = document.getElementById('potluck-category').value;
       const claimId = document.getElementById('potluck-claim-id').value;
       if (!guest || !dish) return;
+
+      const confirmed = await confirmAction({
+        title: claimId ? 'Confirm Potluck Claim?' : 'Add to Potluck Menu?',
+        message: claimId
+          ? 'Please confirm claiming this potluck item with the details below:'
+          : 'Please confirm adding this item to the shared potluck menu:',
+        details: [
+          { label: 'Dish / Drink', value: dish },
+          { label: 'Category', value: category },
+          { label: 'Brought by', value: guest }
+        ],
+        confirmLabel: claimId ? 'Confirm Claim' : 'Add Dish',
+        variant: 'primary',
+        icon: 'restaurant_menu'
+      });
+      if (!confirmed) return;
 
       if (potluckSubmitBtn) potluckSubmitBtn.disabled = true;
       try {
@@ -1917,6 +1984,25 @@
       if (!name || !contact || !familyMember) return;
       if (guestCount > 1 && additionalGuests.length < guestCount - 1) return;
 
+      const isEdit = Boolean(sessionRsvpId);
+      const seatsSummary = `${guestCount} ${guestCount === 1 ? 'seat' : 'seats'}${additionalGuests.length > 0 ? ` (+ ${additionalGuests.join(', ')})` : ''}`;
+      const confirmed = await confirmAction({
+        title: isEdit ? 'Update RSVP?' : 'Confirm RSVP?',
+        message: isEdit
+          ? 'Please review your updated RSVP details before saving:'
+          : 'Please review your RSVP details before submitting:',
+        details: [
+          { label: 'Name', value: name },
+          { label: 'Friend of', value: familyMember },
+          { label: 'Seats', value: seatsSummary },
+          dish ? { label: 'Potluck', value: `${dish} (${dishCategory})` } : null
+        ],
+        confirmLabel: isEdit ? 'Save Changes' : 'Submit RSVP',
+        variant: 'primary',
+        icon: isEdit ? 'edit_note' : 'how_to_reg'
+      });
+      if (!confirmed) return;
+
       const submitBtn = rsvpForm.querySelector('button[type="submit"]');
       const prevRsvp = getSessionRsvp();
       const rsvpPayload = {
@@ -1935,7 +2021,7 @@
 
       if (submitBtn) submitBtn.disabled = true;
       try {
-        if (sessionRsvpId) {
+        if (isEdit) {
           await setDoc(doc(db, 'rsvps', sessionRsvpId), rsvpPayload, { merge: true });
         } else {
           const docRef = await addDoc(collection(db, 'rsvps'), {
@@ -1962,7 +2048,7 @@
         }
 
         showRsvpConfirmation(rsvpPayload);
-        showToast('RSVP saved — thank you!');
+        showToast(isEdit ? 'RSVP updated — thank you!' : 'RSVP saved — thank you!');
       } catch (err) {
         console.error(err);
         showToast('Error saving RSVP. Please try again.');
