@@ -486,43 +486,6 @@
 
         <!-- Dish List Container -->
         <div id="potluck-list" class="flex flex-col gap-space-sm"></div>
-
-        <!-- Add / Claim Dish Form -->
-        <div id="add-dish-card" class="bg-surface-container-low rounded-full p-space-md shadow-sm border border-outline-variant/40">
-          <div class="flex items-center gap-space-xs mb-space-sm">
-            <span class="material-symbols-outlined text-primary-container text-[22px]">restaurant_menu</span>
-            <h2 class="font-headline-sm text-headline-sm text-primary font-serif">Bring a Dish or Drink</h2>
-          </div>
-          <form id="potluck-form" class="flex flex-col gap-space-sm">
-            <input type="hidden" id="potluck-claim-id" value="" />
-            <div>
-              <label for="potluck-guest-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Your Name</label>
-              <input id="potluck-guest-name" type="text" required placeholder="e.g. Juan &amp; Jane" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
-            </div>
-            <div>
-              <label for="potluck-dish-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Dish or Drink Name</label>
-              <input id="potluck-dish-name" type="text" required placeholder="e.g. Maple-Glazed Carrots, Red Wine, or Mixers" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
-            </div>
-            <div>
-              <label for="potluck-category" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Category</label>
-              <select id="potluck-category" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors">
-                <option value="Mains">Mains</option>
-                <option value="Sides" selected>Sides</option>
-                <option value="Desserts">Desserts</option>
-                <option value="Drinks / Booze">Drinks / Booze</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2 pt-1">
-              <button type="submit" id="potluck-submit-btn" class="flex-1 py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-sm transition-colors flex items-center justify-center gap-1.5">
-                <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                <span>Add to Feast Menu</span>
-              </button>
-              <button type="button" id="potluck-cancel-claim-btn" class="hidden py-3 px-4 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-dim transition-colors">
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
       </section>
 
       <!-- =========================================================
@@ -933,6 +896,50 @@
 
     </div>
   </main>
+
+  <!-- Add / Claim Dish Modal -->
+  <div id="potluck-modal" role="dialog" aria-modal="true" aria-labelledby="potluck-modal-title" class="hidden fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm items-end sm:items-center justify-center p-4">
+    <div id="add-dish-card" class="w-full max-w-md bg-surface rounded-full p-space-md shadow-xl border border-outline-variant/40 flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between gap-space-sm">
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-primary-container text-[22px]">restaurant_menu</span>
+          <h2 id="potluck-modal-title" class="font-headline-sm text-headline-sm text-primary font-serif">Bring a Dish or Drink</h2>
+        </div>
+        <button type="button" id="close-potluck-modal-btn" aria-label="Close modal" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form id="potluck-form" class="flex flex-col gap-space-sm">
+        <input type="hidden" id="potluck-claim-id" value="" />
+        <div>
+          <label for="potluck-guest-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Your Name</label>
+          <input id="potluck-guest-name" type="text" required placeholder="e.g. Juan &amp; Jane" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+        </div>
+        <div>
+          <label for="potluck-dish-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Dish or Drink Name</label>
+          <input id="potluck-dish-name" type="text" required placeholder="e.g. Maple-Glazed Carrots, Red Wine, or Mixers" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
+        </div>
+        <div>
+          <label for="potluck-category" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Category</label>
+          <select id="potluck-category" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors">
+            <option value="Mains">Mains</option>
+            <option value="Sides" selected>Sides</option>
+            <option value="Desserts">Desserts</option>
+            <option value="Drinks / Booze">Drinks / Booze</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="potluck-cancel-claim-btn" class="py-3 px-4 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-dim transition-colors">
+            Cancel
+          </button>
+          <button type="submit" id="potluck-submit-btn" class="flex-1 py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-sm transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <span>Add to Feast Menu</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-[9999px] bg-inverse-surface text-inverse-on-surface font-label-lg text-[13px] shadow-lg flex items-center gap-2 pointer-events-none opacity-0 translate-y-2 max-w-[90vw]">
@@ -1362,7 +1369,7 @@
           : potluckItems.filter((item) => item.category === activeCategory);
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<div class="bg-surface-container-low rounded-xl p-space-md text-center text-on-surface-variant font-body-md text-[14px]">No dishes in this category yet. Be the first to add one below!</div>';
+          listEl.innerHTML = '<div class="bg-surface-container-low rounded-xl p-space-md text-center text-on-surface-variant font-body-md text-[14px]">No dishes in this category yet. Tap Add Dish above to be the first!</div>';
           return;
         }
 
@@ -1424,10 +1431,63 @@
         renderPotluck();
       });
 
-      // Scroll to form button
+      // Potluck Modal helpers
+      const potluckModal = document.getElementById('potluck-modal');
+      const potluckModalTitle = document.getElementById('potluck-modal-title');
+
+      function resetPotluckForm() {
+        const form = document.getElementById('potluck-form');
+        if (form) form.reset();
+        document.getElementById('potluck-claim-id').value = '';
+        if (potluckModalTitle) potluckModalTitle.textContent = 'Bring a Dish or Drink';
+        const submitLabel = document.getElementById('potluck-submit-btn')?.querySelector('span:last-child');
+        if (submitLabel) submitLabel.textContent = 'Add to Feast Menu';
+      }
+
+      function openPotluckModal(claimItem = null) {
+        if (!potluckModal) return;
+        resetPotluckForm();
+
+        if (claimItem) {
+          document.getElementById('potluck-claim-id').value = claimItem.id;
+          document.getElementById('potluck-dish-name').value = claimItem.dish;
+          document.getElementById('potluck-category').value = claimItem.category;
+          if (potluckModalTitle) potluckModalTitle.textContent = 'Claim This Dish';
+          const submitLabel = document.getElementById('potluck-submit-btn')?.querySelector('span:last-child');
+          if (submitLabel) submitLabel.textContent = 'Confirm Claim';
+        } else if (activeCategory !== 'All') {
+          document.getElementById('potluck-category').value = activeCategory;
+        }
+
+        potluckModal.classList.remove('hidden');
+        potluckModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => document.getElementById('potluck-guest-name')?.focus(), 50);
+      }
+
+      function closePotluckModal() {
+        if (!potluckModal) return;
+        potluckModal.classList.add('hidden');
+        potluckModal.classList.remove('flex');
+        document.body.style.overflow = '';
+        resetPotluckForm();
+      }
+
+      // Open modal from Add Dish button
       document.getElementById('scroll-to-add-dish-btn')?.addEventListener('click', () => {
-        document.getElementById('add-dish-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        document.getElementById('potluck-guest-name')?.focus();
+        openPotluckModal();
+      });
+
+      // Close modal via close button, Cancel, backdrop click, or Escape key
+      document.getElementById('close-potluck-modal-btn')?.addEventListener('click', closePotluckModal);
+      document.getElementById('potluck-cancel-claim-btn')?.addEventListener('click', closePotluckModal);
+      potluckModal?.addEventListener('click', (e) => {
+        if (e.target === potluckModal) closePotluckModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && potluckModal && !potluckModal.classList.contains('hidden')) {
+          closePotluckModal();
+        }
       });
 
       // Claim open slot or remove custom dish
@@ -1437,13 +1497,7 @@
           const id = claimBtn.getAttribute('data-claim-id');
           const item = potluckItems.find((x) => x.id === id);
           if (!item) return;
-          document.getElementById('potluck-claim-id').value = item.id;
-          document.getElementById('potluck-dish-name').value = item.dish;
-          document.getElementById('potluck-category').value = item.category;
-          document.getElementById('potluck-cancel-claim-btn').classList.remove('hidden');
-          document.getElementById('potluck-submit-btn').querySelector('span:last-child').textContent = 'Confirm Claim';
-          document.getElementById('add-dish-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          document.getElementById('potluck-guest-name').focus();
+          openPotluckModal(item);
           return;
         }
 
@@ -1456,16 +1510,6 @@
           showToast('Dish removed from the menu');
         }
       });
-
-      function resetPotluckForm() {
-        const form = document.getElementById('potluck-form');
-        if (form) form.reset();
-        document.getElementById('potluck-claim-id').value = '';
-        document.getElementById('potluck-cancel-claim-btn').classList.add('hidden');
-        document.getElementById('potluck-submit-btn').querySelector('span:last-child').textContent = 'Add to Feast Menu';
-      }
-
-      document.getElementById('potluck-cancel-claim-btn')?.addEventListener('click', resetPotluckForm);
 
       document.getElementById('potluck-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1496,7 +1540,7 @@
         }
 
         savePotluck(potluckItems);
-        resetPotluckForm();
+        closePotluckModal();
         renderPotluck();
       });
 
