@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <!-- Ecru rounded square background -->
   <rect x="2" y="2" width="60" height="60" rx="14" fill="#f2ead8" stroke="#ddd2bc" stroke-width="2" />
-  <!-- Solid 3-tier Christmas tree in invitation olive-moss green -->
-  <path d="M32 16.5 L20.5 30.5 H25.2 L16.2 41.2 H21.6 L13.5 50.5 H50.5 L42.4 41.2 H47.8 L38.8 30.5 H43.5 Z" fill="#5d6044" stroke="#5d6044" stroke-width="1.2" stroke-linejoin="round" />
-  <!-- Tree trunk -->
-  <rect x="28.5" y="49.5" width="7" height="7.5" rx="1.5" fill="#5d6044" />
-  <!-- Top star (warm festive yellow) -->
-  <path d="M32 7.5 L33.9 11.7 L38.5 12.1 L35 15.1 L36.1 19.6 L32 17.2 L27.9 19.6 L29 15.1 L25.5 12.1 L30.1 11.7 Z" fill="#e0a81c" stroke="#b8840e" stroke-width="0.7" stroke-linejoin="round" />
-  <!-- Subtle crimson ornaments echoing the invitation poster -->
-  <circle cx="29" cy="30" r="1.8" fill="#800e13" />
-  <circle cx="36" cy="36.5" r="1.8" fill="#800e13" />
-  <circle cx="26.5" cy="44" r="1.8" fill="#800e13" />
-  <circle cx="37.5" cy="45.5" r="1.8" fill="#800e13" />
+  <!-- Vellum-style gift box bow loops (crimson) -->
+  <path d="M32 23.5 C27 16.5 19.5 14 17.5 18.5 C16 21.8 21.2 24.5 30.5 24.5 Z" fill="#800e13" stroke="#800e13" stroke-width="1.2" stroke-linejoin="round" />
+  <path d="M32 23.5 C37 16.5 44.5 14 46.5 18.5 C48 21.8 42.8 24.5 33.5 24.5 Z" fill="#800e13" stroke="#800e13" stroke-width="1.2" stroke-linejoin="round" />
+  <!-- Gift box overhanging lid (invitation olive-moss green) -->
+  <rect x="13" y="23.5" width="38" height="9.5" rx="3" fill="#5d6044" />
+  <!-- Gift box lower body (invitation olive-moss green) -->
+  <path d="M16.5 35.2 H47.5 V48.5 C47.5 51.3 45.3 53.5 42.5 53.5 H21.5 C18.7 53.5 16.5 51.3 16.5 48.5 Z" fill="#5d6044" />
+  <!-- Vertical crimson ribbon across lid & box -->
+  <rect x="29" y="23.5" width="6" height="9.5" fill="#800e13" />
+  <rect x="29" y="35.2" width="6" height="18.3" fill="#800e13" />
+  <!-- Bow center knot -->
+  <circle cx="32" cy="23.5" r="3" fill="#9c161c" />
 </svg>
