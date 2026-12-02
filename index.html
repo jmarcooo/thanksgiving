@@ -1682,6 +1682,21 @@
     setInterval(updateCountdown, 1000);
 
     // ---------- Attendance & Guest List (Real-Time) ----------
+    function formatRsvpTimestamp(ms) {
+      if (!ms) return '';
+      try {
+        return new Date(ms).toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      } catch (_) {
+        return '';
+      }
+    }
+
     function getAllAttendingGuests() {
       const list = DEFAULT_FAMILY_GUESTS.map((g) => ({ ...g, isUserRsvp: false }));
 
@@ -1694,13 +1709,14 @@
         const totalSeats = Math.max(1, Number(rsvp.guests || (1 + extras.length)));
         const primarySeats = extras.length > 0 ? Math.max(1, totalSeats - extras.length) : totalSeats;
         const isMine = Boolean(sessionRsvpId && rsvp.id === sessionRsvpId);
+        const rsvpTimestamp = toMillis(rsvp.createdAt || rsvp.updatedAt);
 
         list.push({
           rsvpId: rsvp.id,
           name: rsvp.name,
           familyMember: fam,
           seats: primarySeats,
-          dish: rsvp.dish || '',
+          rsvpTimestamp,
           isFamily: false,
           isUserRsvp: isMine
         });
@@ -1711,7 +1727,7 @@
             name: extraName,
             familyMember: fam,
             seats: 1,
-            dish: '',
+            rsvpTimestamp,
             isFamily: false,
             isUserRsvp: isMine
           });
@@ -1768,8 +1784,9 @@
               const userBadge = guest.isUserRsvp
                 ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 text-primary-container font-label-sm text-[10px] font-semibold uppercase tracking-wider">Your RSVP</span>'
                 : '';
-              const dishNote = guest.dish
-                ? `<span class="font-body-md text-[12px] text-on-surface-variant block truncate">Bringing: ${escapeHtml(guest.dish)}</span>`
+              const formattedTime = guest.rsvpTimestamp ? formatRsvpTimestamp(guest.rsvpTimestamp) : '';
+              const adminTimestampNote = isAdminMode && !guest.isFamily
+                ? `<span class="font-body-md text-[11px] text-on-surface-variant block truncate">${formattedTime ? `RSVP'd: ${escapeHtml(formattedTime)}` : "RSVP'd: No timestamp"}</span>`
                 : '';
               const avatarBg = guest.isUserRsvp
                 ? 'bg-primary-container text-on-primary'
@@ -1792,7 +1809,7 @@
                         ${familyBadge}
                         ${userBadge}
                       </div>
-                      ${dishNote}
+                      ${adminTimestampNote}
                     </div>
                   </div>
                   <div class="shrink-0 flex items-center gap-1.5">
