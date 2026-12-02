@@ -1202,18 +1202,18 @@
       <form id="potluck-form" class="flex flex-col gap-space-sm">
         <input type="hidden" id="potluck-claim-id" value="" />
         <div>
-          <label for="potluck-guest-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Team Name</label>
-          <input id="potluck-guest-name" type="text" required list="potluck-team-suggestions" placeholder="e.g. Team Janis" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
-          <datalist id="potluck-team-suggestions">
-            <option value="Team Wally &amp; Joji"></option>
-            <option value="Team James &amp; Hazel"></option>
-            <option value="Team Jamie"></option>
-            <option value="Team Marco &amp; Chai"></option>
-            <option value="Team Jeanne"></option>
-            <option value="Team Jan Marie"></option>
-            <option value="Team Joanna &amp; Ced"></option>
-            <option value="Team Janis"></option>
-          </datalist>
+          <label for="potluck-guest-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Representing Family Member *</label>
+          <select id="potluck-guest-name" required class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors">
+            <option value="" disabled selected>Select a family team...</option>
+            <option value="Team Wally &amp; Joji">Team Wally &amp; Joji</option>
+            <option value="Team James &amp; Hazel">Team James &amp; Hazel</option>
+            <option value="Team Jamie">Team Jamie</option>
+            <option value="Team Marco &amp; Chai">Team Marco &amp; Chai</option>
+            <option value="Team Jeanne">Team Jeanne</option>
+            <option value="Team Jan Marie">Team Jan Marie</option>
+            <option value="Team Joanna &amp; Ced">Team Joanna &amp; Ced</option>
+            <option value="Team Janis">Team Janis</option>
+          </select>
         </div>
         <div>
           <label for="potluck-dish-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Dish or Drink Name</label>
