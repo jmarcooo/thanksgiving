@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Ecru rounded square background -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#f2ead8" stroke="#ddd2bc" stroke-width="2" />
+  <!-- Solid 3-tier Christmas tree in invitation olive-moss green -->
+  <path d="M32 16.5 L20.5 30.5 H25.2 L16.2 41.2 H21.6 L13.5 50.5 H50.5 L42.4 41.2 H47.8 L38.8 30.5 H43.5 Z" fill="#5d6044" stroke="#5d6044" stroke-width="1.2" stroke-linejoin="round" />
+  <!-- Tree trunk -->
+  <rect x="28.5" y="49.5" width="7" height="7.5" rx="1.5" fill="#5d6044" />
+  <!-- Top star (crimson accent matching invitation) -->
+  <path d="M32 7.5 L33.9 11.7 L38.5 12.1 L35 15.1 L36.1 19.6 L32 17.2 L27.9 19.6 L29 15.1 L25.5 12.1 L30.1 11.7 Z" fill="#800e13" />
+  <!-- Subtle crimson ornaments echoing the invitation poster -->
+  <circle cx="29" cy="30" r="1.8" fill="#800e13" />
+  <circle cx="36" cy="36.5" r="1.8" fill="#800e13" />
+  <circle cx="26.5" cy="44" r="1.8" fill="#800e13" />
+  <circle cx="37.5" cy="45.5" r="1.8" fill="#800e13" />
+</svg>
