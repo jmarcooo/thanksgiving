@@ -772,7 +772,7 @@
             <div>
               <h2 class="font-title-md text-[16px] text-on-surface">Parking Guide</h2>
               <p class="font-body-md text-[14px] text-on-surface-variant mt-0.5">
-                Driveway parking is available for early arrivals and guests bringing large dishes. Additional safe street parking is along the right side of St. Jude Street.
+                Parking is available for guests at the venue, with additional safe street parking along the right side of St. Jude Street.
               </p>
             </div>
           </div>
@@ -930,17 +930,19 @@
           </div>
         </div>
 
-        <!-- TEMPORARY: Remove before launch -->
-        <div id="temp-data-wipe-card" class="bg-surface-container-low rounded-full p-space-md shadow-sm border border-dashed border-error/40 flex flex-col gap-space-sm">
+        <!-- Admin Mode Panel (Hidden by default; unlock via 10 taps on FAQ tab) -->
+        <div id="temp-data-wipe-card" class="hidden bg-surface-container-low rounded-full p-space-md shadow-sm border border-dashed border-error/40 flex-col gap-space-sm">
           <div class="flex items-center justify-between gap-space-xs">
             <div class="flex items-center gap-space-xs text-error">
-              <span class="material-symbols-outlined text-[20px]">delete_sweep</span>
-              <span class="font-title-md text-[15px] font-semibold">Temporary Data Wipe</span>
+              <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+              <span class="font-title-md text-[15px] font-semibold">Admin Mode</span>
             </div>
-            <span class="px-2 py-0.5 rounded-lg bg-error-container text-on-error-container font-label-sm text-[10px] uppercase tracking-wider">Temporary</span>
+            <button type="button" id="exit-admin-mode-btn" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider transition-colors">
+              Lock Admin
+            </button>
           </div>
           <p class="font-body-md text-[13px] text-on-surface-variant">
-            Permanently deletes all RSVPs and Potluck data from Firebase Firestore and resets local browser state. (Will be removed later.)
+            Admin tools unlocked: Guest delete buttons and Potluck dish delete buttons are now visible. You can also permanently wipe all cloud &amp; local data below.
           </p>
           <button type="button" id="wipe-cloud-data-btn" class="w-full py-2.5 px-3 rounded-lg bg-error-container hover:bg-error text-on-error-container hover:text-on-error font-label-lg text-[13px] transition-colors flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">delete_forever</span>
@@ -961,7 +963,7 @@
           </a>
           <div>
             <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">RSVP for the Feast</h1>
-            <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Wednesday, Dec 30, 2026 &middot; 3:00 PM PST</p>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Wednesday, Dec 30, 2026 &middot; 3:00 PM PST &middot; 1 RSVP per guest</p>
           </div>
         </div>
 
@@ -999,17 +1001,13 @@
           </div>
         </div>
 
-        <!-- Interactive RSVP Form -->
+        <!-- Interactive RSVP Form (1:1 per guest) -->
         <form id="rsvp-form" class="bg-surface-container-low rounded-full p-space-md shadow-sm flex flex-col gap-space-md">
-          <!-- Name & Contact -->
+          <!-- Name & Family Circle -->
           <div class="flex flex-col gap-space-sm">
             <div>
               <label for="rsvp-name" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Full Name *</label>
               <input id="rsvp-name" type="text" required placeholder="Your full name" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
-            </div>
-            <div>
-              <label for="rsvp-contact" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Email or Mobile Number *</label>
-              <input id="rsvp-contact" type="text" required placeholder="name@example.com or +63 9XX..." class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
             </div>
             <div>
               <label for="rsvp-family-member" class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Family Member You're Friends With *</label>
@@ -1026,26 +1024,6 @@
               </select>
               <div id="rsvp-family-color-hint" class="hidden items-center gap-2 mt-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-[12px] text-on-surface-variant"></div>
             </div>
-          </div>
-
-          <!-- Guest Count Stepper & Additional Guest Names -->
-          <div class="flex flex-col gap-space-sm">
-            <div class="flex items-center justify-between bg-surface-container-lowest rounded-xl px-3.5 py-2.5 border border-outline-variant/60">
-              <div>
-                <span class="font-title-md text-[15px] text-on-surface block leading-tight">Party Size</span>
-                <span class="font-label-sm text-[11px] text-on-surface-variant">Including yourself</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <button type="button" id="guest-minus" aria-label="Decrease guest count" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center transition-colors">
-                  <span class="material-symbols-outlined text-[18px]">remove</span>
-                </button>
-                <span id="guest-count-display" class="font-headline-sm text-headline-sm text-primary font-serif w-6 text-center select-none">1</span>
-                <button type="button" id="guest-plus" aria-label="Increase guest count" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center transition-colors">
-                  <span class="material-symbols-outlined text-[18px]">add</span>
-                </button>
-              </div>
-            </div>
-            <div id="additional-guests-container" class="hidden flex-col gap-2"></div>
           </div>
 
           <!-- Optional Potluck / Drinks Contribution -->
@@ -1415,7 +1393,9 @@
     let activeCategory = 'All';
     let activeGuestFamily = 'All';
     let rsvpDishCategory = 'Sides';
-    let guestCount = 1;
+    let isAdminMode = false;
+    let faqAdminTapCount = 0;
+    let faqAdminLastTap = 0;
     let toastTimer = null;
 
     // ---------- Helpers ----------
@@ -1585,11 +1565,48 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function setAdminMode(enabled) {
+      isAdminMode = Boolean(enabled);
+      const adminCard = document.getElementById('temp-data-wipe-card');
+      if (adminCard) {
+        adminCard.classList.toggle('hidden', !isAdminMode);
+        adminCard.classList.toggle('flex', isAdminMode);
+      }
+      renderGuestList();
+      renderPotluck();
+      showToast(
+        isAdminMode
+          ? 'Admin Mode unlocked — delete & wipe tools visible'
+          : 'Admin Mode locked',
+        3200
+      );
+    }
+
+    document.getElementById('exit-admin-mode-btn')?.addEventListener('click', () => {
+      setAdminMode(false);
+    });
+
     document.addEventListener('click', (e) => {
       const link = e.target.closest('[data-path]');
       if (!link) return;
       e.preventDefault();
-      navigateTo(link.getAttribute('data-path'));
+      const targetPath = link.getAttribute('data-path');
+
+      if (link.closest('#bottom-nav') && targetPath === 'frequently-asked-questions') {
+        const now = Date.now();
+        faqAdminTapCount = (now - faqAdminLastTap <= 2500) ? faqAdminTapCount + 1 : 1;
+        faqAdminLastTap = now;
+        if (faqAdminTapCount >= 10) {
+          faqAdminTapCount = 0;
+          setAdminMode(!isAdminMode);
+        }
+        const faqActive = document.getElementById('view-frequently-asked-questions')?.classList.contains('is-active');
+        if (faqActive) return;
+      } else {
+        faqAdminTapCount = 0;
+      }
+
+      navigateTo(targetPath);
     });
 
     function syncFromHash() {
@@ -1637,6 +1654,7 @@
         const isMine = Boolean(sessionRsvpId && rsvp.id === sessionRsvpId);
 
         list.push({
+          rsvpId: rsvp.id,
           name: rsvp.name,
           familyMember: fam,
           seats: primarySeats,
@@ -1647,6 +1665,7 @@
 
         extras.forEach((extraName) => {
           list.push({
+            rsvpId: rsvp.id,
             name: extraName,
             familyMember: fam,
             seats: 1,
@@ -1683,7 +1702,7 @@
       const heroText = document.getElementById('hero-rsvp-text');
       if (heroText) {
         heroText.textContent = sessionRsvp && sessionRsvp.status !== 'declined'
-          ? `You're on the List (${sessionRsvp.guests})`
+          ? "You're on the List"
           : 'RSVP Now (By Dec. 12)';
       }
 
@@ -1715,6 +1734,9 @@
                 : guest.isFamily
                   ? 'bg-secondary/15 text-secondary'
                   : 'bg-surface-container-high text-primary';
+              const deleteGuestBtn = isAdminMode && !guest.isFamily && guest.rsvpId
+                ? `<button type="button" data-remove-rsvp-id="${escapeHtml(guest.rsvpId)}" data-remove-guest-name="${escapeHtml(guest.name)}" data-remove-guest-family="${escapeHtml(guest.familyMember)}" aria-label="Remove guest" class="remove-guest-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0"><span class="material-symbols-outlined text-[18px]">delete</span></button>`
+                : '';
 
               return `
                 <div class="flex items-center justify-between gap-space-sm py-2 ${idx > 0 ? 'border-t border-outline-variant/30' : ''}">
@@ -1733,6 +1755,7 @@
                   </div>
                   <div class="shrink-0 flex items-center gap-1.5">
                     ${seatBadge}
+                    ${deleteGuestBtn}
                     <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
                   </div>
                 </div>
@@ -1767,6 +1790,42 @@
         `;
       }).join('');
     }
+
+    document.getElementById('guest-groups-container')?.addEventListener('click', async (e) => {
+      const removeBtn = e.target.closest('.remove-guest-btn');
+      if (!removeBtn || !isAdminMode) return;
+      if (!db) {
+        showToast('Firebase is not configured yet');
+        return;
+      }
+      const rsvpId = removeBtn.getAttribute('data-remove-rsvp-id');
+      const guestName = removeBtn.getAttribute('data-remove-guest-name') || 'this guest';
+      const guestFamily = removeBtn.getAttribute('data-remove-guest-family') || '';
+      const confirmed = await confirmAction({
+        title: 'Remove Guest?',
+        message: 'Permanently delete this RSVP from the guest list?',
+        details: [
+          { label: 'Guest', value: guestName },
+          guestFamily ? { label: 'Family Circle', value: guestFamily } : null
+        ],
+        confirmLabel: 'Remove Guest',
+        variant: 'danger',
+        icon: 'person_remove'
+      });
+      if (!confirmed) return;
+
+      try {
+        await deleteDoc(doc(db, 'rsvps', rsvpId));
+        if (sessionRsvpId === rsvpId) sessionRsvpId = null;
+        showToast(`Removed "${guestName}" from the guest list`);
+      } catch (err) {
+        console.error('Failed to remove guest:', err);
+        const msg = err?.code === 'permission-denied'
+          ? 'Delete blocked by Firestore Rules (enable allow delete on rsvps)'
+          : `Could not remove guest (${err?.code || 'error'})`;
+        showToast(msg, 4500);
+      }
+    });
 
     document.getElementById('guest-family-filters')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.guest-filter-btn');
@@ -1844,6 +1903,10 @@
           `;
         }
 
+        const removeDishBtn = isAdminMode
+          ? `<button type="button" data-remove-id="${escapeHtml(item.id)}" data-remove-name="${escapeHtml(item.dish)}" aria-label="Remove dish" class="remove-dish-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0"><span class="material-symbols-outlined text-[18px]">delete</span></button>`
+          : '';
+
         return `
           <div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-start justify-between gap-space-sm">
             <div class="min-w-0 flex-1">
@@ -1856,9 +1919,7 @@
                 <span>Brought by <strong>${escapeHtml(item.guest)}</strong></span>
               </p>
             </div>
-            <button type="button" data-remove-id="${escapeHtml(item.id)}" data-remove-name="${escapeHtml(item.dish)}" aria-label="Remove dish" class="remove-dish-btn p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0">
-              <span class="material-symbols-outlined text-[18px]">delete</span>
-            </button>
+            ${removeDishBtn}
           </div>
         `;
       }).join('');
@@ -2079,11 +2140,9 @@
       item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
     });
 
-    // ---------- RSVP Form (Real-Time) ----------
+    // ---------- RSVP Form (Real-Time, 1:1 per guest) ----------
     const rsvpForm = document.getElementById('rsvp-form');
     const rsvpConfirm = document.getElementById('rsvp-confirmation');
-    const guestDisplay = document.getElementById('guest-count-display');
-    const additionalGuestsContainer = document.getElementById('additional-guests-container');
     const rsvpDishInput = document.getElementById('rsvp-dish');
 
     const RSVP_DISH_PLACEHOLDERS = {
@@ -2114,51 +2173,6 @@
       rsvpDishInput?.focus();
     });
 
-    function renderAdditionalGuestInputs(prefillValues) {
-      if (!additionalGuestsContainer) return;
-      const extraCount = Math.max(0, guestCount - 1);
-      const currentValues = Array.isArray(prefillValues)
-        ? prefillValues
-        : Array.from(additionalGuestsContainer.querySelectorAll('.additional-guest-input')).map((el) => el.value);
-
-      if (extraCount === 0) {
-        additionalGuestsContainer.innerHTML = '';
-        additionalGuestsContainer.classList.add('hidden');
-        additionalGuestsContainer.classList.remove('flex');
-        return;
-      }
-
-      additionalGuestsContainer.classList.remove('hidden');
-      additionalGuestsContainer.classList.add('flex');
-
-      const heading = extraCount === 1 ? 'Additional Guest Name *' : 'Additional Guest Names *';
-      const inputsHtml = Array.from({ length: extraCount }, (_, idx) => {
-        const val = currentValues[idx] ? escapeHtml(currentValues[idx]) : '';
-        return `
-          <input type="text" required data-guest-index="${idx}" value="${val}"
-            placeholder="Full name of guest #${idx + 2}" aria-label="Full name of guest #${idx + 2}"
-            class="additional-guest-input w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[15px] focus:outline-none focus:border-primary-container transition-colors" />
-        `;
-      }).join('');
-
-      additionalGuestsContainer.innerHTML = `
-        <span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">${heading}</span>
-        ${inputsHtml}
-      `;
-    }
-
-    function updateGuestDisplay(prefillValues) {
-      if (guestDisplay) guestDisplay.textContent = String(guestCount);
-      renderAdditionalGuestInputs(prefillValues);
-    }
-
-    document.getElementById('guest-minus')?.addEventListener('click', () => {
-      if (guestCount > 1) { guestCount--; updateGuestDisplay(); }
-    });
-    document.getElementById('guest-plus')?.addEventListener('click', () => {
-      if (guestCount < 8) { guestCount++; updateGuestDisplay(); }
-    });
-
     function showRsvpConfirmation(data) {
       if (!rsvpForm || !rsvpConfirm) return;
       rsvpForm.classList.add('hidden');
@@ -2169,14 +2183,12 @@
       const summaryEl = document.getElementById('rsvp-confirm-summary');
       if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
       const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
-      const extras = Array.isArray(data.additionalGuests) ? data.additionalGuests.filter(Boolean) : [];
-      const withText = extras.length > 0 ? ` (with ${extras.join(', ')})` : '';
       const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
       const dishText = data.dish ? ` Bringing: ${data.dish}${dishCatLabel}.` : '';
 
       if (summaryEl) {
         summaryEl.textContent =
-          `${friendOfText}Reserved ${data.guests} ${data.guests === 1 ? 'seat' : 'seats'}${withText} for Dec 30 at 3:00 PM.${dishText}`;
+          `${friendOfText}Your seat is reserved for Dec 30 at 3:00 PM.${dishText}`;
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2189,20 +2201,15 @@
       }
 
       const name = document.getElementById('rsvp-name').value.trim();
-      const contact = document.getElementById('rsvp-contact').value.trim();
       const familyMember = document.getElementById('rsvp-family-member').value;
-      const additionalGuests = Array.from(document.querySelectorAll('#additional-guests-container .additional-guest-input'))
-        .map((el) => el.value.trim()).filter(Boolean);
       const dish = document.getElementById('rsvp-dish').value.trim();
       const dishCategory = rsvpDishCategory;
       const dietary = document.getElementById('rsvp-dietary').value.trim();
       const note = document.getElementById('rsvp-note').value.trim();
 
-      if (!name || !contact || !familyMember) return;
-      if (guestCount > 1 && additionalGuests.length < guestCount - 1) return;
+      if (!name || !familyMember) return;
 
       const isEdit = Boolean(sessionRsvpId);
-      const seatsSummary = `${guestCount} ${guestCount === 1 ? 'seat' : 'seats'}${additionalGuests.length > 0 ? ` (+ ${additionalGuests.join(', ')})` : ''}`;
       const confirmed = await confirmAction({
         title: isEdit ? 'Update RSVP?' : 'Confirm RSVP?',
         message: isEdit
@@ -2211,7 +2218,6 @@
         details: [
           { label: 'Name', value: name },
           { label: 'Friend of', value: familyMember },
-          { label: 'Seats', value: seatsSummary },
           dish ? { label: 'Potluck', value: `${dish} (${dishCategory})` } : null
         ],
         confirmLabel: isEdit ? 'Save Changes' : 'Submit RSVP',
@@ -2225,10 +2231,9 @@
       const rsvpPayload = {
         status: 'attending',
         name,
-        contact,
         familyMember,
-        guests: guestCount,
-        additionalGuests,
+        guests: 1,
+        additionalGuests: [],
         dish,
         dishCategory: dish ? dishCategory : '',
         dietary,
@@ -2308,15 +2313,12 @@
       const saved = getSessionRsvp();
       if (saved) {
         document.getElementById('rsvp-name').value = saved.name || '';
-        document.getElementById('rsvp-contact').value = saved.contact || '';
         document.getElementById('rsvp-family-member').value = saved.familyMember || '';
         updateRsvpColorHint();
         document.getElementById('rsvp-dish').value = saved.dish || '';
         setRsvpDishCategory(saved.dishCategory || 'Sides');
         document.getElementById('rsvp-dietary').value = saved.dietary || '';
         document.getElementById('rsvp-note').value = saved.note || '';
-        guestCount = saved.guests > 0 ? saved.guests : 1;
-        updateGuestDisplay(Array.isArray(saved.additionalGuests) ? saved.additionalGuests : []);
       }
       rsvpConfirm.classList.add('hidden');
       rsvpConfirm.classList.remove('flex');
@@ -2327,8 +2329,6 @@
       sessionRsvpId = null;
       rsvpForm?.reset();
       updateRsvpColorHint();
-      guestCount = 1;
-      updateGuestDisplay([]);
       setRsvpDishCategory('Sides');
       rsvpConfirm.classList.add('hidden');
       rsvpConfirm.classList.remove('flex');
@@ -2438,8 +2438,6 @@
         sessionRsvpId = null;
         rsvpForm?.reset();
         updateRsvpColorHint();
-        guestCount = 1;
-        updateGuestDisplay([]);
         setRsvpDishCategory('Sides');
         rsvpConfirm?.classList.add('hidden');
         rsvpConfirm?.classList.remove('flex');
