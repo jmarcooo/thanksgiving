@@ -1895,6 +1895,8 @@
         b.classList.toggle('text-on-primary', selected);
         b.classList.toggle('bg-surface-container', !selected);
         b.classList.toggle('text-on-surface-variant', !selected);
+        b.classList.toggle('hover:bg-surface-container-high', !selected);
+        b.setAttribute('aria-selected', selected ? 'true' : 'false');
       });
       renderGuestList();
     });
@@ -1993,6 +1995,8 @@
         b.classList.toggle('text-on-primary', selected);
         b.classList.toggle('bg-surface-container', !selected);
         b.classList.toggle('text-on-surface-variant', !selected);
+        b.classList.toggle('hover:bg-surface-container-high', !selected);
+        b.setAttribute('aria-selected', selected ? 'true' : 'false');
       });
       renderPotluck();
     });
@@ -2841,6 +2845,8 @@
         b.classList.toggle('text-on-primary', selected);
         b.classList.toggle('bg-surface-container', !selected);
         b.classList.toggle('text-on-surface-variant', !selected);
+        b.classList.toggle('hover:bg-surface-container-high', !selected);
+        b.setAttribute('aria-selected', selected ? 'true' : 'false');
       });
       renderPhotoGallery();
     });
