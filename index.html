@@ -242,7 +242,14 @@
               <div class="h-px w-full bg-outline-variant/40"></div>
               <a class="flex items-start gap-space-sm group" data-path="potluck-sign-up" href="#potluck-sign-up">
                 <div class="w-9 h-9 rounded-lg bg-primary-container/10 flex items-center justify-center shrink-0 text-primary-container">
-                  <span class="material-symbols-outlined text-[20px]">soup_kitchen</span>
+                  <svg class="w-[20px] h-[20px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 4v4.5a2 2 0 0 0 4 0V4" />
+                    <path d="M5 4v16" />
+                    <circle cx="12" cy="12" r="5" />
+                    <circle cx="12" cy="12" r="2.4" />
+                    <path d="M19.5 4v16" />
+                    <path d="M19.5 4c1.3 0 2 1.6 2 4.5 0 2.1-.7 3.5-2 3.5" />
+                  </svg>
                 </div>
                 <div class="flex flex-col min-w-0 flex-1">
                   <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Style</span>
@@ -1163,7 +1170,7 @@
             <div>
               <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">Through the Years</h1>
               <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
-                Five years of gratitude, laughter, and shared tables.
+                Memories of gratitude, laughter, and shared tables (2022–2025).
               </p>
             </div>
             <span id="gallery-photo-count" class="inline-flex items-center px-2.5 py-1 rounded-[9999px] bg-secondary-container/70 border border-secondary/20 text-secondary font-label-sm text-[11px] font-semibold shrink-0"></span>
@@ -1177,7 +1184,6 @@
           <button type="button" data-year="2024" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2024</button>
           <button type="button" data-year="2023" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2023</button>
           <button type="button" data-year="2022" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2022</button>
-          <button type="button" data-year="2026" class="gallery-year-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">2026</button>
         </div>
 
         <!-- Photo Grid Container (Grouped by Year or Filtered) -->
@@ -2510,8 +2516,7 @@
       '2025': { edition: '4th Annual Thanksgiving', bg: '#efe8df', accent: '#800e13', accentSoft: '#e5d5c8' },
       '2024': { edition: '3rd Annual Thanksgiving', bg: '#eaecde', accent: '#5d6044', accentSoft: '#d7dac6' },
       '2023': { edition: '2nd Annual Thanksgiving', bg: '#f3e7e5', accent: '#8b181a', accentSoft: '#e6cfcc' },
-      '2022': { edition: '1st Annual Thanksgiving', bg: '#e9eef2', accent: '#35536e', accentSoft: '#d2dde6' },
-      '2026': { edition: '5th Annual Thanksgiving', bg: '#f4ede2', accent: '#653000', accentSoft: '#e5d7c3' }
+      '2022': { edition: '1st Annual Thanksgiving', bg: '#e9eef2', accent: '#35536e', accentSoft: '#d2dde6' }
     };
 
     // Replace empty `url` values with your actual photo URLs (e.g. Imgur links or `photos/2025-1.jpg`)
@@ -2618,7 +2623,7 @@
       if (!track) return;
 
       if (viewAllLabel) {
-        viewAllLabel.textContent = `View All ${GALLERY_PHOTOS.length} Photos (2022–2026)`;
+        viewAllLabel.textContent = `View All ${GALLERY_PHOTOS.length} Photos (2022–2025)`;
       }
 
       if (GALLERY_PHOTOS.length === 0) {
@@ -2626,7 +2631,15 @@
         return;
       }
 
-      const loopItems = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
+      // Show 1 highlight photo per year in the carousel so guests tap View All to browse every photo
+      const seenYears = new Set();
+      const highlightPhotos = GALLERY_PHOTOS.filter((photo) => {
+        if (seenYears.has(photo.year)) return false;
+        seenYears.add(photo.year);
+        return true;
+      });
+
+      const loopItems = [...highlightPhotos, ...highlightPhotos];
       track.innerHTML = loopItems.map((photo) => {
         const src = getPhotoSrc(photo);
         return `
@@ -2725,17 +2738,14 @@
       }
 
       if (filtered.length === 0) {
-        const isUpcoming = activeGalleryYear === '2026';
         container.innerHTML = `
           <div class="bg-surface-container-low rounded-full p-space-lg shadow-sm border border-dashed border-outline-variant/70 text-center flex flex-col items-center gap-space-xs">
             <div class="w-12 h-12 rounded-[9999px] bg-secondary-container/70 text-secondary flex items-center justify-center">
-              <span class="material-symbols-outlined text-[24px]">${isUpcoming ? 'auto_awesome' : 'photo_camera'}</span>
+              <span class="material-symbols-outlined text-[24px]">photo_camera</span>
             </div>
-            <h2 class="font-headline-sm text-[20px] text-primary font-serif">${isUpcoming ? '5th Annual — Dec 30, 2026' : `No ${escapeHtml(activeGalleryYear)} Photos Yet`}</h2>
+            <h2 class="font-headline-sm text-[20px] text-primary font-serif">No ${escapeHtml(activeGalleryYear)} Photos Yet</h2>
             <p class="font-body-md text-[14px] text-on-surface-variant max-w-xs">
-              ${isUpcoming
-                ? "New memories from this year's celebration will be added here right after the feast!"
-                : 'Photos for this year will be added here soon.'}
+              Photos for this year will be added here soon.
             </p>
           </div>
         `;
@@ -2743,7 +2753,7 @@
       }
 
       const yearsOrder = activeGalleryYear === 'All'
-        ? ['2025', '2024', '2023', '2022', '2026'].filter((y) => filtered.some((p) => p.year === y))
+        ? ['2025', '2024', '2023', '2022'].filter((y) => filtered.some((p) => p.year === y))
         : [activeGalleryYear];
 
       container.innerHTML = yearsOrder.map((year) => {
