@@ -5,8 +5,8 @@
   <path d="M32 16.5 L20.5 30.5 H25.2 L16.2 41.2 H21.6 L13.5 50.5 H50.5 L42.4 41.2 H47.8 L38.8 30.5 H43.5 Z" fill="#5d6044" stroke="#5d6044" stroke-width="1.2" stroke-linejoin="round" />
   <!-- Tree trunk -->
   <rect x="28.5" y="49.5" width="7" height="7.5" rx="1.5" fill="#5d6044" />
-  <!-- Top star (crimson accent matching invitation) -->
-  <path d="M32 7.5 L33.9 11.7 L38.5 12.1 L35 15.1 L36.1 19.6 L32 17.2 L27.9 19.6 L29 15.1 L25.5 12.1 L30.1 11.7 Z" fill="#800e13" />
+  <!-- Top star (warm festive yellow) -->
+  <path d="M32 7.5 L33.9 11.7 L38.5 12.1 L35 15.1 L36.1 19.6 L32 17.2 L27.9 19.6 L29 15.1 L25.5 12.1 L30.1 11.7 Z" fill="#e0a81c" stroke="#b8840e" stroke-width="0.7" stroke-linejoin="round" />
   <!-- Subtle crimson ornaments echoing the invitation poster -->
   <circle cx="29" cy="30" r="1.8" fill="#800e13" />
   <circle cx="36" cy="36.5" r="1.8" fill="#800e13" />
