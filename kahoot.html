@@ -1068,7 +1068,6 @@
               <strong>Enable Firestore rule for Live Rooms:</strong> Add this snippet in Firebase Console → Firestore Database → Rules so multi-device rooms can sync:
               <pre>match /kahoot_rooms/{roomId} {
   allow read, write: if true;
-  match /{document=**} { allow read, write: if true; }
 }</pre>
             </div>
           </div>
@@ -1267,7 +1266,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getFirestore, doc, collection, setDoc, updateDoc, getDoc, onSnapshot, serverTimestamp
+      initializeFirestore, doc, setDoc, updateDoc, getDoc, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1280,7 +1279,10 @@
       measurementId: "G-B50N3691B1"
     };
 
-    const db = getFirestore(initializeApp(firebaseConfig));
+    const app = initializeApp(firebaseConfig);
+    const db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true
+    });
 
     const DECK_STORAGE_KEY = 'tg2026_kahoot_deck_v1';
     const GAMES_SCOREBOARD_KEY = 'tg2026_admin_games_v1';
@@ -1460,6 +1462,8 @@
     }
 
     function showScreen(id) {
+      const target = document.getElementById(id);
+      if (target && target.classList.contains('is-active')) return;
       document.querySelectorAll('.screen').forEach((s) => {
         s.classList.toggle('is-active', s.id === id);
       });
@@ -1492,15 +1496,26 @@
     let currentPlayerId = null;
     let currentPlayerProfile = null;
     let unsubRoom = null;
-    let unsubPlayers = null;
     let timerInterval = null;
     let soloState = null;
     let lastSoundPhaseKey = '';
+    let activeTimerKey = '';
+    let renderedPlayKey = '';
+    let localPendingAnswer = null; // { qIdx, choice, elapsedMs, points, correct }
+    let prevLobbyPlayerCount = 0;
+
+    function extractPlayersList(data) {
+      const map = data?.players && typeof data.players === 'object' ? data.players : {};
+      return Object.entries(map)
+        .map(([id, p]) => ({ id, ...(p || {}) }))
+        .sort((a, b) => (b.score || 0) - (a.score || 0) || (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
 
     function stopListenersAndTimer() {
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      activeTimerKey = '';
+      renderedPlayKey = '';
     }
 
     function resetToHome() {
@@ -1512,6 +1527,8 @@
       currentPlayerId = null;
       soloState = null;
       lastSoundPhaseKey = '';
+      localPendingAnswer = null;
+      prevLobbyPlayerCount = 0;
       setRoomPill('');
       showScreen('screen-home');
     }
@@ -1632,7 +1649,7 @@
       renderEditor();
     });
 
-    // ---------- Live Room Subscriptions (Host & Player) ----------
+    // ---------- Live Room Subscription (Single-Document Atomic Sync) ----------
     function subscribeToRoom(pin) {
       stopListenersAndTimer();
       activePin = pin;
@@ -1645,23 +1662,28 @@
           return;
         }
         roomData = snap.data();
+        const nextPlayers = extractPlayersList(roomData);
+        if (sessionMode === 'host' && roomData.status === 'lobby' && nextPlayers.length > prevLobbyPlayerCount) {
+          playTone(587.33, 0.08, 'triangle', 0.07);
+        }
+        prevLobbyPlayerCount = nextPlayers.length;
+        playersList = nextPlayers;
         renderLiveState();
       }, (err) => {
         console.error('Room listener error:', err);
-        showToast('Connection to room lost');
-      });
-
-      unsubPlayers = onSnapshot(collection(db, 'kahoot_rooms', pin, 'players'), (snap) => {
-        playersList = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (b.score || 0) - (a.score || 0));
-        renderLiveState();
+        if (err?.code === 'permission-denied') {
+          document.getElementById('firestore-rules-alert')?.classList.add('is-visible');
+          showToast('Firestore Rules need kahoot_rooms enabled', 3800);
+        } else {
+          showToast('Connection to room interrupted — reconnecting...');
+        }
       });
     }
 
     // ---------- HOST MODE ----------
     document.getElementById('host-create-room-btn')?.addEventListener('click', async () => {
       const btn = document.getElementById('host-create-room-btn');
+      const btnLabel = btn?.querySelector('span:last-child');
       const rulesAlert = document.getElementById('firestore-rules-alert');
       if (rulesAlert) rulesAlert.classList.remove('is-visible');
 
@@ -1672,19 +1694,28 @@
       }
 
       if (btn) btn.disabled = true;
+      if (btnLabel) btnLabel.textContent = 'Creating Live Room...';
       const pin = String(Math.floor(1000 + Math.random() * 9000));
+      const initialRoom = {
+        pin,
+        title: 'Thanksgiving Trivia Showdown',
+        status: 'lobby',
+        questionIndex: 0,
+        questionStartedAt: 0,
+        questions: validQuestions,
+        players: {},
+        createdAt: serverTimestamp()
+      };
 
       try {
-        await setDoc(doc(db, 'kahoot_rooms', pin), {
-          pin,
-          title: 'Thanksgiving Trivia Showdown',
-          status: 'lobby',
-          questionIndex: 0,
-          questionStartedAt: 0,
-          questions: validQuestions,
-          createdAt: serverTimestamp()
-        });
+        await setDoc(doc(db, 'kahoot_rooms', pin), initialRoom);
         sessionMode = 'host';
+        activePin = pin;
+        roomData = initialRoom;
+        playersList = [];
+        prevLobbyPlayerCount = 0;
+        setRoomPill(`PIN · ${pin}`);
+        renderLiveState();
         subscribeToRoom(pin);
         showToast(`Live room ${pin} created!`);
       } catch (err) {
@@ -1697,6 +1728,7 @@
         }
       } finally {
         if (btn) btn.disabled = false;
+        if (btnLabel) btnLabel.textContent = 'Host Live Multi-Device Game';
       }
     });
 
@@ -1713,22 +1745,29 @@
 
     document.getElementById('host-start-game-btn')?.addEventListener('click', async () => {
       if (!activePin || !roomData) return;
-      await updateDoc(doc(db, 'kahoot_rooms', activePin), {
-        status: 'question',
-        questionIndex: 0,
-        questionStartedAt: Date.now()
-      });
+      const startBtn = document.getElementById('host-start-game-btn');
+      if (startBtn) startBtn.disabled = true;
+      try {
+        await updateDoc(doc(db, 'kahoot_rooms', activePin), {
+          status: 'question',
+          questionIndex: 0,
+          questionStartedAt: Date.now()
+        });
+      } finally {
+        if (startBtn) startBtn.disabled = false;
+      }
     });
 
     document.getElementById('host-cancel-room-btn')?.addEventListener('click', resetToHome);
 
-    // ---------- PLAYER JOIN MODE ----------
+    // ---------- PLAYER JOIN MODE (1-Round-Trip Join) ----------
     document.getElementById('join-room-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const pin = (document.getElementById('join-pin-input')?.value || '').trim();
       const name = (document.getElementById('join-name-input')?.value || '').trim();
       const familyMember = document.getElementById('join-family-select')?.value || '';
       const btn = document.getElementById('join-room-btn');
+      const btnLabel = btn?.querySelector('span:last-child');
 
       if (!/^\d{4}$/.test(pin) || !name || !familyMember) {
         showToast('Enter a 4-digit PIN, nickname, and family circle');
@@ -1736,37 +1775,52 @@
       }
 
       if (btn) btn.disabled = true;
+      if (btnLabel) btnLabel.textContent = 'Joining Room...';
+
+      const playerId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const playerRecord = {
+        name,
+        familyMember,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        answers: {},
+        joinedAt: Date.now()
+      };
+
       try {
-        const roomSnap = await getDoc(doc(db, 'kahoot_rooms', pin));
-        if (!roomSnap.exists()) {
-          showToast(`No active room found for PIN ${pin}`);
-          return;
-        }
-        const playerId = `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        await setDoc(doc(db, 'kahoot_rooms', pin, 'players', playerId), {
-          name,
-          familyMember,
-          score: 0,
-          streak: 0,
-          correctCount: 0,
-          answers: {},
-          joinedAt: serverTimestamp()
+        // Single round-trip: fails immediately with 'not-found' if PIN doesn't exist,
+        // and atomically notifies the host's live listener in one step.
+        await updateDoc(doc(db, 'kahoot_rooms', pin), {
+          [`players.${playerId}`]: playerRecord
         });
+
         sessionMode = 'player';
         currentPlayerId = playerId;
         currentPlayerProfile = { name, familyMember };
+        activePin = pin;
+        localPendingAnswer = null;
+        setRoomPill(`PIN · ${pin}`);
+
+        // Transition immediately to the waiting lobby while live sync attaches
+        document.getElementById('player-lobby-greeting').textContent = `Welcome, ${name}!`;
+        document.getElementById('player-lobby-circle').textContent = `Representing ${familyMember} · Connected!`;
+        showScreen('screen-player-lobby');
         subscribeToRoom(pin);
         showToast(`Joined Room ${pin}!`);
       } catch (err) {
         console.error('Join room error:', err);
-        if (err?.code === 'permission-denied') {
+        if (err?.code === 'not-found') {
+          showToast(`No active room found for PIN ${pin}`);
+        } else if (err?.code === 'permission-denied') {
           document.getElementById('firestore-rules-alert')?.classList.add('is-visible');
           showToast('Firestore Rules need kahoot_rooms enabled', 3800);
         } else {
-          showToast('Unable to join room right now');
+          showToast('Unable to join room — check your connection');
         }
       } finally {
         if (btn) btn.disabled = false;
+        if (btnLabel) btnLabel.textContent = 'Enter Game Lobby';
       }
     });
 
@@ -1933,13 +1987,13 @@
         return;
       }
 
-      // Live Player answer click
+      // Live Player answer click (0ms optimistic lock-in + atomic single-doc update)
       const liveBtn = e.target.closest('[data-live-choice]');
       if (liveBtn && sessionMode === 'player' && roomData && roomData.status === 'question' && currentPlayerId) {
         const choice = Number(liveBtn.getAttribute('data-live-choice'));
         const qIdx = roomData.questionIndex || 0;
         const me = playersList.find((p) => p.id === currentPlayerId);
-        if (me?.answers?.[String(qIdx)]) return; // already answered
+        if (me?.answers?.[String(qIdx)] || (localPendingAnswer && localPendingAnswer.qIdx === qIdx)) return;
 
         const q = roomData.questions[qIdx];
         if (!q) return;
@@ -1950,20 +2004,23 @@
         const prevCorrect = me?.correctCount || 0;
         const { points, streak } = computePoints(correct, elapsedMs, q.timeLimit || 20, prevStreak);
 
+        localPendingAnswer = { qIdx, choice, elapsedMs, points, correct };
         playTone(440, 0.09, 'sine', 0.08);
+        renderLiveState();
+
         try {
-          await setDoc(doc(db, 'kahoot_rooms', activePin, 'players', currentPlayerId), {
-            score: prevScore + points,
-            streak,
-            correctCount: prevCorrect + (correct ? 1 : 0),
-            answers: {
-              ...(me?.answers || {}),
-              [String(qIdx)]: { choice, elapsedMs, points, correct }
-            }
-          }, { merge: true });
+          await updateDoc(doc(db, 'kahoot_rooms', activePin), {
+            [`players.${currentPlayerId}.score`]: prevScore + points,
+            [`players.${currentPlayerId}.streak`]: streak,
+            [`players.${currentPlayerId}.correctCount`]: prevCorrect + (correct ? 1 : 0),
+            [`players.${currentPlayerId}.answers.${qIdx}`]: { choice, elapsedMs, points, correct }
+          });
         } catch (err) {
           console.error('Submit answer error:', err);
-          showToast('Could not submit answer');
+          localPendingAnswer = null;
+          renderedPlayKey = '';
+          renderLiveState();
+          showToast('Could not submit answer — tap again');
         }
       }
     });
@@ -2011,6 +2068,8 @@
       // 1. LOBBY
       if (status === 'lobby') {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        activeTimerKey = '';
+        renderedPlayKey = '';
         if (sessionMode === 'host') {
           showScreen('screen-host-lobby');
           document.getElementById('host-pin-display').textContent = activePin;
@@ -2061,21 +2120,32 @@
 
         if (status === 'question') {
           barsEl.style.display = 'none';
-          startCountdownLoop(roomData.questionStartedAt || Date.now(), q.timeLimit || 20, () => {
-            if (sessionMode === 'host' && roomData?.status === 'question' && roomData?.questionIndex === qIdx) {
-              updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'reveal' }).catch(() => {});
+          const timerKey = `${qIdx}-${roomData.questionStartedAt || 0}`;
+          if (activeTimerKey !== timerKey) {
+            activeTimerKey = timerKey;
+            if (localPendingAnswer && localPendingAnswer.qIdx !== qIdx) {
+              localPendingAnswer = null;
             }
-          });
+            startCountdownLoop(roomData.questionStartedAt || Date.now(), q.timeLimit || 20, () => {
+              if (sessionMode === 'host' && roomData?.status === 'question' && roomData?.questionIndex === qIdx) {
+                updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'reveal' }).catch(() => {});
+              }
+            });
+          }
 
           if (sessionMode === 'host') {
             feedbackEl.style.display = 'none';
             grid.style.display = 'grid';
-            grid.innerHTML = q.options.map((opt, i) => `
-              <div class="answer-tile answer-tile--${i}">
-                <span class="shape-badge">${SHAPE_SVGS[i]}</span>
-                <span class="answer-tile-label">${escapeHtml(opt)}</span>
-              </div>
-            `).join('');
+            const hostKey = `host-q-${qIdx}`;
+            if (renderedPlayKey !== hostKey) {
+              renderedPlayKey = hostKey;
+              grid.innerHTML = q.options.map((opt, i) => `
+                <div class="answer-tile answer-tile--${i}">
+                  <span class="shape-badge">${SHAPE_SVGS[i]}</span>
+                  <span class="answer-tile-label">${escapeHtml(opt)}</span>
+                </div>
+              `).join('');
+            }
 
             controlsEl.style.display = 'flex';
             secondaryBtn.textContent = 'End Game';
@@ -2085,8 +2155,9 @@
           } else {
             controlsEl.style.display = 'none';
             const me = playersList.find((p) => p.id === currentPlayerId);
-            const myAns = me?.answers?.[String(qIdx)];
+            const myAns = me?.answers?.[String(qIdx)] || (localPendingAnswer && localPendingAnswer.qIdx === qIdx ? localPendingAnswer : null);
             if (myAns) {
+              renderedPlayKey = `player-locked-${qIdx}`;
               grid.style.display = 'none';
               feedbackEl.style.display = 'block';
               feedbackEl.className = 'feedback-card is-waiting';
@@ -2098,17 +2169,23 @@
             } else {
               feedbackEl.style.display = 'none';
               grid.style.display = 'grid';
-              grid.innerHTML = q.options.map((opt, i) => `
-                <button type="button" class="answer-tile answer-tile--${i}" data-live-choice="${i}">
-                  <span class="shape-badge">${SHAPE_SVGS[i]}</span>
-                  <span class="answer-tile-label">${escapeHtml(opt)}</span>
-                </button>
-              `).join('');
+              const playerKey = `player-q-${qIdx}`;
+              if (renderedPlayKey !== playerKey) {
+                renderedPlayKey = playerKey;
+                grid.innerHTML = q.options.map((opt, i) => `
+                  <button type="button" class="answer-tile answer-tile--${i}" data-live-choice="${i}">
+                    <span class="shape-badge">${SHAPE_SVGS[i]}</span>
+                    <span class="answer-tile-label">${escapeHtml(opt)}</span>
+                  </button>
+                `).join('');
+              }
             }
           }
         } else {
           // REVEAL
           if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          activeTimerKey = '';
+          renderedPlayKey = `reveal-${qIdx}`;
           document.getElementById('play-timer-badge').textContent = '0';
           document.getElementById('play-timer-badge').classList.remove('is-urgent');
           document.getElementById('play-timer-bar').style.width = '0%';
@@ -2319,7 +2396,7 @@
       else resetToHome();
     });
 
-    // ---------- Boot: Prefill PIN from URL (?pin=XXXX) ----------
+    // ---------- Boot: Prefill PIN & Pre-Warm Firestore Connection ----------
     saveDeck(questionDeck);
     const params = new URLSearchParams(window.location.search);
     const urlPin = (params.get('pin') || '').trim();
@@ -2327,6 +2404,8 @@
       const pinInput = document.getElementById('join-pin-input');
       if (pinInput) pinInput.value = urlPin;
     }
+    // Pre-establish Firestore connection in background while user enters PIN/nickname
+    getDoc(doc(db, 'kahoot_rooms', /^\d{4}$/.test(urlPin) ? urlPin : '__warmup__')).catch(() => {});
   </script>
 </body>
 </html>
