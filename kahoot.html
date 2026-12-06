@@ -1402,7 +1402,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, doc, setDoc, updateDoc, getDoc, getDocFromServer, onSnapshot, serverTimestamp
+      initializeFirestore, doc, collection, query, where, setDoc, updateDoc, getDoc, getDocFromServer, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1417,7 +1417,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = initializeFirestore(app, {
-      experimentalAutoDetectLongPolling: true
+      experimentalForceLongPolling: true,
+      useFetchStreams: false
     });
 
     const DECK_STORAGE_KEY = 'tg2026_kahoot_deck_v1';
@@ -1706,11 +1707,19 @@
     let currentPlayerId = null;
     let currentPlayerProfile = null;
     let unsubRoom = null;
+    let unsubPlayers = null;
     let timerInterval = null;
     let readyInterval = null;
     let readyTimeout = null;
+    let readyMaxTimeout = null;
     let syncHeartbeatInterval = null;
     let lastSnapshotAt = 0;
+    let syncInFlight = false;
+    let hostPhaseSeq = 1;
+    let lastAppliedPhaseSeq = 0;
+    let lastAckedPhaseSeq = 0;
+    let readyBarrierMinPassed = false;
+    let readyLaunchedForKey = '';
     let soloState = null;
     let lastSoundPhaseKey = '';
     let activeTimerKey = '';
@@ -1723,21 +1732,22 @@
     let autoRevealSentForKey = '';
     let hostActionInFlight = false;
 
-    function extractPlayersList(data) {
-      const map = data?.players && typeof data.players === 'object' ? data.players : {};
-      return Object.entries(map)
-        .map(([id, p]) => ({ id, ...(p || {}) }))
-        .sort((a, b) => (b.score || 0) - (a.score || 0) || (a.joinedAt || 0) - (b.joinedAt || 0));
+    function playerDocRef(pin, playerId) {
+      return doc(db, 'kahoot_rooms', `${pin}_p_${playerId}`);
     }
 
     function clearReadyTimers() {
       if (readyInterval) { clearInterval(readyInterval); readyInterval = null; }
       if (readyTimeout) { clearTimeout(readyTimeout); readyTimeout = null; }
+      if (readyMaxTimeout) { clearTimeout(readyMaxTimeout); readyMaxTimeout = null; }
       activeReadyKey = '';
+      readyBarrierMinPassed = false;
+      readyLaunchedForKey = '';
     }
 
     function stopListenersAndTimer() {
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       if (syncHeartbeatInterval) { clearInterval(syncHeartbeatInterval); syncHeartbeatInterval = null; }
       clearReadyTimers();
@@ -1747,6 +1757,7 @@
       playerQuestionSeenAt = 0;
       autoRevealSentForKey = '';
       hostActionInFlight = false;
+      syncInFlight = false;
     }
 
     function resetToHome() {
@@ -1759,6 +1770,9 @@
       playersList = [];
       currentPlayerId = null;
       soloState = null;
+      hostPhaseSeq = 1;
+      lastAppliedPhaseSeq = 0;
+      lastAckedPhaseSeq = 0;
       lastSoundPhaseKey = '';
       localPendingAnswer = null;
       prevLobbyPlayerCount = 0;
@@ -1882,21 +1896,29 @@
       renderEditor();
     });
 
-    // ---------- Live Room Subscription (Single-Document Atomic Sync + Resilient Fallback) ----------
-    function applyIncomingRoomData(data) {
+    // ---------- Live Room Subscription (Zero-Contention Room + Player Docs + Monotonic phaseSeq) ----------
+    function applyIncomingRoomData(data, { allowOptimistic = false, hasPendingWrites = false } = {}) {
       if (!data) return;
-      roomData = data;
-      const nextPlayers = extractPlayersList(roomData);
-      if (sessionMode === 'host' && roomData.status === 'lobby' && nextPlayers.length > prevLobbyPlayerCount) {
-        playTone(587.33, 0.08, 'triangle', 0.07);
+      // On host, wait for server confirmation before applying own phase transitions so
+      // host timers never start ahead of players.
+      if (sessionMode === 'host' && hasPendingWrites && !allowOptimistic) return;
+
+      const incomingSeq = Number(data.phaseSeq || 0);
+      if (incomingSeq < lastAppliedPhaseSeq) {
+        // Ignore stale out-of-order response so screens never roll backwards
+        return;
       }
-      prevLobbyPlayerCount = nextPlayers.length;
-      playersList = nextPlayers;
+      lastAppliedPhaseSeq = incomingSeq;
+      if (sessionMode === 'host' && incomingSeq > hostPhaseSeq) {
+        hostPhaseSeq = incomingSeq;
+      }
+      roomData = data;
       renderLiveState();
     }
 
     async function syncRoomFromServer() {
-      if (!activePin || (sessionMode !== 'host' && sessionMode !== 'player')) return;
+      if (!activePin || syncInFlight || (sessionMode !== 'host' && sessionMode !== 'player')) return;
+      syncInFlight = true;
       try {
         const snap = await getDocFromServer(doc(db, 'kahoot_rooms', activePin));
         if (!snap.exists()) {
@@ -1905,8 +1927,11 @@
           return;
         }
         lastSnapshotAt = Date.now();
-        applyIncomingRoomData(snap.data());
-      } catch (_) {}
+        applyIncomingRoomData(snap.data(), { hasPendingWrites: false });
+      } catch (_) {
+      } finally {
+        syncInFlight = false;
+      }
     }
 
     function subscribeToRoom(pin) {
@@ -1915,6 +1940,7 @@
       lastSnapshotAt = Date.now();
       setRoomPill(`PIN · ${pin}`);
 
+      // Listener 1: Host-only room state doc (ZERO player writes ever touch this doc!)
       unsubRoom = onSnapshot(doc(db, 'kahoot_rooms', pin), (snap) => {
         if (!snap.exists()) {
           showToast('Room closed by host');
@@ -1922,26 +1948,45 @@
           return;
         }
         lastSnapshotAt = Date.now();
-        applyIncomingRoomData(snap.data());
+        applyIncomingRoomData(snap.data(), { hasPendingWrites: snap.metadata.hasPendingWrites });
       }, (err) => {
         console.error('Room listener error:', err);
         if (err?.code === 'permission-denied') {
           document.getElementById('firestore-rules-alert')?.classList.add('is-visible');
           showToast('Firestore Rules need kahoot_rooms enabled', 3800);
         } else {
-          showToast('Connection to room interrupted — syncing...');
+          showToast('Reconnecting to room...');
           syncRoomFromServer();
         }
       });
 
-      // Safety-net heartbeat: if a mobile browser stalls onSnapshot between rounds,
-      // pull fresh server state so players never miss the next question.
+      // Listener 2: Independent per-player top-level docs in kahoot_rooms (single-field auto-indexed query)
+      const playersQuery = query(collection(db, 'kahoot_rooms'), where('roomPin', '==', pin));
+      unsubPlayers = onSnapshot(playersQuery, (snap) => {
+        const nextPlayers = snap.docs
+          .map((d) => {
+            const raw = d.data() || {};
+            return { id: raw.playerId || d.id, ...raw };
+          })
+          .sort((a, b) => (b.score || 0) - (a.score || 0) || (a.joinedAt || 0) - (b.joinedAt || 0));
+
+        if (sessionMode === 'host' && roomData?.status === 'lobby' && nextPlayers.length > prevLobbyPlayerCount) {
+          playTone(587.33, 0.08, 'triangle', 0.07);
+        }
+        prevLobbyPlayerCount = nextPlayers.length;
+        playersList = nextPlayers;
+        renderLiveState();
+      }, (err) => {
+        console.error('Players listener error:', err);
+      });
+
+      // Safety-net heartbeat: monotonic phaseSeq guarantees it can only move forward, never backwards
       syncHeartbeatInterval = setInterval(() => {
         if (!activePin || document.hidden) return;
-        if (Date.now() - lastSnapshotAt >= 1800) {
+        if (Date.now() - lastSnapshotAt >= 2200) {
           syncRoomFromServer();
         }
-      }, 2000);
+      }, 2400);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -1963,8 +2008,12 @@
     async function hostUpdateRoom(patch) {
       if (!activePin || sessionMode !== 'host' || hostActionInFlight) return false;
       hostActionInFlight = true;
+      const nextSeq = ++hostPhaseSeq;
       try {
-        await updateDoc(doc(db, 'kahoot_rooms', activePin), patch);
+        await updateDoc(doc(db, 'kahoot_rooms', activePin), {
+          ...patch,
+          phaseSeq: nextSeq
+        });
         return true;
       } catch (err) {
         console.error('Host update room error:', err);
@@ -2002,13 +2051,14 @@
       if (btnLabel) btnLabel.textContent = 'Creating Live Room...';
       const pin = String(Math.floor(1000 + Math.random() * 9000));
       const initialRoom = {
+        type: 'room',
         pin,
         title: 'Thanksgiving Trivia Showdown',
         status: 'lobby',
+        phaseSeq: 1,
         questionIndex: 0,
         questionStartedAt: 0,
         questions: validQuestions,
-        players: {},
         createdAt: serverTimestamp()
       };
 
@@ -2016,6 +2066,8 @@
         await setDoc(doc(db, 'kahoot_rooms', pin), initialRoom);
         sessionMode = 'host';
         activePin = pin;
+        hostPhaseSeq = 1;
+        lastAppliedPhaseSeq = 1;
         roomData = initialRoom;
         playersList = [];
         prevLobbyPlayerCount = 0;
@@ -2062,7 +2114,7 @@
 
     document.getElementById('host-cancel-room-btn')?.addEventListener('click', resetToHome);
 
-    // ---------- PLAYER JOIN MODE (1-Round-Trip Join) ----------
+    // ---------- PLAYER JOIN MODE (Zero-Contention Independent Player Doc) ----------
     document.getElementById('join-room-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const pin = (document.getElementById('join-pin-input')?.value || '').trim();
@@ -2081,41 +2133,47 @@
       if (btnLabel) btnLabel.textContent = 'Joining Room...';
 
       const playerId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const playerRecord = {
-        name,
-        familyMember,
-        score: 0,
-        streak: 0,
-        correctCount: 0,
-        answers: {},
-        joinedAt: Date.now()
-      };
 
       try {
-        // Single round-trip: fails immediately with 'not-found' if PIN doesn't exist,
-        // and atomically notifies the host's live listener in one step.
-        await updateDoc(doc(db, 'kahoot_rooms', pin), {
-          [`players.${playerId}`]: playerRecord
-        });
+        const roomSnap = await getDocFromServer(doc(db, 'kahoot_rooms', pin));
+        if (!roomSnap.exists()) {
+          showToast(`No active room found for PIN ${pin}`);
+          return;
+        }
+
+        const fetchedRoom = roomSnap.data();
+        const playerRecord = {
+          type: 'player',
+          roomPin: pin,
+          playerId,
+          name,
+          familyMember,
+          score: 0,
+          streak: 0,
+          correctCount: 0,
+          answers: {},
+          ackSeq: Number(fetchedRoom.phaseSeq || 1),
+          joinedAt: Date.now()
+        };
+
+        await setDoc(playerDocRef(pin, playerId), playerRecord);
 
         sessionMode = 'player';
         currentPlayerId = playerId;
         currentPlayerProfile = { name, familyMember };
         activePin = pin;
+        lastAppliedPhaseSeq = Number(fetchedRoom.phaseSeq || 0);
+        lastAckedPhaseSeq = lastAppliedPhaseSeq;
         localPendingAnswer = null;
+        roomData = fetchedRoom;
         setRoomPill(`PIN · ${pin}`);
 
-        // Transition immediately to the waiting lobby while live sync attaches
-        document.getElementById('player-lobby-greeting').textContent = `Welcome, ${name}!`;
-        document.getElementById('player-lobby-circle').textContent = `Representing ${familyMember} · Connected!`;
-        showScreen('screen-player-lobby');
         subscribeToRoom(pin);
+        renderLiveState();
         showToast(`Joined Room ${pin}!`);
       } catch (err) {
         console.error('Join room error:', err);
-        if (err?.code === 'not-found') {
-          showToast(`No active room found for PIN ${pin}`);
-        } else if (err?.code === 'permission-denied') {
+        if (err?.code === 'permission-denied') {
           document.getElementById('firestore-rules-alert')?.classList.add('is-visible');
           showToast('Firestore Rules need kahoot_rooms enabled', 3800);
         } else {
@@ -2291,7 +2349,7 @@
         return;
       }
 
-      // Live Player answer click (0ms optimistic lock-in + atomic single-doc update)
+      // Live Player answer click (0ms optimistic lock-in + zero-contention player doc + auto retry)
       const liveBtn = e.target.closest('[data-live-choice]');
       if (liveBtn && sessionMode === 'player' && roomData && roomData.status === 'question' && currentPlayerId) {
         const choice = Number(liveBtn.getAttribute('data-live-choice'));
@@ -2314,19 +2372,37 @@
         playTone(440, 0.09, 'sine', 0.08);
         renderLiveState();
 
+        const payload = {
+          type: 'player',
+          roomPin: activePin,
+          playerId: currentPlayerId,
+          name: currentPlayerProfile?.name || me?.name || 'Player',
+          familyMember: currentPlayerProfile?.familyMember || me?.familyMember || 'Guest',
+          score: prevScore + points,
+          streak,
+          correctCount: prevCorrect + (correct ? 1 : 0),
+          answers: {
+            ...(me?.answers || {}),
+            [String(qIdx)]: { choice, elapsedMs, points, correct }
+          }
+        };
+
+        const writeAnswer = () => setDoc(playerDocRef(activePin, currentPlayerId), payload, { merge: true });
+
         try {
-          await updateDoc(doc(db, 'kahoot_rooms', activePin), {
-            [`players.${currentPlayerId}.score`]: prevScore + points,
-            [`players.${currentPlayerId}.streak`]: streak,
-            [`players.${currentPlayerId}.correctCount`]: prevCorrect + (correct ? 1 : 0),
-            [`players.${currentPlayerId}.answers.${qIdx}`]: { choice, elapsedMs, points, correct }
-          });
-        } catch (err) {
-          console.error('Submit answer error:', err);
-          localPendingAnswer = null;
-          renderedPlayKey = '';
-          renderLiveState();
-          showToast('Could not submit answer — tap again');
+          await writeAnswer();
+        } catch (firstErr) {
+          // One silent retry after 300ms for brief mobile signal blips
+          try {
+            await new Promise((r) => setTimeout(r, 300));
+            await writeAnswer();
+          } catch (err) {
+            console.error('Submit answer error:', err);
+            localPendingAnswer = null;
+            renderedPlayKey = '';
+            renderLiveState();
+            showToast('Weak signal — please tap your answer again');
+          }
         }
       }
     });
@@ -2402,7 +2478,7 @@
         return;
       }
 
-      // 1B. GET READY (3-2-1 Sync Buffer Before Question Starts)
+      // 1B. GET READY (Ack-Synchronized 3-2-1 Barrier Before Question Starts)
       if (status === 'get-ready' && q) {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
         activeTimerKey = '';
@@ -2410,17 +2486,44 @@
         localPendingAnswer = null;
         showScreen('screen-get-ready');
 
+        const currentSeq = Number(roomData.phaseSeq || 0);
+        const readyKey = `${qIdx}-${currentSeq}-${roomData.phaseNonce || 0}`;
+        const totalPlayers = playersList.length;
+        const syncedPlayers = playersList.filter((p) => Number(p.ackSeq || 0) >= currentSeq).length;
+
+        // Players acknowledge immediately to their OWN player doc (zero contention)
+        if (sessionMode === 'player' && currentPlayerId && lastAckedPhaseSeq < currentSeq) {
+          lastAckedPhaseSeq = currentSeq;
+          setDoc(playerDocRef(activePin, currentPlayerId), { ackSeq: currentSeq }, { merge: true }).catch(() => {});
+        }
+
         const eyebrowEl = document.getElementById('ready-q-eyebrow');
         const numEl = document.getElementById('ready-countdown-num');
         const statusEl = document.getElementById('ready-status-text');
         if (eyebrowEl) eyebrowEl.textContent = `Question ${qIdx + 1} of ${questions.length}`;
         if (statusEl) {
           statusEl.textContent = sessionMode === 'host'
-            ? `Syncing all ${playersList.length} ${playersList.length === 1 ? 'player' : 'players'} before the timer starts...`
-            : 'Eyes up — the question is about to appear!';
+            ? (totalPlayers > 0
+                ? `Players synced: ${syncedPlayers} / ${totalPlayers} ready...`
+                : 'Starting question...')
+            : 'Synced! Eyes up — the question is about to appear!';
         }
 
-        const readyKey = `${qIdx}-${roomData.phaseNonce || 0}`;
+        const launchQuestionNow = () => {
+          if (
+            sessionMode !== 'host' ||
+            roomData?.status !== 'get-ready' ||
+            (roomData?.questionIndex || 0) !== qIdx ||
+            readyLaunchedForKey === readyKey
+          ) return;
+          readyLaunchedForKey = readyKey;
+          hostUpdateRoom({
+            status: 'question',
+            questionIndex: qIdx,
+            questionStartedAt: Date.now()
+          });
+        };
+
         if (activeReadyKey !== readyKey) {
           clearReadyTimers();
           activeReadyKey = readyKey;
@@ -2428,8 +2531,8 @@
           let lastBeep = 4;
 
           const updateReadyNum = () => {
-            const leftMs = Math.max(0, 3000 - (Date.now() - localStart));
-            const sec = Math.max(1, Math.ceil(leftMs / 1000));
+            const leftMs = Math.max(0, 2600 - (Date.now() - localStart));
+            const sec = Math.max(1, Math.ceil(leftMs / 900));
             if (numEl) numEl.textContent = String(sec);
             if (sec < lastBeep) {
               lastBeep = sec;
@@ -2441,16 +2544,26 @@
           readyInterval = setInterval(updateReadyNum, 150);
 
           if (sessionMode === 'host') {
+            // Minimum 2.6s countdown, then launch immediately once all players ack
             readyTimeout = setTimeout(() => {
-              if (sessionMode === 'host' && roomData?.status === 'get-ready' && (roomData?.questionIndex || 0) === qIdx) {
-                hostUpdateRoom({
-                  status: 'question',
-                  questionIndex: qIdx,
-                  questionStartedAt: Date.now()
-                });
+              readyBarrierMinPassed = true;
+              const liveSynced = playersList.filter((p) => Number(p.ackSeq || 0) >= currentSeq).length;
+              if (playersList.length === 0 || liveSynced >= playersList.length) {
+                launchQuestionNow();
               }
-            }, 3100);
+            }, 2600);
+
+            // Hard cap at 5.2s so a disconnected player never stalls the party
+            readyMaxTimeout = setTimeout(() => {
+              launchQuestionNow();
+            }, 5200);
           }
+        } else if (
+          sessionMode === 'host' &&
+          readyBarrierMinPassed &&
+          (totalPlayers === 0 || syncedPlayers >= totalPlayers)
+        ) {
+          launchQuestionNow();
         }
         return;
       }
