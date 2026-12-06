@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="Live Kahoot-style trivia game for the Odoño Family's 5th Annual Year-End Thanksgiving. Join with a room PIN or host on the big screen!" />
   <meta name="theme-color" content="#fbf9f5" />
   <meta property="og:type" content="website" />
@@ -950,6 +953,121 @@
       transform: translate(-50%, 0);
     }
 
+    /* ---------- Immersive Full-Screen Play Mode (Locks Viewport & Hides Bars) ---------- */
+    html.is-playing-fullscreen,
+    body.is-playing-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body.is-playing-fullscreen .topbar {
+      display: none;
+    }
+
+    body.is-playing-fullscreen .stage {
+      height: 100%;
+      max-width: 1040px;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body.is-playing-fullscreen #screen-get-ready.is-active {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.is-playing-fullscreen #screen-get-ready .card {
+      margin: 0;
+      width: 100%;
+    }
+
+    body.is-playing-fullscreen #screen-play.is-active {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.is-playing-fullscreen .q-header-bar {
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    body.is-playing-fullscreen .timer-bar-track {
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    body.is-playing-fullscreen .question-box {
+      padding: clamp(14px, 2.5vh, 26px) 18px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    body.is-playing-fullscreen .question-box h2 {
+      font-size: clamp(18px, 3.4vw, 32px);
+    }
+
+    body.is-playing-fullscreen .reveal-bars {
+      height: clamp(86px, 15vh, 130px);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    body.is-playing-fullscreen .answers-grid {
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 1fr;
+      flex: 1;
+      min-height: 0;
+      gap: 10px;
+    }
+
+    body.is-playing-fullscreen .answer-tile {
+      min-height: 0;
+      height: 100%;
+      padding: 12px 14px;
+      font-size: clamp(14px, 3.4vw, 20px);
+      touch-action: manipulation;
+    }
+
+    body.is-playing-fullscreen .feedback-card {
+      margin: auto;
+      width: 100%;
+    }
+
+    body.is-playing-fullscreen .host-footer-controls {
+      margin-top: 12px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 540px) {
+      body.is-playing-fullscreen .answer-tile {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 12px 10px;
+      }
+      body.is-playing-fullscreen .answer-tile-label {
+        flex: 0 1 auto;
+      }
+      body.is-playing-fullscreen .shape-badge {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
     @media (min-width: 680px) {
       .home-grid {
         grid-template-columns: 1.05fr 1fr;
@@ -986,6 +1104,9 @@
 
       <div class="topbar-right">
         <span id="topbar-room-pill" class="room-pill">PIN · ----</span>
+        <button type="button" id="fullscreen-toggle-btn" class="icon-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+          <span id="fullscreen-toggle-icon" class="material-symbols-outlined">fullscreen</span>
+        </button>
         <button type="button" id="sound-toggle-btn" class="icon-btn" title="Toggle sound effects" aria-label="Toggle sound effects">
           <span id="sound-toggle-icon" class="material-symbols-outlined">volume_up</span>
         </button>
@@ -1167,6 +1288,18 @@
     </section>
 
     <!-- ===================================================
+         SCREEN 4B: GET READY SYNC COUNTDOWN (3 - 2 - 1)
+    ==================================================== -->
+    <section id="screen-get-ready" class="screen">
+      <div class="card" style="max-width:540px;margin:28px auto;text-align:center;padding:42px 24px">
+        <p id="ready-q-eyebrow" class="eyebrow" style="margin-bottom:8px">Question 1 of 8</p>
+        <h2 style="font-family:var(--font-serif);font-size:clamp(28px,5vw,38px);color:var(--primary);margin:0 0 18px">Get Ready!</h2>
+        <div id="ready-countdown-num" style="width:92px;height:92px;margin:0 auto 18px;border-radius:50%;background:var(--primary-accent);color:#fff;font-family:var(--font-serif);font-size:48px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md)">3</div>
+        <p id="ready-status-text" style="font-size:14px;color:var(--ink-muted);margin:0">Syncing all players before the timer starts...</p>
+      </div>
+    </section>
+
+    <!-- ===================================================
          SCREEN 5: LIVE QUESTION & REVEAL (HOST / PLAYER / SOLO)
     ==================================================== -->
     <section id="screen-play" class="screen">
@@ -1178,6 +1311,9 @@
         <div class="q-stats-right">
           <span id="play-answered-badge" class="answered-badge">0 / 0 answered</span>
           <span id="play-timer-badge" class="timer-badge">20</span>
+          <button type="button" id="play-fullscreen-btn" class="icon-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen" style="width:34px;height:34px">
+            <span id="play-fullscreen-icon" class="material-symbols-outlined" style="font-size:20px">fullscreen</span>
+          </button>
         </div>
       </div>
 
@@ -1266,7 +1402,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, doc, setDoc, updateDoc, getDoc, onSnapshot, serverTimestamp
+      initializeFirestore, doc, setDoc, updateDoc, getDoc, getDocFromServer, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1461,13 +1597,87 @@
       toastTimer = setTimeout(() => el.classList.remove('is-visible'), duration);
     }
 
+    // ---------- Fullscreen & Viewport Lock Helpers ----------
+    function supportsNativeFullscreen() {
+      const el = document.documentElement;
+      return Boolean(el.requestFullscreen || el.webkitRequestFullscreen);
+    }
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncFullscreenIcons() {
+      const active = isNativeFullscreen();
+      const iconName = active ? 'fullscreen_exit' : 'fullscreen';
+      const topIcon = document.getElementById('fullscreen-toggle-icon');
+      const playIcon = document.getElementById('play-fullscreen-icon');
+      if (topIcon) topIcon.textContent = iconName;
+      if (playIcon) playIcon.textContent = iconName;
+
+      const supported = supportsNativeFullscreen();
+      const topBtn = document.getElementById('fullscreen-toggle-btn');
+      const playBtn = document.getElementById('play-fullscreen-btn');
+      if (topBtn) topBtn.style.display = supported ? 'inline-flex' : 'none';
+      if (playBtn) playBtn.style.display = supported ? 'inline-flex' : 'none';
+    }
+
+    function enterNativeFullscreen() {
+      if (!supportsNativeFullscreen() || isNativeFullscreen()) return;
+      try {
+        const el = document.documentElement;
+        const req = el.requestFullscreen
+          ? el.requestFullscreen({ navigationUI: 'hide' })
+          : el.webkitRequestFullscreen?.();
+        if (req && typeof req.catch === 'function') req.catch(() => {});
+      } catch (_) {}
+    }
+
+    function exitNativeFullscreen() {
+      if (!isNativeFullscreen()) return;
+      try {
+        const exit = document.exitFullscreen
+          ? document.exitFullscreen()
+          : document.webkitExitFullscreen?.();
+        if (exit && typeof exit.catch === 'function') exit.catch(() => {});
+      } catch (_) {}
+    }
+
+    function toggleNativeFullscreen() {
+      if (isNativeFullscreen()) exitNativeFullscreen();
+      else enterNativeFullscreen();
+    }
+
+    document.getElementById('fullscreen-toggle-btn')?.addEventListener('click', toggleNativeFullscreen);
+    document.getElementById('play-fullscreen-btn')?.addEventListener('click', toggleNativeFullscreen);
+    document.addEventListener('fullscreenchange', syncFullscreenIcons);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenIcons);
+    syncFullscreenIcons();
+
+    // Prevent rubber-band / edge drag scrolling on iOS Safari while actively playing
+    document.addEventListener('touchmove', (e) => {
+      if (document.body.classList.contains('is-playing-fullscreen')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    function setPlayingViewportLock(locked) {
+      document.documentElement.classList.toggle('is-playing-fullscreen', locked);
+      document.body.classList.toggle('is-playing-fullscreen', locked);
+    }
+
     function showScreen(id) {
+      const isActiveGameplay = id === 'screen-play' || id === 'screen-get-ready';
+      setPlayingViewportLock(isActiveGameplay);
+
       const target = document.getElementById(id);
       if (target && target.classList.contains('is-active')) return;
       document.querySelectorAll('.screen').forEach((s) => {
         s.classList.toggle('is-active', s.id === id);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!isActiveGameplay) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function setRoomPill(text) {
@@ -1497,12 +1707,21 @@
     let currentPlayerProfile = null;
     let unsubRoom = null;
     let timerInterval = null;
+    let readyInterval = null;
+    let readyTimeout = null;
+    let syncHeartbeatInterval = null;
+    let lastSnapshotAt = 0;
     let soloState = null;
     let lastSoundPhaseKey = '';
     let activeTimerKey = '';
+    let activeReadyKey = '';
     let renderedPlayKey = '';
+    let playerQuestionSeenKey = '';
+    let playerQuestionSeenAt = 0;
     let localPendingAnswer = null; // { qIdx, choice, elapsedMs, points, correct }
     let prevLobbyPlayerCount = 0;
+    let autoRevealSentForKey = '';
+    let hostActionInFlight = false;
 
     function extractPlayersList(data) {
       const map = data?.players && typeof data.players === 'object' ? data.players : {};
@@ -1511,15 +1730,29 @@
         .sort((a, b) => (b.score || 0) - (a.score || 0) || (a.joinedAt || 0) - (b.joinedAt || 0));
     }
 
+    function clearReadyTimers() {
+      if (readyInterval) { clearInterval(readyInterval); readyInterval = null; }
+      if (readyTimeout) { clearTimeout(readyTimeout); readyTimeout = null; }
+      activeReadyKey = '';
+    }
+
     function stopListenersAndTimer() {
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (syncHeartbeatInterval) { clearInterval(syncHeartbeatInterval); syncHeartbeatInterval = null; }
+      clearReadyTimers();
       activeTimerKey = '';
       renderedPlayKey = '';
+      playerQuestionSeenKey = '';
+      playerQuestionSeenAt = 0;
+      autoRevealSentForKey = '';
+      hostActionInFlight = false;
     }
 
     function resetToHome() {
       stopListenersAndTimer();
+      exitNativeFullscreen();
+      setPlayingViewportLock(false);
       sessionMode = null;
       activePin = null;
       roomData = null;
@@ -1649,10 +1882,37 @@
       renderEditor();
     });
 
-    // ---------- Live Room Subscription (Single-Document Atomic Sync) ----------
+    // ---------- Live Room Subscription (Single-Document Atomic Sync + Resilient Fallback) ----------
+    function applyIncomingRoomData(data) {
+      if (!data) return;
+      roomData = data;
+      const nextPlayers = extractPlayersList(roomData);
+      if (sessionMode === 'host' && roomData.status === 'lobby' && nextPlayers.length > prevLobbyPlayerCount) {
+        playTone(587.33, 0.08, 'triangle', 0.07);
+      }
+      prevLobbyPlayerCount = nextPlayers.length;
+      playersList = nextPlayers;
+      renderLiveState();
+    }
+
+    async function syncRoomFromServer() {
+      if (!activePin || (sessionMode !== 'host' && sessionMode !== 'player')) return;
+      try {
+        const snap = await getDocFromServer(doc(db, 'kahoot_rooms', activePin));
+        if (!snap.exists()) {
+          showToast('Room closed by host');
+          resetToHome();
+          return;
+        }
+        lastSnapshotAt = Date.now();
+        applyIncomingRoomData(snap.data());
+      } catch (_) {}
+    }
+
     function subscribeToRoom(pin) {
       stopListenersAndTimer();
       activePin = pin;
+      lastSnapshotAt = Date.now();
       setRoomPill(`PIN · ${pin}`);
 
       unsubRoom = onSnapshot(doc(db, 'kahoot_rooms', pin), (snap) => {
@@ -1661,22 +1921,67 @@
           resetToHome();
           return;
         }
-        roomData = snap.data();
-        const nextPlayers = extractPlayersList(roomData);
-        if (sessionMode === 'host' && roomData.status === 'lobby' && nextPlayers.length > prevLobbyPlayerCount) {
-          playTone(587.33, 0.08, 'triangle', 0.07);
-        }
-        prevLobbyPlayerCount = nextPlayers.length;
-        playersList = nextPlayers;
-        renderLiveState();
+        lastSnapshotAt = Date.now();
+        applyIncomingRoomData(snap.data());
       }, (err) => {
         console.error('Room listener error:', err);
         if (err?.code === 'permission-denied') {
           document.getElementById('firestore-rules-alert')?.classList.add('is-visible');
           showToast('Firestore Rules need kahoot_rooms enabled', 3800);
         } else {
-          showToast('Connection to room interrupted — reconnecting...');
+          showToast('Connection to room interrupted — syncing...');
+          syncRoomFromServer();
         }
+      });
+
+      // Safety-net heartbeat: if a mobile browser stalls onSnapshot between rounds,
+      // pull fresh server state so players never miss the next question.
+      syncHeartbeatInterval = setInterval(() => {
+        if (!activePin || document.hidden) return;
+        if (Date.now() - lastSnapshotAt >= 1800) {
+          syncRoomFromServer();
+        }
+      }, 2000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && activePin && (sessionMode === 'player' || sessionMode === 'host')) {
+        syncRoomFromServer();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (activePin && (sessionMode === 'player' || sessionMode === 'host')) {
+        syncRoomFromServer();
+      }
+    });
+    window.addEventListener('online', () => {
+      if (activePin && (sessionMode === 'player' || sessionMode === 'host')) {
+        syncRoomFromServer();
+      }
+    });
+
+    async function hostUpdateRoom(patch) {
+      if (!activePin || sessionMode !== 'host' || hostActionInFlight) return false;
+      hostActionInFlight = true;
+      try {
+        await updateDoc(doc(db, 'kahoot_rooms', activePin), patch);
+        return true;
+      } catch (err) {
+        console.error('Host update room error:', err);
+        showToast('Network hiccup — please tap again');
+        return false;
+      } finally {
+        hostActionInFlight = false;
+      }
+    }
+
+    async function launchQuestionWithCountdown(nextIdx) {
+      if (!activePin || sessionMode !== 'host') return;
+      clearReadyTimers();
+      await hostUpdateRoom({
+        status: 'get-ready',
+        questionIndex: nextIdx,
+        phaseNonce: Date.now()
       });
     }
 
@@ -1745,14 +2050,11 @@
 
     document.getElementById('host-start-game-btn')?.addEventListener('click', async () => {
       if (!activePin || !roomData) return;
+      enterNativeFullscreen();
       const startBtn = document.getElementById('host-start-game-btn');
       if (startBtn) startBtn.disabled = true;
       try {
-        await updateDoc(doc(db, 'kahoot_rooms', activePin), {
-          status: 'question',
-          questionIndex: 0,
-          questionStartedAt: Date.now()
-        });
+        await launchQuestionWithCountdown(0);
       } finally {
         if (startBtn) startBtn.disabled = false;
       }
@@ -1774,6 +2076,7 @@
         return;
       }
 
+      enterNativeFullscreen();
       if (btn) btn.disabled = true;
       if (btnLabel) btnLabel.textContent = 'Joining Room...';
 
@@ -1829,6 +2132,7 @@
     // ---------- SOLO / DEMO MODE ----------
     function startSoloGame() {
       stopListenersAndTimer();
+      enterNativeFullscreen();
       const validQuestions = questionDeck.filter((q) => q.prompt.trim() && q.options.every((o) => o.trim()));
       const deck = validQuestions.length ? validQuestions : createDefaultDeck();
       const chosenName = (document.getElementById('join-name-input')?.value || '').trim() || 'You';
@@ -1997,7 +2301,9 @@
 
         const q = roomData.questions[qIdx];
         if (!q) return;
-        const elapsedMs = Math.max(0, Date.now() - (roomData.questionStartedAt || Date.now()));
+        // Use local arrival time so clock differences between host & player devices never distort scoring
+        const startedAt = playerQuestionSeenAt || Date.now();
+        const elapsedMs = Math.max(0, Date.now() - startedAt);
         const correct = choice === q.correctIndex;
         const prevStreak = me?.streak || 0;
         const prevScore = me?.score || 0;
@@ -2068,6 +2374,7 @@
       // 1. LOBBY
       if (status === 'lobby') {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        clearReadyTimers();
         activeTimerKey = '';
         renderedPlayKey = '';
         if (sessionMode === 'host') {
@@ -2095,8 +2402,62 @@
         return;
       }
 
+      // 1B. GET READY (3-2-1 Sync Buffer Before Question Starts)
+      if (status === 'get-ready' && q) {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        activeTimerKey = '';
+        renderedPlayKey = '';
+        localPendingAnswer = null;
+        showScreen('screen-get-ready');
+
+        const eyebrowEl = document.getElementById('ready-q-eyebrow');
+        const numEl = document.getElementById('ready-countdown-num');
+        const statusEl = document.getElementById('ready-status-text');
+        if (eyebrowEl) eyebrowEl.textContent = `Question ${qIdx + 1} of ${questions.length}`;
+        if (statusEl) {
+          statusEl.textContent = sessionMode === 'host'
+            ? `Syncing all ${playersList.length} ${playersList.length === 1 ? 'player' : 'players'} before the timer starts...`
+            : 'Eyes up — the question is about to appear!';
+        }
+
+        const readyKey = `${qIdx}-${roomData.phaseNonce || 0}`;
+        if (activeReadyKey !== readyKey) {
+          clearReadyTimers();
+          activeReadyKey = readyKey;
+          const localStart = Date.now();
+          let lastBeep = 4;
+
+          const updateReadyNum = () => {
+            const leftMs = Math.max(0, 3000 - (Date.now() - localStart));
+            const sec = Math.max(1, Math.ceil(leftMs / 1000));
+            if (numEl) numEl.textContent = String(sec);
+            if (sec < lastBeep) {
+              lastBeep = sec;
+              playTone(440 + (3 - sec) * 90, 0.08, 'triangle', 0.06);
+            }
+          };
+
+          updateReadyNum();
+          readyInterval = setInterval(updateReadyNum, 150);
+
+          if (sessionMode === 'host') {
+            readyTimeout = setTimeout(() => {
+              if (sessionMode === 'host' && roomData?.status === 'get-ready' && (roomData?.questionIndex || 0) === qIdx) {
+                hostUpdateRoom({
+                  status: 'question',
+                  questionIndex: qIdx,
+                  questionStartedAt: Date.now()
+                });
+              }
+            }, 3100);
+          }
+        }
+        return;
+      }
+
       // 2. QUESTION & REVEAL
       if ((status === 'question' || status === 'reveal') && q) {
+        clearReadyTimers();
         showScreen('screen-play');
         const answeredPlayers = playersList.filter((p) => p.answers && p.answers[String(qIdx)]);
         const totalPlayers = playersList.length;
@@ -2113,22 +2474,39 @@
         const primaryBtn = document.getElementById('play-primary-btn');
         const secondaryBtn = document.getElementById('play-secondary-btn');
 
-        // Auto-reveal if host and everyone answered
-        if (sessionMode === 'host' && status === 'question' && totalPlayers > 0 && answeredPlayers.length >= totalPlayers) {
-          updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'reveal' }).catch(() => {});
+        const timerKey = `${qIdx}-${roomData.questionStartedAt || 0}`;
+
+        // Auto-reveal once if host and every joined player has answered
+        if (
+          sessionMode === 'host' &&
+          status === 'question' &&
+          totalPlayers > 0 &&
+          answeredPlayers.length >= totalPlayers &&
+          autoRevealSentForKey !== timerKey
+        ) {
+          autoRevealSentForKey = timerKey;
+          hostUpdateRoom({ status: 'reveal' });
         }
 
         if (status === 'question') {
           barsEl.style.display = 'none';
-          const timerKey = `${qIdx}-${roomData.questionStartedAt || 0}`;
           if (activeTimerKey !== timerKey) {
             activeTimerKey = timerKey;
             if (localPendingAnswer && localPendingAnswer.qIdx !== qIdx) {
               localPendingAnswer = null;
             }
-            startCountdownLoop(roomData.questionStartedAt || Date.now(), q.timeLimit || 20, () => {
+            // Host uses its own questionStartedAt; players use local arrival time to avoid clock skew
+            let countdownStart = roomData.questionStartedAt || Date.now();
+            if (sessionMode === 'player') {
+              if (playerQuestionSeenKey !== timerKey) {
+                playerQuestionSeenKey = timerKey;
+                playerQuestionSeenAt = Date.now();
+              }
+              countdownStart = playerQuestionSeenAt;
+            }
+            startCountdownLoop(countdownStart, q.timeLimit || 20, () => {
               if (sessionMode === 'host' && roomData?.status === 'question' && roomData?.questionIndex === qIdx) {
-                updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'reveal' }).catch(() => {});
+                hostUpdateRoom({ status: 'reveal' });
               }
             });
           }
@@ -2149,9 +2527,9 @@
 
             controlsEl.style.display = 'flex';
             secondaryBtn.textContent = 'End Game';
-            secondaryBtn.onclick = () => updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'podium' });
+            secondaryBtn.onclick = () => hostUpdateRoom({ status: 'podium' });
             primaryBtn.textContent = 'Reveal Answer Early';
-            primaryBtn.onclick = () => updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'reveal' });
+            primaryBtn.onclick = () => hostUpdateRoom({ status: 'reveal' });
           } else {
             controlsEl.style.display = 'none';
             const me = playersList.find((p) => p.id === currentPlayerId);
@@ -2225,10 +2603,10 @@
 
             controlsEl.style.display = 'flex';
             secondaryBtn.textContent = 'End Game';
-            secondaryBtn.onclick = () => updateDoc(doc(db, 'kahoot_rooms', activePin), { status: 'podium' });
+            secondaryBtn.onclick = () => hostUpdateRoom({ status: 'podium' });
             const isLast = qIdx >= questions.length - 1;
             primaryBtn.textContent = isLast ? 'Show Final Podium' : 'Show Leaderboard →';
-            primaryBtn.onclick = () => updateDoc(doc(db, 'kahoot_rooms', activePin), {
+            primaryBtn.onclick = () => hostUpdateRoom({
               status: isLast ? 'podium' : 'leaderboard'
             });
           } else {
@@ -2236,7 +2614,7 @@
             grid.style.display = 'none';
             controlsEl.style.display = 'none';
             const me = playersList.find((p) => p.id === currentPlayerId);
-            const myAns = me?.answers?.[String(qIdx)];
+            const myAns = me?.answers?.[String(qIdx)] || (localPendingAnswer && localPendingAnswer.qIdx === qIdx ? localPendingAnswer : null);
             const myRank = playersList.findIndex((p) => p.id === currentPlayerId) + 1;
             const soundKey = `reveal-${qIdx}`;
 
@@ -2268,15 +2646,22 @@
       // 3. LEADERBOARD
       if (status === 'leaderboard') {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        clearReadyTimers();
+        activeTimerKey = '';
+        renderedPlayKey = '';
         showScreen('screen-leaderboard');
         const nextBtn = document.getElementById('lb-next-btn');
         if (sessionMode === 'host') {
           nextBtn.style.display = 'inline-flex';
-          nextBtn.onclick = () => updateDoc(doc(db, 'kahoot_rooms', activePin), {
-            status: 'question',
-            questionIndex: qIdx + 1,
-            questionStartedAt: Date.now()
-          });
+          nextBtn.disabled = false;
+          nextBtn.onclick = async () => {
+            nextBtn.disabled = true;
+            try {
+              await launchQuestionWithCountdown(qIdx + 1);
+            } finally {
+              nextBtn.disabled = false;
+            }
+          };
         } else {
           nextBtn.style.display = 'none';
         }
@@ -2306,6 +2691,9 @@
       // 4. PODIUM
       if (status === 'podium') {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        clearReadyTimers();
+        activeTimerKey = '';
+        renderedPlayKey = '';
         if (lastSoundPhaseKey !== 'podium') {
           lastSoundPhaseKey = 'podium';
           playPodiumFanfare();
