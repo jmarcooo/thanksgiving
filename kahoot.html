@@ -980,16 +980,91 @@
       overflow: hidden;
     }
 
-    body.is-playing-fullscreen #screen-get-ready.is-active {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* ---------- Loading Spinner & Skeleton Shimmer ---------- */
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
     }
 
-    body.is-playing-fullscreen #screen-get-ready .card {
-      margin: 0;
+    @keyframes skeletonPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+
+    .loading-spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(128, 14, 19, 0.16);
+      border-top-color: var(--primary-accent);
+      animation: spinLoader 700ms linear infinite;
+      margin: 0 auto;
+    }
+
+    .mini-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      animation: spinLoader 650ms linear infinite;
+      display: inline-block;
+    }
+
+    .ready-loader-wrap {
+      flex: 1;
+      min-height: 0;
       width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ready-banner-card {
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .skeleton-line {
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-high);
+      animation: skeletonPulse 1.15s ease-in-out infinite;
+    }
+
+    .skeleton-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 180px;
+    }
+
+    .skeleton-tile {
+      border-radius: var(--radius-md);
+      background: var(--surface-mid);
+      border: 1px solid var(--border);
+      animation: skeletonPulse 1.15s ease-in-out infinite;
+    }
+
+    .skeleton-tile:nth-child(2) { animation-delay: 120ms; }
+    .skeleton-tile:nth-child(3) { animation-delay: 240ms; }
+    .skeleton-tile:nth-child(4) { animation-delay: 360ms; }
+
+    body.is-playing-fullscreen #screen-get-ready.is-active {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     body.is-playing-fullscreen #screen-play.is-active {
@@ -1288,14 +1363,26 @@
     </section>
 
     <!-- ===================================================
-         SCREEN 4B: GET READY SYNC COUNTDOWN (3 - 2 - 1)
+         SCREEN 4B: LOADING & SYNCING NEXT QUESTION (SPINNER + SKELETON)
     ==================================================== -->
     <section id="screen-get-ready" class="screen">
-      <div class="card" style="max-width:540px;margin:28px auto;text-align:center;padding:42px 24px">
-        <p id="ready-q-eyebrow" class="eyebrow" style="margin-bottom:8px">Question 1 of 8</p>
-        <h2 style="font-family:var(--font-serif);font-size:clamp(28px,5vw,38px);color:var(--primary);margin:0 0 18px">Get Ready!</h2>
-        <div id="ready-countdown-num" style="width:92px;height:92px;margin:0 auto 18px;border-radius:50%;background:var(--primary-accent);color:#fff;font-family:var(--font-serif);font-size:48px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md)">3</div>
-        <p id="ready-status-text" style="font-size:14px;color:var(--ink-muted);margin:0">Syncing all players before the timer starts...</p>
+      <div class="ready-loader-wrap">
+        <div class="ready-banner-card">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <p id="ready-q-eyebrow" class="eyebrow" style="margin:2px 0 0">Question 1 of 8</p>
+          <h2 style="font-family:var(--font-serif);font-size:clamp(22px,4.5vw,30px);color:var(--primary);margin:0">Loading Next Question...</h2>
+          <p id="ready-status-text" style="font-size:13.5px;color:var(--ink-muted);margin:0">Syncing everyone’s screens...</p>
+          <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;margin-top:6px">
+            <div class="skeleton-line" style="width:88%;margin:0 auto"></div>
+            <div class="skeleton-line" style="width:62%;margin:0 auto"></div>
+          </div>
+        </div>
+        <div class="skeleton-tiles-grid" aria-hidden="true">
+          <div class="skeleton-tile"></div>
+          <div class="skeleton-tile"></div>
+          <div class="skeleton-tile"></div>
+          <div class="skeleton-tile"></div>
+        </div>
       </div>
     </section>
 
@@ -1402,7 +1489,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, doc, collection, query, where, setDoc, updateDoc, getDoc, getDocFromServer, onSnapshot, serverTimestamp
+      getFirestore, doc, collection, query, where, setDoc, updateDoc, getDoc, getDocFromServer, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1416,10 +1503,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = initializeFirestore(app, {
-      experimentalForceLongPolling: true,
-      useFetchStreams: false
-    });
+    const db = getFirestore(app);
 
     const DECK_STORAGE_KEY = 'tg2026_kahoot_deck_v1';
     const GAMES_SCOREBOARD_KEY = 'tg2026_admin_games_v1';
@@ -1703,13 +1787,13 @@
     let sessionMode = null; // 'host' | 'player' | 'solo'
     let activePin = null;
     let roomData = null;
+    let roomQuestions = [];
     let playersList = [];
     let currentPlayerId = null;
     let currentPlayerProfile = null;
     let unsubRoom = null;
     let unsubPlayers = null;
     let timerInterval = null;
-    let readyInterval = null;
     let readyTimeout = null;
     let readyMaxTimeout = null;
     let syncHeartbeatInterval = null;
@@ -1736,8 +1820,17 @@
       return doc(db, 'kahoot_rooms', `${pin}_p_${playerId}`);
     }
 
+    function deckDocRef(pin) {
+      return doc(db, 'kahoot_rooms', `${pin}_deck`);
+    }
+
+    function getActiveQuestions() {
+      if (Array.isArray(roomQuestions) && roomQuestions.length > 0) return roomQuestions;
+      if (Array.isArray(roomData?.questions) && roomData.questions.length > 0) return roomData.questions;
+      return [];
+    }
+
     function clearReadyTimers() {
-      if (readyInterval) { clearInterval(readyInterval); readyInterval = null; }
       if (readyTimeout) { clearTimeout(readyTimeout); readyTimeout = null; }
       if (readyMaxTimeout) { clearTimeout(readyMaxTimeout); readyMaxTimeout = null; }
       activeReadyKey = '';
@@ -1767,6 +1860,7 @@
       sessionMode = null;
       activePin = null;
       roomData = null;
+      roomQuestions = [];
       playersList = [];
       currentPlayerId = null;
       soloState = null;
@@ -1980,13 +2074,13 @@
         console.error('Players listener error:', err);
       });
 
-      // Safety-net heartbeat: monotonic phaseSeq guarantees it can only move forward, never backwards
+      // Gentle safety-net heartbeat (6s idle) so we never clog mobile browser HTTP connections
       syncHeartbeatInterval = setInterval(() => {
         if (!activePin || document.hidden) return;
-        if (Date.now() - lastSnapshotAt >= 2200) {
+        if (Date.now() - lastSnapshotAt >= 6000) {
           syncRoomFromServer();
         }
-      }, 2400);
+      }, 6000);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -2027,6 +2121,14 @@
     async function launchQuestionWithCountdown(nextIdx) {
       if (!activePin || sessionMode !== 'host') return;
       clearReadyTimers();
+      // Immediate 0ms skeleton loading feedback on host while server confirms
+      const totalQ = getActiveQuestions().length || Number(roomData?.questionCount || 0);
+      const eyebrowEl = document.getElementById('ready-q-eyebrow');
+      const statusEl = document.getElementById('ready-status-text');
+      if (eyebrowEl && totalQ) eyebrowEl.textContent = `Question ${nextIdx + 1} of ${totalQ}`;
+      if (statusEl) statusEl.textContent = 'Syncing everyone’s screens...';
+      showScreen('screen-get-ready');
+
       await hostUpdateRoom({
         status: 'get-ready',
         questionIndex: nextIdx,
@@ -2050,6 +2152,7 @@
       if (btn) btn.disabled = true;
       if (btnLabel) btnLabel.textContent = 'Creating Live Room...';
       const pin = String(Math.floor(1000 + Math.random() * 9000));
+      // Keep live room doc ultra-light (~120 bytes) by storing questions once in {pin}_deck
       const initialRoom = {
         type: 'room',
         pin,
@@ -2058,16 +2161,20 @@
         phaseSeq: 1,
         questionIndex: 0,
         questionStartedAt: 0,
-        questions: validQuestions,
+        questionCount: validQuestions.length,
         createdAt: serverTimestamp()
       };
 
       try {
-        await setDoc(doc(db, 'kahoot_rooms', pin), initialRoom);
+        await Promise.all([
+          setDoc(deckDocRef(pin), { type: 'deck', pin, questions: validQuestions }),
+          setDoc(doc(db, 'kahoot_rooms', pin), initialRoom)
+        ]);
         sessionMode = 'host';
         activePin = pin;
         hostPhaseSeq = 1;
         lastAppliedPhaseSeq = 1;
+        roomQuestions = validQuestions;
         roomData = initialRoom;
         playersList = [];
         prevLobbyPlayerCount = 0;
@@ -2135,13 +2242,21 @@
       const playerId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
       try {
-        const roomSnap = await getDocFromServer(doc(db, 'kahoot_rooms', pin));
+        // Fetch lightweight room state + immutable deck in parallel (1 round-trip)
+        const [roomSnap, deckSnap] = await Promise.all([
+          getDocFromServer(doc(db, 'kahoot_rooms', pin)),
+          getDoc(deckDocRef(pin))
+        ]);
         if (!roomSnap.exists()) {
           showToast(`No active room found for PIN ${pin}`);
           return;
         }
 
         const fetchedRoom = roomSnap.data();
+        roomQuestions = deckSnap.exists()
+          ? (deckSnap.data()?.questions || [])
+          : (fetchedRoom.questions || []);
+
         const playerRecord = {
           type: 'player',
           roomPin: pin,
@@ -2357,7 +2472,7 @@
         const me = playersList.find((p) => p.id === currentPlayerId);
         if (me?.answers?.[String(qIdx)] || (localPendingAnswer && localPendingAnswer.qIdx === qIdx)) return;
 
-        const q = roomData.questions[qIdx];
+        const q = getActiveQuestions()[qIdx];
         if (!q) return;
         // Use local arrival time so clock differences between host & player devices never distort scoring
         const startedAt = playerQuestionSeenAt || Date.now();
@@ -2421,7 +2536,7 @@
         const secs = Math.ceil(remainingMs / 1000);
         const pct = Math.max(0, Math.min(100, (remainingMs / totalMs) * 100));
 
-        if (badge) {
+        if (badge && !expiredFired) {
           badge.textContent = String(secs);
           badge.classList.toggle('is-urgent', secs > 0 && secs <= 5);
         }
@@ -2431,6 +2546,10 @@
           expiredFired = true;
           clearInterval(timerInterval);
           timerInterval = null;
+          if (badge) {
+            badge.classList.remove('is-urgent');
+            badge.innerHTML = '<span class="mini-spinner" aria-label="Loading"></span>';
+          }
           if (typeof onExpire === 'function') onExpire();
         }
       };
@@ -2444,7 +2563,7 @@
       if (!roomData) return;
       const status = roomData.status;
       const qIdx = roomData.questionIndex || 0;
-      const questions = roomData.questions || [];
+      const questions = getActiveQuestions();
       const q = questions[qIdx];
 
       // 1. LOBBY
@@ -2478,7 +2597,7 @@
         return;
       }
 
-      // 1B. GET READY (Ack-Synchronized 3-2-1 Barrier Before Question Starts)
+      // 1B. LOADING & SYNCING NEXT QUESTION (Fast Spinner + Skeleton Barrier)
       if (status === 'get-ready' && q) {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
         activeTimerKey = '';
@@ -2498,15 +2617,14 @@
         }
 
         const eyebrowEl = document.getElementById('ready-q-eyebrow');
-        const numEl = document.getElementById('ready-countdown-num');
         const statusEl = document.getElementById('ready-status-text');
         if (eyebrowEl) eyebrowEl.textContent = `Question ${qIdx + 1} of ${questions.length}`;
         if (statusEl) {
           statusEl.textContent = sessionMode === 'host'
             ? (totalPlayers > 0
-                ? `Players synced: ${syncedPlayers} / ${totalPlayers} ready...`
+                ? `Syncing players (${syncedPlayers} / ${totalPlayers} ready)...`
                 : 'Starting question...')
-            : 'Synced! Eyes up — the question is about to appear!';
+            : 'Synced — loading question...';
         }
 
         const launchQuestionNow = () => {
@@ -2527,36 +2645,22 @@
         if (activeReadyKey !== readyKey) {
           clearReadyTimers();
           activeReadyKey = readyKey;
-          const localStart = Date.now();
-          let lastBeep = 4;
-
-          const updateReadyNum = () => {
-            const leftMs = Math.max(0, 2600 - (Date.now() - localStart));
-            const sec = Math.max(1, Math.ceil(leftMs / 900));
-            if (numEl) numEl.textContent = String(sec);
-            if (sec < lastBeep) {
-              lastBeep = sec;
-              playTone(440 + (3 - sec) * 90, 0.08, 'triangle', 0.06);
-            }
-          };
-
-          updateReadyNum();
-          readyInterval = setInterval(updateReadyNum, 150);
+          playTone(523.25, 0.08, 'triangle', 0.05);
 
           if (sessionMode === 'host') {
-            // Minimum 2.6s countdown, then launch immediately once all players ack
+            // Fast 650ms transition minimum, launching immediately once all players ack
             readyTimeout = setTimeout(() => {
               readyBarrierMinPassed = true;
               const liveSynced = playersList.filter((p) => Number(p.ackSeq || 0) >= currentSeq).length;
               if (playersList.length === 0 || liveSynced >= playersList.length) {
                 launchQuestionNow();
               }
-            }, 2600);
+            }, 650);
 
-            // Hard cap at 5.2s so a disconnected player never stalls the party
+            // Snappy 1.9s hard cap so slow or backgrounded phones never hold up the room
             readyMaxTimeout = setTimeout(() => {
               launchQuestionNow();
-            }, 5200);
+            }, 1900);
           }
         } else if (
           sessionMode === 'host' &&
