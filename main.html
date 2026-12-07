@@ -2150,6 +2150,17 @@
       <div id="lucky-drop-title" class="drop-prize-big">₱100</div>
       <p id="lucky-drop-message" class="drop-message">First person to tap CLAIM wins ₱100!</p>
 
+      <!-- 10-Second Live Countdown Bar -->
+      <div id="lucky-drop-timer-wrap" style="margin:0 0 14px;display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--primary-accent);margin-bottom:5px">
+          <span>Hurry! Drop ends in</span>
+          <span id="lucky-drop-timer-text">10s</span>
+        </div>
+        <div style="width:100%;height:7px;border-radius:9999px;background:var(--surface-mid);overflow:hidden">
+          <div id="lucky-drop-timer-bar" style="width:100%;height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--primary-accent),#b97517);transition:width 100ms linear"></div>
+        </div>
+      </div>
+
       <!-- Active claim state -->
       <div id="lucky-drop-claim-area">
         <div id="lucky-drop-inline-fields" class="drop-inline-fields">
@@ -2956,7 +2967,46 @@
       `).join('');
     }
 
+    let dropCountdownInterval = null;
+    let dropAutoCloseInterval = null;
+    let activeDropTimerId = null;
+    let activeDropLocalStart = 0;
+    let autoCloseKey = '';
+    let localExpiredDropId = null;
+
+    function clearDropCountdown() {
+      if (dropCountdownInterval) { clearInterval(dropCountdownInterval); dropCountdownInterval = null; }
+      activeDropTimerId = null;
+    }
+
+    function clearDropAutoClose() {
+      if (dropAutoCloseInterval) { clearInterval(dropAutoCloseInterval); dropAutoCloseInterval = null; }
+      autoCloseKey = '';
+    }
+
+    function startDropAutoClose(key, baseLabel, onAutoClose) {
+      if (autoCloseKey === key && dropAutoCloseInterval) return;
+      clearDropAutoClose();
+      autoCloseKey = key;
+      const doneBtn = document.getElementById('lucky-drop-done-btn');
+      let remaining = 5;
+      if (doneBtn) doneBtn.textContent = `${baseLabel} (${remaining}s)`;
+
+      dropAutoCloseInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearDropAutoClose();
+          closeLuckyDropModal();
+          if (typeof onAutoClose === 'function') onAutoClose();
+        } else if (doneBtn) {
+          doneBtn.textContent = `${baseLabel} (${remaining}s)`;
+        }
+      }, 1000);
+    }
+
     function closeLuckyDropModal() {
+      clearDropCountdown();
+      clearDropAutoClose();
       if (liveDropData?.dropId) {
         dismissedDropId = liveDropData.dropId;
       }
@@ -2975,6 +3025,9 @@
       const eyebrowEl = document.getElementById('lucky-drop-eyebrow');
       const titleEl = document.getElementById('lucky-drop-title');
       const msgEl = document.getElementById('lucky-drop-message');
+      const timerWrap = document.getElementById('lucky-drop-timer-wrap');
+      const timerText = document.getElementById('lucky-drop-timer-text');
+      const timerBar = document.getElementById('lucky-drop-timer-bar');
       const claimArea = document.getElementById('lucky-drop-claim-area');
       const inlineFields = document.getElementById('lucky-drop-inline-fields');
       const claimBtn = document.getElementById('lucky-drop-claim-btn');
@@ -2983,11 +3036,12 @@
       const proofBox = document.getElementById('lucky-drop-proof');
       const proofCode = document.getElementById('lucky-drop-proof-code');
       const proofHolder = document.getElementById('lucky-drop-proof-holder');
-      const doneBtn = document.getElementById('lucky-drop-done-btn');
       const confetti = document.getElementById('lucky-drop-confetti');
       if (!modal || !card) return;
 
       if (!data || data.status === 'idle' || !data.dropId) {
+        clearDropCountdown();
+        clearDropAutoClose();
         modal.classList.remove('is-open');
         document.body.style.overflow = '';
         return;
@@ -2995,17 +3049,28 @@
 
       if (data.dropId === dismissedDropId) return;
 
-      // Active unclaimed drop → pop up immediately!
-      if (data.status === 'active') {
+      const durationSec = Number(data.durationSec) || 10;
+      const isLocallyExpired = localExpiredDropId === data.dropId;
+
+      // Active unclaimed drop → pop up immediately with 10-second countdown!
+      if (data.status === 'active' && !isLocallyExpired) {
+        // Ignore stale drops left over from long ago if page was just opened
+        if (data.createdAtMs && (Date.now() - Number(data.createdAtMs)) > (durationSec + 8) * 1000 && !modal.classList.contains('is-open')) {
+          dismissedDropId = data.dropId;
+          return;
+        }
+
+        clearDropAutoClose();
         const profile = loadGuestProfile();
         card.classList.remove('is-winner');
         iconWrap?.classList.remove('is-still');
         if (confetti) confetti.innerHTML = '';
         if (iconEl) iconEl.textContent = 'redeem';
-        if (eyebrowEl) eyebrowEl.textContent = 'Surprise Drop · First to Tap Wins!';
+        if (eyebrowEl) eyebrowEl.textContent = `Surprise Drop · ${durationSec}s Only!`;
         if (titleEl) titleEl.textContent = data.prize || '₱100';
         if (msgEl) msgEl.textContent = data.message || `First person to tap CLAIM wins ${data.prize || '₱100'}!`;
 
+        if (timerWrap) timerWrap.style.display = 'block';
         if (inlineFields) {
           inlineFields.style.display = profile.name ? 'none' : 'flex';
         }
@@ -3022,12 +3087,58 @@
           lastSoundedDropId = data.dropId;
           playDropChime(false);
         }
+
+        if (activeDropTimerId !== data.dropId) {
+          clearDropCountdown();
+          activeDropTimerId = data.dropId;
+          activeDropLocalStart = Date.now();
+          const totalMs = durationSec * 1000;
+
+          const tickDrop = () => {
+            const elapsed = Date.now() - activeDropLocalStart;
+            const leftMs = Math.max(0, totalMs - elapsed);
+            const leftSec = Math.ceil(leftMs / 1000);
+            const pct = Math.max(0, Math.min(100, (leftMs / totalMs) * 100));
+            if (timerText) timerText.textContent = `${leftSec}s`;
+            if (timerBar) timerBar.style.width = `${pct.toFixed(1)}%`;
+
+            if (leftMs <= 0) {
+              clearDropCountdown();
+              localExpiredDropId = data.dropId;
+              renderLuckyDropModal({ ...data, status: 'expired' });
+            }
+          };
+
+          tickDrop();
+          dropCountdownInterval = setInterval(tickDrop, 100);
+        }
         return;
       }
 
-      // Claimed drop → update modal if already open or if I just won it
+      // Expired drop → show expired notice if modal was open, auto-close in 5s
+      if (data.status === 'expired' || (data.status === 'active' && isLocallyExpired)) {
+        clearDropCountdown();
+        if (!modal.classList.contains('is-open')) return;
+        card.classList.remove('is-winner');
+        iconWrap?.classList.add('is-still');
+        if (confetti) confetti.innerHTML = '';
+        if (timerWrap) timerWrap.style.display = 'none';
+        if (claimArea) claimArea.style.display = 'none';
+        if (resultArea) resultArea.style.display = 'block';
+        if (proofBox) proofBox.style.display = 'none';
+        if (iconEl) iconEl.textContent = 'timer_off';
+        if (eyebrowEl) eyebrowEl.textContent = 'Drop Expired';
+        if (titleEl) titleEl.textContent = data.prize || '₱100';
+        if (msgEl) msgEl.textContent = `Time’s up! Nobody claimed the ${data.prize || 'prize'} within ${durationSec} seconds.`;
+        startDropAutoClose(`expired-${data.dropId}`, 'Closing');
+        return;
+      }
+
+      // Claimed drop → update modal if already open or if I just won it, auto-close in 5s
       if (data.status === 'claimed' && (modal.classList.contains('is-open') || wonDropIdByMe === data.dropId)) {
+        clearDropCountdown();
         const iWon = wonDropIdByMe === data.dropId;
+        if (timerWrap) timerWrap.style.display = 'none';
         if (claimArea) claimArea.style.display = 'none';
         if (resultArea) resultArea.style.display = 'block';
         iconWrap?.classList.add('is-still');
@@ -3043,7 +3154,9 @@
           if (proofHolder) {
             proofHolder.textContent = `${data.claimedBy || 'Winner'}${data.claimedFamily ? ` · ${data.claimedFamily}` : ''}`;
           }
-          if (doneBtn) doneBtn.textContent = 'Close';
+          startDropAutoClose(`won-${data.dropId}`, 'Close', () => {
+            showToast(`🏆 You won ${data.prize || '₱100'}! Code #${data.dropCode || '2026'}`, 5000);
+          });
         } else {
           card.classList.remove('is-winner');
           if (confetti) confetti.innerHTML = '';
@@ -3058,7 +3171,7 @@
             msgEl.textContent = `${data.claimedBy || 'Someone'}${fam} grabbed it${elapsedSec}! Stay on this page for the next surprise drop.`;
           }
           if (proofBox) proofBox.style.display = 'none';
-          if (doneBtn) doneBtn.textContent = 'Got It, Close';
+          startDropAutoClose(`claimed-${data.dropId}`, 'Closing');
         }
 
         if (!modal.classList.contains('is-open')) {
@@ -3070,6 +3183,7 @@
 
     document.getElementById('lucky-drop-claim-btn')?.addEventListener('click', async () => {
       if (claimInFlight || !liveDropData || liveDropData.status !== 'active') return;
+      if (localExpiredDropId === liveDropData.dropId) return;
       let profile = loadGuestProfile();
 
       if (!profile.name) {
@@ -3139,8 +3253,8 @@
           liveDropData = outcome.data;
           renderLuckyDropModal(outcome.data);
         } else {
-          closeLuckyDropModal();
-          showToast('That drop just ended!');
+          localExpiredDropId = targetDropId;
+          renderLuckyDropModal({ ...liveDropData, status: 'expired' });
         }
       } catch (err) {
         console.error('Claim drop error:', err);

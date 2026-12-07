@@ -430,7 +430,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+      getFirestore, doc, setDoc, onSnapshot, serverTimestamp, runTransaction
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1011,8 +1011,18 @@
     });
 
     // ---------- Surprise Lucky Drops Controller (Host) ----------
+    const DROP_DURATION_SEC = 10;
     let currentDropDoc = null;
     let scheduledDropTimer = null;
+    let hostDropTickInterval = null;
+    let hostDropExpiryTimer = null;
+    let hostActiveDropId = null;
+
+    function clearHostDropTimers() {
+      if (hostDropTickInterval) { clearInterval(hostDropTickInterval); hostDropTickInterval = null; }
+      if (hostDropExpiryTimer) { clearTimeout(hostDropExpiryTimer); hostDropExpiryTimer = null; }
+      hostActiveDropId = null;
+    }
 
     function clearScheduledDrop() {
       if (scheduledDropTimer) {
@@ -1033,6 +1043,22 @@
       el.classList.toggle('flex', show);
     }
 
+    async function expireDropIfStillActive(dropId) {
+      if (!currentDropDoc || currentDropDoc.dropId !== dropId || currentDropDoc.status !== 'active') return;
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(LUCKY_DROP_REF);
+          if (!snap.exists()) return;
+          const cur = snap.data();
+          if (cur.dropId !== dropId || cur.status !== 'active') return;
+          tx.set(LUCKY_DROP_REF, {
+            status: 'expired',
+            expiredAt: serverTimestamp()
+          }, { merge: true });
+        });
+      } catch (_) {}
+    }
+
     function renderAdminDropState(data) {
       currentDropDoc = data || null;
       const badge = document.getElementById('admin-drop-badge');
@@ -1041,20 +1067,53 @@
       const historyEl = document.getElementById('admin-drop-history');
 
       if (!data || data.status === 'idle') {
+        clearHostDropTimers();
         if (badge) {
           badge.textContent = 'Idle';
           badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider';
         }
-        if (text) text.textContent = 'No active drop right now. Launch one below to pop up a claim modal on every guest\'s screen!';
+        if (text) text.textContent = 'No active drop right now. Launch a 10-second drop below to pop up a claim modal on every guest\'s screen!';
         if (actions) { actions.classList.add('hidden'); actions.classList.remove('flex'); }
       } else if (data.status === 'active') {
+        const durationSec = Number(data.durationSec) || DROP_DURATION_SEC;
+        const expiresAtMs = Number(data.expiresAtMs) || ((Number(data.createdAtMs) || Date.now()) + durationSec * 1000);
+        const remainingMs = Math.max(0, expiresAtMs - Date.now());
+
+        if (remainingMs <= 0) {
+          clearHostDropTimers();
+          expireDropIfStillActive(data.dropId);
+        } else if (hostActiveDropId !== data.dropId) {
+          clearHostDropTimers();
+          hostActiveDropId = data.dropId;
+          const updateHostCountdown = () => {
+            const leftSec = Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000));
+            if (badge) badge.textContent = `Live · ${leftSec}s`;
+          };
+          updateHostCountdown();
+          hostDropTickInterval = setInterval(updateHostCountdown, 200);
+          hostDropExpiryTimer = setTimeout(() => {
+            clearHostDropTimers();
+            expireDropIfStillActive(data.dropId);
+          }, remainingMs + 150);
+        }
+
         if (badge) {
-          badge.textContent = 'Live Now';
+          const leftSec = Math.max(0, Math.ceil(remainingMs / 1000));
+          badge.textContent = `Live · ${leftSec}s`;
           badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[10px] uppercase tracking-wider';
         }
-        if (text) text.innerHTML = `<strong>${escapeHtml(data.prize || 'Prize')}</strong> drop is LIVE! Waiting for the first guest to tap CLAIM...`;
+        if (text) text.innerHTML = `<strong>${escapeHtml(data.prize || 'Prize')}</strong> drop is LIVE (10s limit)! Waiting for the first guest to tap CLAIM...`;
         if (actions) { actions.classList.remove('hidden'); actions.classList.add('flex'); }
+      } else if (data.status === 'expired') {
+        clearHostDropTimers();
+        if (badge) {
+          badge.textContent = 'Expired';
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container-high text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider';
+        }
+        if (text) text.innerHTML = `Time's up! Nobody claimed <strong>${escapeHtml(data.prize || 'the prize')}</strong> within ${Number(data.durationSec) || DROP_DURATION_SEC}s.`;
+        if (actions) { actions.classList.add('hidden'); actions.classList.remove('flex'); }
       } else if (data.status === 'claimed') {
+        clearHostDropTimers();
         if (badge) {
           badge.textContent = 'Claimed';
           badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider';
@@ -1105,9 +1164,11 @@
       if (btn) btn.disabled = true;
       showDropRulesAlert(false);
       clearScheduledDrop();
+      clearHostDropTimers();
 
+      const nowMs = Date.now();
       const dropCode = String(Math.floor(1000 + Math.random() * 9000));
-      const dropId = `drop_${Date.now()}_${dropCode}`;
+      const dropId = `drop_${nowMs}_${dropCode}`;
       const existingHistory = Array.isArray(currentDropDoc?.history) ? currentDropDoc.history : [];
 
       try {
@@ -1116,15 +1177,17 @@
           dropCode,
           prize,
           message,
+          durationSec: DROP_DURATION_SEC,
           status: 'active',
           claimedBy: null,
           claimedFamily: null,
           claimedAtMs: null,
-          createdAtMs: Date.now(),
+          createdAtMs: nowMs,
+          expiresAtMs: nowMs + DROP_DURATION_SEC * 1000,
           createdAt: serverTimestamp(),
           history: existingHistory
         });
-        showToast(`Surprise ${prize} Drop is LIVE!`);
+        showToast(`10-second ${prize} Drop is LIVE!`);
       } catch (err) {
         console.error('Fire lucky drop error:', err);
         if (err?.code === 'permission-denied') {
