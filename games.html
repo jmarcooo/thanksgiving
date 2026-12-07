@@ -396,6 +396,26 @@
               <p class="font-body-md text-[13px] text-on-surface-variant">No drops claimed yet.</p>
             </div>
           </div>
+
+          <!-- Checked-In Guest Device Locks -->
+          <div class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="font-title-md text-[15px] font-semibold text-primary">Checked-In Guests</span>
+                <span id="admin-guest-claims-count" class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px]">0</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="toggle-test-users-btn" class="px-2.5 py-1 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider transition-colors">
+                  Test Users: ON
+                </button>
+                <button type="button" id="reset-all-guest-claims-btn" class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant hover:text-error transition-colors">Reset All</button>
+              </div>
+            </div>
+            <p class="font-body-md text-[12px] text-on-surface-variant">Names claimed on guest phones are hidden from other devices. Tap <strong>Release</strong> if someone picked the wrong name, or toggle <strong>Test Users</strong> off before the event.</p>
+            <div id="admin-guest-claims-list" class="flex flex-col gap-2">
+              <p class="font-body-md text-[13px] text-on-surface-variant">No guests checked in yet.</p>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -445,6 +465,7 @@
 
     const db = getFirestore(initializeApp(firebaseConfig));
     const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
+    const GUEST_CLAIMS_REF = doc(db, 'lucky_drops', 'guest_claims');
 
     const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     const ADMIN_GAMES_STORAGE_KEY = 'tg2026_admin_games_v1';
@@ -1302,6 +1323,153 @@
       if (err?.code === 'permission-denied') showDropRulesAlert(true);
     });
 
+    // ---------- Checked-In Guest Device Locks (Host Management) ----------
+    let adminGuestClaims = {};
+    let adminAllowTestUsers = true;
+
+    function renderTestUsersToggle() {
+      const btn = document.getElementById('toggle-test-users-btn');
+      if (!btn) return;
+      btn.textContent = adminAllowTestUsers ? 'Test Users: ON' : 'Test Users: OFF';
+      btn.className = adminAllowTestUsers
+        ? 'px-2.5 py-1 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider transition-colors'
+        : 'px-2.5 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider transition-colors';
+    }
+
+    function renderAdminGuestClaims(claimsObj) {
+      adminGuestClaims = (claimsObj && typeof claimsObj === 'object') ? claimsObj : {};
+      const entries = Object.values(adminGuestClaims)
+        .filter((item) => item && item.guestKey)
+        .sort((a, b) => (Number(b.claimedAtMs) || 0) - (Number(a.claimedAtMs) || 0));
+
+      const countEl = document.getElementById('admin-guest-claims-count');
+      const listEl = document.getElementById('admin-guest-claims-list');
+      if (countEl) countEl.textContent = String(entries.length);
+      if (!listEl) return;
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<p class="font-body-md text-[13px] text-on-surface-variant">No guests checked in yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map((item) => {
+        const swatchClass = FAMILY_COLORS[item.family]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
+        const tag = item.isTest
+          ? '<span class="px-1.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[9px] uppercase tracking-wider">Test</span>'
+          : (item.isFamily ? '<span class="px-1.5 py-0.5 rounded-[9999px] bg-primary-container/15 text-primary-container font-label-sm text-[9px] uppercase tracking-wider">Family</span>' : '');
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/40">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <p class="font-body-md text-[13px] font-semibold text-on-surface truncate">${escapeHtml(item.name || 'Guest')}</p>
+                  ${tag}
+                </div>
+                <p class="font-body-md text-[11px] text-on-surface-variant truncate">${escapeHtml(item.family || 'Guest')}</p>
+              </div>
+            </div>
+            <button type="button" data-release-guest-key="${escapeHtml(item.guestKey)}" data-release-guest-name="${escapeHtml(item.name || 'Guest')}" class="px-2.5 py-1 rounded-[9999px] bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-error font-label-sm text-[10px] uppercase tracking-wider shrink-0 transition-colors">
+              Release
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('toggle-test-users-btn')?.addEventListener('click', async () => {
+      const nextVal = !adminAllowTestUsers;
+      try {
+        await setDoc(GUEST_CLAIMS_REF, {
+          allowTestUsers: nextVal,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast(nextVal ? 'Test Users shown in guest picker' : 'Test Users hidden from guest picker');
+      } catch (err) {
+        console.error('Toggle test users error:', err);
+        if (err?.code === 'permission-denied') showDropRulesAlert(true);
+        showToast('Could not update Test Users setting');
+      }
+    });
+
+    document.getElementById('admin-guest-claims-list')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-release-guest-key]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-release-guest-key');
+      const name = btn.getAttribute('data-release-guest-name') || 'this guest';
+      if (!key) return;
+
+      const ok = await confirmAction({
+        title: 'Release Guest Name?',
+        message: `Make ${name} available again in the guest picker and sign out the device currently holding it?`,
+        confirmLabel: 'Release Name',
+        variant: 'danger',
+        icon: 'person_remove'
+      });
+      if (!ok) return;
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(GUEST_CLAIMS_REF);
+          const snapData = snap.exists() ? snap.data() : {};
+          const nextClaims = (snapData?.claims && typeof snapData.claims === 'object')
+            ? { ...snapData.claims }
+            : {};
+          const currentAllowTest = typeof snapData?.allowTestUsers === 'boolean'
+            ? snapData.allowTestUsers
+            : true;
+          delete nextClaims[key];
+          tx.set(GUEST_CLAIMS_REF, {
+            claims: nextClaims,
+            allowTestUsers: currentAllowTest,
+            updatedAt: serverTimestamp()
+          });
+        });
+        showToast(`${name} is available again`);
+      } catch (err) {
+        console.error('Release guest error:', err);
+        if (err?.code === 'permission-denied') showDropRulesAlert(true);
+        showToast('Could not release guest name');
+      }
+    });
+
+    document.getElementById('reset-all-guest-claims-btn')?.addEventListener('click', async () => {
+      const count = Object.keys(adminGuestClaims).length;
+      if (count === 0) {
+        showToast('No checked-in guests to reset');
+        return;
+      }
+      const ok = await confirmAction({
+        title: 'Reset All Checked-In Guests?',
+        message: `Release all ${count} claimed guest name${count === 1 ? '' : 's'}? Everyone will be asked to choose their name again on main.html.`,
+        confirmLabel: 'Reset All',
+        variant: 'danger',
+        icon: 'restart_alt'
+      });
+      if (!ok) return;
+
+      try {
+        await setDoc(GUEST_CLAIMS_REF, {
+          claims: {},
+          allowTestUsers: adminAllowTestUsers,
+          updatedAt: serverTimestamp()
+        });
+        showToast('All checked-in guest locks reset');
+      } catch (err) {
+        console.error('Reset all guest claims error:', err);
+        if (err?.code === 'permission-denied') showDropRulesAlert(true);
+        showToast('Could not reset guest locks');
+      }
+    });
+
+    onSnapshot(GUEST_CLAIMS_REF, (snap) => {
+      const snapData = snap.exists() ? snap.data() : {};
+      adminAllowTestUsers = typeof snapData?.allowTestUsers === 'boolean' ? snapData.allowTestUsers : true;
+      renderTestUsersToggle();
+      renderAdminGuestClaims(snapData?.claims || {});
+    }, () => {});
+
+    renderTestUsersToggle();
     renderAdminGames();
     renderAdminScoreboard();
   </script>

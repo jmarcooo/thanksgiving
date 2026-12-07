@@ -1336,52 +1336,197 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
-    /* ---------- Surprise Lucky Drop Check-In & Modal ---------- */
-    .drop-checkin-bar {
-      margin-top: 12px;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      background: var(--surface-low);
-      border: 1px dashed rgba(128, 14, 19, 0.32);
+    /* ---------- First-Visit RSVP Guest Picker & Surprise Drop Modal ---------- */
+    #guest-select-modal {
+      z-index: 95;
+    }
+
+    .guest-select-card {
+      text-align: left;
+      max-width: 460px;
+      max-height: 88vh;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      border-color: var(--border-strong);
+      padding: 24px 22px 20px;
+    }
+
+    .guest-pick-search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .guest-pick-search-wrap .material-symbols-outlined {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .guest-pick-search-wrap .hub-input {
+      padding-left: 38px;
+    }
+
+    .guest-pick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      max-height: 290px;
+      min-height: 120px;
+      padding: 2px 2px 4px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .guest-pick-item {
+      width: 100%;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-lowest);
+      border: 1.5px solid var(--border);
+      text-align: left;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
     }
 
-    .drop-checkin-copy {
+    .guest-pick-item:hover {
+      border-color: rgba(128, 14, 19, 0.35);
+      background: var(--surface-low);
+    }
+
+    .guest-pick-item.is-selected {
+      border-color: var(--primary-accent);
+      background: rgba(128, 14, 19, 0.06);
+      box-shadow: 0 0 0 1px rgba(128, 14, 19, 0.14);
+    }
+
+    .guest-pick-item:active {
+      transform: scale(0.99);
+    }
+
+    .guest-pick-meta {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+    }
+
+    .guest-pick-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guest-pick-family {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guest-pick-radio {
+      font-size: 20px;
+      color: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .guest-pick-item.is-selected .guest-pick-radio {
+      color: var(--primary-accent);
+    }
+
+    .guest-pick-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      padding: 8px 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .guest-pick-group-label:first-child {
+      padding-top: 2px;
+    }
+
+    .guest-pick-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .guest-pick-badge--family {
+      background: rgba(128, 14, 19, 0.09);
+      color: var(--primary-accent);
+    }
+
+    .guest-pick-badge--test {
+      background: rgba(93, 96, 68, 0.14);
+      color: var(--secondary);
+    }
+
+    .guest-pick-empty {
+      padding: 26px 14px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      background: var(--surface-low);
+      border: 1px dashed var(--border-strong);
       font-size: 13px;
       color: var(--ink-muted);
-      min-width: 0;
-      flex: 1 1 200px;
+      line-height: 1.55;
     }
 
-    .drop-checkin-copy strong {
-      color: var(--primary);
+    .guest-pick-spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--primary-accent);
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      animation: guestSpin 0.8s linear infinite;
     }
 
-    .drop-checkin-btn {
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--primary-accent);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: background-color 150ms ease;
+    @keyframes guestSpin {
+      to { transform: rotate(360deg); }
     }
 
-    .drop-checkin-btn:hover {
-      background: var(--primary);
+    .guest-pick-footer-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.45;
     }
 
-    .drop-checkin-btn.is-ready {
-      background: var(--secondary-soft);
-      color: var(--secondary-ink);
+    .guest-pick-footer-note a {
+      color: var(--primary-accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    #guest-select-confirm-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .drop-winners-strip {
@@ -1699,14 +1844,6 @@
               <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
               <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
             </div>
-          </div>
-
-          <div class="drop-checkin-bar" id="drop-checkin-bar">
-            <div class="drop-checkin-copy">
-              <span class="material-symbols-outlined" style="color:var(--primary-accent);font-size:21px;flex-shrink:0">redeem</span>
-              <span id="drop-checkin-status"><strong>Surprise Cash Drops</strong> happen randomly tonight! Set your name for 1-tap claiming.</span>
-            </div>
-            <button type="button" id="open-checkin-btn" class="drop-checkin-btn">Set Name</button>
           </div>
         </div>
 
@@ -2101,36 +2238,33 @@
     </div>
   </div>
 
-  <!-- Guest Check-In Modal (for 1-Tap Surprise Drops) -->
-  <div id="checkin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkin-modal-title">
-    <div class="drop-card" style="border-color:var(--border-strong);text-align:left">
-      <button type="button" id="close-checkin-btn" class="drop-close-btn" aria-label="Close">
-        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+  <!-- First-Visit RSVP Guest Selection Modal (One-Time Device Lock) -->
+  <div id="guest-select-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guest-select-title">
+    <div class="drop-card guest-select-card">
+      <p class="section-eyebrow" style="margin-bottom:4px">Welcome to Thanksgiving 2026</p>
+      <h2 id="guest-select-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Select Your Name</h2>
+      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 14px;line-height:1.5">Choose your name from the <strong>Odoño Family</strong> or <strong>RSVP guest list</strong> to register this phone for tonight’s event &amp; Surprise Drops. Once claimed, your name won’t appear for other devices.</p>
+
+      <div class="guest-pick-search-wrap">
+        <span class="material-symbols-outlined">search</span>
+        <input id="guest-select-search" type="search" autocomplete="off" placeholder="Search your name or family circle..." class="hub-input" />
+      </div>
+
+      <div id="guest-select-list" class="guest-pick-list" role="listbox" aria-label="Available RSVP guests">
+        <div class="guest-pick-empty">
+          <div class="guest-pick-spinner"></div>
+          Loading RSVP guest list...
+        </div>
+      </div>
+
+      <button type="button" id="guest-select-confirm-btn" class="btn btn-primary" style="width:100%" disabled>
+        Select Your Name to Continue
       </button>
-      <p class="section-eyebrow" style="margin-bottom:4px">1-Tap Surprise Drops</p>
-      <h2 id="checkin-modal-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Who’s Holding This Phone?</h2>
-      <p style="font-size:13.5px;color:var(--ink-muted);margin:0 0 16px">Save your name once so whenever a surprise cash drop pops up, you can claim it with a single tap.</p>
-      <form id="checkin-form" style="display:flex;flex-direction:column;gap:12px">
-        <div>
-          <label for="checkin-name-input" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:5px">Your Name *</label>
-          <input id="checkin-name-input" type="text" maxlength="28" required placeholder="e.g. Marco, Hazel, Ced" class="hub-input" />
-        </div>
-        <div>
-          <label for="checkin-family-select" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:5px">Family Circle *</label>
-          <select id="checkin-family-select" required class="hub-select">
-            <option value="" disabled selected>Select your circle...</option>
-            <option value="Wally &amp; Joji">Wally &amp; Joji (White)</option>
-            <option value="James &amp; Hazel">James &amp; Hazel (Blue)</option>
-            <option value="Jamie">Jamie (Red)</option>
-            <option value="Marco &amp; Chai">Marco &amp; Chai (Gray / Silver)</option>
-            <option value="Jeanne">Jeanne (Purple)</option>
-            <option value="Jan Marie">Jan Marie (Pink)</option>
-            <option value="Joanna &amp; Ced">Joanna &amp; Ced (Black)</option>
-            <option value="Janis">Janis (Green)</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Save for Surprise Drops</button>
-      </form>
+
+      <p class="guest-pick-footer-note">
+        Saved automatically on this phone — no need to select again.<br />
+        Don’t see your name? <a href="index.html">RSVP on the Invitation Page</a>
+      </p>
     </div>
   </div>
 
@@ -2163,20 +2297,6 @@
 
       <!-- Active claim state -->
       <div id="lucky-drop-claim-area">
-        <div id="lucky-drop-inline-fields" class="drop-inline-fields">
-          <input id="drop-quick-name" type="text" maxlength="28" placeholder="Your Name (required to claim)" class="hub-input" />
-          <select id="drop-quick-family" class="hub-select">
-            <option value="">Family Circle (optional)</option>
-            <option value="Wally &amp; Joji">Wally &amp; Joji</option>
-            <option value="James &amp; Hazel">James &amp; Hazel</option>
-            <option value="Jamie">Jamie</option>
-            <option value="Marco &amp; Chai">Marco &amp; Chai</option>
-            <option value="Jeanne">Jeanne</option>
-            <option value="Jan Marie">Jan Marie</option>
-            <option value="Joanna &amp; Ced">Joanna &amp; Ced</option>
-            <option value="Janis">Janis</option>
-          </select>
-        </div>
         <button type="button" id="lucky-drop-claim-btn" class="drop-claim-cta">
           <span class="material-symbols-outlined" style="font-size:22px">bolt</span>
           <span id="lucky-drop-claim-label">TAP TO CLAIM!</span>
@@ -2220,10 +2340,12 @@
 
     const db = getFirestore(initializeApp(firebaseConfig));
     const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
+    const GUEST_CLAIMS_REF = doc(db, 'lucky_drops', 'guest_claims');
 
     const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     const ADMIN_GAMES_STORAGE_KEY = 'tg2026_admin_games_v1';
-    const GUEST_PROFILE_KEY = 'tg2026_guest_profile_v1';
+    const GUEST_PROFILE_KEY = 'tg2026_guest_identity_v2';
+    const DEVICE_ID_KEY = 'tg2026_device_id_v1';
 
     const FAMILY_MEMBERS = [
       'Wally & Joji',
@@ -2611,24 +2733,61 @@
       }).join('');
     }
 
+    function makeGuestKey(name, familyMember) {
+      const raw = `${String(name || '').trim().toLowerCase()}|${String(familyMember || '').trim().toLowerCase()}`;
+      return encodeURIComponent(raw).replace(/\./g, '%2E');
+    }
+
+    const TEST_PICKER_GUESTS = [
+      { name: 'Test User 1', familyMember: 'Test Mode', isFamily: false, isTest: true },
+      { name: 'Test User 2', familyMember: 'Test Mode', isFamily: false, isTest: true },
+      { name: 'Test User 3', familyMember: 'Test Mode', isFamily: false, isTest: true }
+    ];
+
+    function getCombinedGuestList() {
+      const familyEntries = DEFAULT_FAMILY_GUESTS.map((f) => ({
+        name: String(f.name || '').trim(),
+        familyMember: String(f.familyMember || '').trim(),
+        isFamily: true,
+        isTest: false
+      }));
+
+      const seenKey = new Set(familyEntries.map((f) => makeGuestKey(f.name, f.familyMember)));
+      const attendingRsvps = [];
+      liveRsvps
+        .filter((r) => r.attending !== false && r.status !== 'declined')
+        .forEach((r) => {
+          const name = String(r.name || 'Guest').trim();
+          const familyMember = String(r.familyMember || 'Guest').trim();
+          const key = makeGuestKey(name, familyMember);
+          if (!seenKey.has(key)) {
+            seenKey.add(key);
+            attendingRsvps.push({ name, familyMember, isFamily: false, isTest: false });
+          }
+        });
+
+      return [...familyEntries, ...attendingRsvps].map((g) => ({
+        ...g,
+        guestKey: makeGuestKey(g.name, g.familyMember)
+      }));
+    }
+
+    function getSelectableGuestList() {
+      const realGuests = getCombinedGuestList();
+      if (!allowTestUsers) return realGuests;
+      const testEntries = TEST_PICKER_GUESTS.map((t) => ({
+        ...t,
+        guestKey: makeGuestKey(t.name, t.familyMember)
+      }));
+      return [...realGuests, ...testEntries];
+    }
+
     function renderGuests() {
       const listEl = document.getElementById('hub-guest-list');
       const countEl = document.getElementById('hub-guest-count');
       if (!rsvpsLoaded) return;
 
-      const attendingRsvps = liveRsvps
-        .filter((r) => r.attending !== false)
-        .map((r) => ({
-          name: r.name || 'Guest',
-          familyMember: r.familyMember || 'Guest',
-          isFamily: false
-        }));
-
-      const seenKey = new Set(attendingRsvps.map((g) => `${g.name.trim().toLowerCase()}|${g.familyMember}`));
-      const combined = [
-        ...DEFAULT_FAMILY_GUESTS.filter((f) => !seenKey.has(`${f.name.trim().toLowerCase()}|${f.familyMember}`)),
-        ...attendingRsvps
-      ];
+      const combined = getCombinedGuestList();
 
       if (countEl) countEl.textContent = String(combined.length);
       if (!listEl) return;
@@ -2820,96 +2979,353 @@
           .sort((a, b) => toMillis(a.createdAt || a.updatedAt) - toMillis(b.createdAt || b.updatedAt));
         rsvpsLoaded = true;
         renderGuests();
+        renderGuestSelectorList();
       },
       () => {
         rsvpsLoaded = true;
         renderGuests();
+        renderGuestSelectorList();
       }
     );
 
-    // ---------- Surprise Lucky Drops (Guest Check-In + Atomic First-to-Claim) ----------
+    // ---------- First-Visit RSVP Guest Selection (One-Time Device Lock) ----------
+    let liveGuestClaims = {};
+    let allowTestUsers = true;
+    let guestClaimsLoaded = false;
+    let guestClaimsDocExists = false;
+    let selectedPickKey = '';
+    let guestClaimSubmitting = false;
+
+    // ---------- Surprise Lucky Drops (Atomic First-to-Claim) ----------
     let liveDropData = null;
     let dismissedDropId = null;
     let wonDropIdByMe = null;
     let lastSoundedDropId = null;
     let claimInFlight = false;
 
+    function getOrCreateDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+            ? `dev_${crypto.randomUUID()}`
+            : `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        return `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      }
+    }
+
     function loadGuestProfile() {
       try {
         const raw = localStorage.getItem(GUEST_PROFILE_KEY);
-        if (!raw) return { name: '', family: '' };
+        if (!raw) return { guestKey: '', name: '', family: '', deviceId: '' };
         const parsed = JSON.parse(raw);
         return {
+          guestKey: typeof parsed?.guestKey === 'string' ? parsed.guestKey.trim() : '',
           name: typeof parsed?.name === 'string' ? parsed.name.trim() : '',
-          family: typeof parsed?.family === 'string' ? parsed.family.trim() : ''
+          family: typeof parsed?.family === 'string' ? parsed.family.trim() : '',
+          deviceId: typeof parsed?.deviceId === 'string' ? parsed.deviceId.trim() : ''
         };
       } catch (_) {
-        return { name: '', family: '' };
+        return { guestKey: '', name: '', family: '', deviceId: '' };
       }
     }
 
-    function saveGuestProfile(name, family) {
-      const profile = { name: String(name || '').trim(), family: String(family || '').trim() };
+    function saveGuestProfile({ guestKey, name, family, deviceId }) {
+      const profile = {
+        guestKey: String(guestKey || '').trim(),
+        name: String(name || '').trim(),
+        family: String(family || '').trim(),
+        deviceId: String(deviceId || '').trim()
+      };
       try {
         localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(profile));
       } catch (_) {}
-      renderCheckinBar();
       return profile;
     }
 
-    function renderCheckinBar() {
-      const profile = loadGuestProfile();
-      const statusEl = document.getElementById('drop-checkin-status');
-      const btnEl = document.getElementById('open-checkin-btn');
-      if (!statusEl || !btnEl) return;
-      if (profile.name) {
-        const fam = profile.family ? ` (${escapeHtml(profile.family)})` : '';
-        statusEl.innerHTML = `Ready for <strong>Surprise Drops</strong> as <strong>${escapeHtml(profile.name)}</strong>${fam} — 1-tap claiming active!`;
-        btnEl.textContent = 'Edit';
-        btnEl.classList.add('is-ready');
-      } else {
-        statusEl.innerHTML = `<strong>Surprise Cash Drops</strong> happen randomly tonight! Set your name for 1-tap claiming.`;
-        btnEl.textContent = 'Set Name';
-        btnEl.classList.remove('is-ready');
-      }
+    function clearGuestProfile() {
+      try {
+        localStorage.removeItem(GUEST_PROFILE_KEY);
+      } catch (_) {}
     }
 
-    function openCheckinModal() {
+    function hasLockedGuestIdentity() {
       const profile = loadGuestProfile();
-      const nameInput = document.getElementById('checkin-name-input');
-      const famSelect = document.getElementById('checkin-family-select');
-      if (nameInput) nameInput.value = profile.name;
-      if (famSelect && profile.family) famSelect.value = profile.family;
-      document.getElementById('checkin-modal')?.classList.add('is-open');
+      return Boolean(profile.guestKey && profile.name);
+    }
+
+    function openGuestSelectModal() {
+      const modal = document.getElementById('guest-select-modal');
+      if (!modal) return;
+      modal.classList.add('is-open');
       document.body.style.overflow = 'hidden';
-      setTimeout(() => nameInput?.focus(), 60);
+      renderGuestSelectorList();
     }
 
-    function closeCheckinModal() {
-      document.getElementById('checkin-modal')?.classList.remove('is-open');
+    function closeGuestSelectModal() {
+      const modal = document.getElementById('guest-select-modal');
+      if (!modal) return;
+      modal.classList.remove('is-open');
       if (!document.getElementById('lucky-drop-modal')?.classList.contains('is-open')) {
         document.body.style.overflow = '';
       }
     }
 
-    document.getElementById('open-checkin-btn')?.addEventListener('click', openCheckinModal);
-    document.getElementById('close-checkin-btn')?.addEventListener('click', closeCheckinModal);
-    document.getElementById('checkin-modal')?.addEventListener('click', (e) => {
-      if (e.target.id === 'checkin-modal') closeCheckinModal();
-    });
-
-    document.getElementById('checkin-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = (document.getElementById('checkin-name-input')?.value || '').trim();
-      const family = document.getElementById('checkin-family-select')?.value || '';
-      if (!name) {
-        showToast('Please enter your name');
+    function updateGuestSelectButton(availableList) {
+      const btn = document.getElementById('guest-select-confirm-btn');
+      if (!btn) return;
+      if (guestClaimSubmitting) {
+        btn.disabled = true;
+        btn.textContent = 'Saving Your Name...';
         return;
       }
-      saveGuestProfile(name, family);
-      closeCheckinModal();
-      showToast(`Checked in as ${name} — ready for drops!`);
+      const picked = availableList.find((g) => g.guestKey === selectedPickKey);
+      if (picked) {
+        btn.disabled = false;
+        btn.textContent = `Continue as ${picked.name}`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = 'Select Your Name to Continue';
+      }
+    }
+
+    function renderGuestPickRow(g) {
+      const isSelected = g.guestKey === selectedPickKey;
+      const badgeHtml = g.isFamily
+        ? '<span class="guest-pick-badge guest-pick-badge--family">Family</span>'
+        : (g.isTest ? '<span class="guest-pick-badge guest-pick-badge--test">Test</span>' : '');
+      const subLabel = g.isTest ? 'For testing drops &amp; device lock' : g.familyMember;
+      return `
+        <button
+          type="button"
+          class="guest-pick-item ${isSelected ? 'is-selected' : ''}"
+          data-guest-key="${escapeHtml(g.guestKey)}"
+          role="option"
+          aria-selected="${isSelected ? 'true' : 'false'}"
+        >
+          <span class="guest-pick-meta">
+            <span class="swatch" style="${swatchStyle(g.familyMember)}"></span>
+            <span style="min-width:0;display:flex;flex-direction:column">
+              <span style="display:flex;align-items:center;gap:6px;min-width:0">
+                <span class="guest-pick-name">${escapeHtml(g.name)}</span>
+                ${badgeHtml}
+              </span>
+              <span class="guest-pick-family">${g.isTest ? subLabel : escapeHtml(subLabel)}</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined guest-pick-radio">${isSelected ? 'check_circle' : 'radio_button_unchecked'}</span>
+        </button>
+      `;
+    }
+
+    function renderGuestSelectorList() {
+      const modal = document.getElementById('guest-select-modal');
+      const listEl = document.getElementById('guest-select-list');
+      if (!modal || !listEl || !modal.classList.contains('is-open')) return;
+
+      if (!rsvpsLoaded || !guestClaimsLoaded) {
+        listEl.innerHTML = `
+          <div class="guest-pick-empty">
+            <div class="guest-pick-spinner"></div>
+            Loading Odoño Family &amp; RSVP guest list...
+          </div>
+        `;
+        updateGuestSelectButton([]);
+        return;
+      }
+
+      const allGuests = getSelectableGuestList();
+      const available = allGuests.filter((g) => !liveGuestClaims[g.guestKey]);
+
+      if (selectedPickKey && !available.some((g) => g.guestKey === selectedPickKey)) {
+        selectedPickKey = '';
+      }
+
+      const query = (document.getElementById('guest-select-search')?.value || '').trim().toLowerCase();
+      const filtered = query
+        ? available.filter((g) => (
+          g.name.toLowerCase().includes(query)
+          || g.familyMember.toLowerCase().includes(query)
+          || (g.isFamily && 'odono family'.includes(query))
+          || (g.isTest && 'test'.includes(query))
+        ))
+        : available;
+
+      if (available.length === 0) {
+        listEl.innerHTML = `
+          <div class="guest-pick-empty">
+            All Odoño Family &amp; RSVP guest names have already been claimed on a device.<br />
+            If you haven’t RSVPed yet, submit your RSVP on the <a href="index.html" style="color:var(--primary-accent);font-weight:700;text-decoration:underline">Invitation Page</a>, or ask the host for help.
+          </div>
+        `;
+        updateGuestSelectButton([]);
+        return;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="guest-pick-empty">
+            No unclaimed guest matches “${escapeHtml(query)}”.
+          </div>
+        `;
+        updateGuestSelectButton(available);
+        return;
+      }
+
+      const familyGroup = filtered.filter((g) => g.isFamily);
+      const rsvpGroup = filtered.filter((g) => !g.isFamily && !g.isTest);
+      const testGroup = filtered.filter((g) => g.isTest);
+
+      const sections = [];
+      if (familyGroup.length > 0) {
+        sections.push(`<div class="guest-pick-group-label"><span>Odoño Family</span><span>${familyGroup.length}</span></div>`);
+        sections.push(familyGroup.map(renderGuestPickRow).join(''));
+      }
+      if (rsvpGroup.length > 0) {
+        sections.push(`<div class="guest-pick-group-label"><span>RSVP Guests</span><span>${rsvpGroup.length}</span></div>`);
+        sections.push(rsvpGroup.map(renderGuestPickRow).join(''));
+      }
+      if (testGroup.length > 0) {
+        sections.push(`<div class="guest-pick-group-label"><span>Test Options</span><span>${testGroup.length}</span></div>`);
+        sections.push(testGroup.map(renderGuestPickRow).join(''));
+      }
+
+      listEl.innerHTML = sections.join('');
+      updateGuestSelectButton(available);
+    }
+
+    document.getElementById('guest-select-search')?.addEventListener('input', renderGuestSelectorList);
+
+    document.getElementById('guest-select-list')?.addEventListener('click', (e) => {
+      if (guestClaimSubmitting) return;
+      const item = e.target.closest('.guest-pick-item');
+      if (!item) return;
+      selectedPickKey = item.getAttribute('data-guest-key') || '';
+      renderGuestSelectorList();
     });
+
+    document.getElementById('guest-select-confirm-btn')?.addEventListener('click', async () => {
+      if (guestClaimSubmitting || !selectedPickKey) return;
+      const guest = getSelectableGuestList().find((g) => g.guestKey === selectedPickKey);
+      if (!guest) {
+        selectedPickKey = '';
+        renderGuestSelectorList();
+        return;
+      }
+
+      const myDeviceId = getOrCreateDeviceId();
+      guestClaimSubmitting = true;
+      updateGuestSelectButton([guest]);
+
+      try {
+        const result = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(GUEST_CLAIMS_REF);
+          const snapData = snap.exists() ? snap.data() : {};
+          const existingClaims = (snapData?.claims && typeof snapData.claims === 'object')
+            ? { ...snapData.claims }
+            : {};
+          const currentAllowTest = typeof snapData?.allowTestUsers === 'boolean'
+            ? snapData.allowTestUsers
+            : true;
+
+          const existing = existingClaims[guest.guestKey];
+          if (existing && existing.deviceId && existing.deviceId !== myDeviceId) {
+            return { ok: false, alreadyTaken: true };
+          }
+
+          existingClaims[guest.guestKey] = {
+            guestKey: guest.guestKey,
+            name: guest.name,
+            family: guest.familyMember,
+            isFamily: Boolean(guest.isFamily),
+            isTest: Boolean(guest.isTest),
+            deviceId: myDeviceId,
+            claimedAtMs: Date.now()
+          };
+
+          tx.set(GUEST_CLAIMS_REF, {
+            claims: existingClaims,
+            allowTestUsers: currentAllowTest,
+            updatedAt: serverTimestamp()
+          });
+
+          return { ok: true };
+        });
+
+        if (result.ok) {
+          saveGuestProfile({
+            guestKey: guest.guestKey,
+            name: guest.name,
+            family: guest.familyMember,
+            deviceId: myDeviceId
+          });
+          selectedPickKey = '';
+          closeGuestSelectModal();
+          showToast(`Welcome, ${guest.name}! Your name is saved on this device.`);
+          if (liveDropData && liveDropData.status === 'active') {
+            renderLuckyDropModal(liveDropData);
+          }
+        } else {
+          selectedPickKey = '';
+          showToast('That name was just claimed on another device. Please pick yours.');
+          renderGuestSelectorList();
+        }
+      } catch (err) {
+        console.error('Guest claim error:', err);
+        showToast('Could not save your name — check your connection and try again.');
+      } finally {
+        guestClaimSubmitting = false;
+        renderGuestSelectorList();
+      }
+    });
+
+    onSnapshot(
+      GUEST_CLAIMS_REF,
+      (snap) => {
+        guestClaimsDocExists = snap.exists();
+        const prevSelected = selectedPickKey;
+        const snapData = snap.exists() ? snap.data() : {};
+        liveGuestClaims = (snapData?.claims && typeof snapData.claims === 'object')
+          ? snapData.claims
+          : {};
+        allowTestUsers = typeof snapData?.allowTestUsers === 'boolean'
+          ? snapData.allowTestUsers
+          : true;
+        guestClaimsLoaded = true;
+
+        // If the host released this device's guest claim, prompt the user to select again
+        const profile = loadGuestProfile();
+        if (profile.guestKey && guestClaimsDocExists) {
+          const record = liveGuestClaims[profile.guestKey];
+          if (!record || (record.deviceId && profile.deviceId && record.deviceId !== profile.deviceId)) {
+            clearGuestProfile();
+            openGuestSelectModal();
+            return;
+          }
+        }
+
+        if (prevSelected && liveGuestClaims[prevSelected] && !guestClaimSubmitting) {
+          selectedPickKey = '';
+          showToast('That name was just claimed on another device.');
+        }
+
+        renderGuestSelectorList();
+      },
+      () => {
+        guestClaimsLoaded = true;
+        renderGuestSelectorList();
+      }
+    );
+
+    function initGuestGate() {
+      if (!hasLockedGuestIdentity()) {
+        openGuestSelectModal();
+      }
+    }
 
     function playDropChime(isWin = false) {
       try {
@@ -3011,7 +3427,9 @@
         dismissedDropId = liveDropData.dropId;
       }
       document.getElementById('lucky-drop-modal')?.classList.remove('is-open');
-      document.body.style.overflow = '';
+      if (!document.getElementById('guest-select-modal')?.classList.contains('is-open')) {
+        document.body.style.overflow = '';
+      }
     }
 
     document.getElementById('close-lucky-drop-btn')?.addEventListener('click', closeLuckyDropModal);
@@ -3029,7 +3447,6 @@
       const timerText = document.getElementById('lucky-drop-timer-text');
       const timerBar = document.getElementById('lucky-drop-timer-bar');
       const claimArea = document.getElementById('lucky-drop-claim-area');
-      const inlineFields = document.getElementById('lucky-drop-inline-fields');
       const claimBtn = document.getElementById('lucky-drop-claim-btn');
       const claimLabel = document.getElementById('lucky-drop-claim-label');
       const resultArea = document.getElementById('lucky-drop-result-area');
@@ -3043,10 +3460,13 @@
         clearDropCountdown();
         clearDropAutoClose();
         modal.classList.remove('is-open');
-        document.body.style.overflow = '';
+        if (!document.getElementById('guest-select-modal')?.classList.contains('is-open')) {
+          document.body.style.overflow = '';
+        }
         return;
       }
 
+      if (!hasLockedGuestIdentity()) return;
       if (data.dropId === dismissedDropId) return;
 
       const durationSec = Number(data.durationSec) || 10;
@@ -3061,7 +3481,6 @@
         }
 
         clearDropAutoClose();
-        const profile = loadGuestProfile();
         card.classList.remove('is-winner');
         iconWrap?.classList.remove('is-still');
         if (confetti) confetti.innerHTML = '';
@@ -3071,9 +3490,6 @@
         if (msgEl) msgEl.textContent = data.message || `First person to tap CLAIM wins ${data.prize || '₱100'}!`;
 
         if (timerWrap) timerWrap.style.display = 'block';
-        if (inlineFields) {
-          inlineFields.style.display = profile.name ? 'none' : 'flex';
-        }
         if (claimArea) claimArea.style.display = 'block';
         if (resultArea) resultArea.style.display = 'none';
         if (claimBtn) claimBtn.disabled = false;
@@ -3184,17 +3600,11 @@
     document.getElementById('lucky-drop-claim-btn')?.addEventListener('click', async () => {
       if (claimInFlight || !liveDropData || liveDropData.status !== 'active') return;
       if (localExpiredDropId === liveDropData.dropId) return;
-      let profile = loadGuestProfile();
+      const profile = loadGuestProfile();
 
-      if (!profile.name) {
-        const quickName = (document.getElementById('drop-quick-name')?.value || '').trim();
-        const quickFamily = document.getElementById('drop-quick-family')?.value || '';
-        if (!quickName) {
-          showToast('Type your name above to claim!');
-          document.getElementById('drop-quick-name')?.focus();
-          return;
-        }
-        profile = saveGuestProfile(quickName, quickFamily);
+      if (!profile.guestKey || !profile.name) {
+        openGuestSelectModal();
+        return;
       }
 
       const targetDropId = liveDropData.dropId;
@@ -3278,7 +3688,7 @@
 
     // ---------- Initial Boot ----------
     syncAdminLinks();
-    renderCheckinBar();
+    initGuestGate();
     updateCountdownAndProgram();
     setInterval(updateCountdownAndProgram, 1000);
     renderGamesAndScores();
