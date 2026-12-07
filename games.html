@@ -212,15 +212,19 @@
           </div>
         </div>
 
-        <!-- Mode Tabs: Program Games vs Live Scoreboard -->
-        <div class="grid grid-cols-2 gap-1.5 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
-          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-2 px-3 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[13px] shadow-sm transition-all flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">casino</span>
-            <span>Program Games</span>
+        <!-- Mode Tabs: Program Games vs Scoreboard vs Lucky Drops -->
+        <div class="grid grid-cols-3 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
+          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-2 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[12px] shadow-sm transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">casino</span>
+            <span>Games</span>
           </button>
-          <button type="button" data-games-tab="scores" class="games-mode-tab-btn py-2 px-3 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[13px] transition-all flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">leaderboard</span>
-            <span>Scoreboard</span>
+          <button type="button" data-games-tab="scores" class="games-mode-tab-btn py-2 px-2 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">leaderboard</span>
+            <span>Scores</span>
+          </button>
+          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-2 px-2 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">redeem</span>
+            <span>Drops</span>
           </button>
         </div>
 
@@ -304,6 +308,95 @@
             <span>Reset All Scores</span>
           </button>
         </div>
+
+        <!-- PANEL 3: SURPRISE LUCKY DROPS -->
+        <div id="games-panel-drops" class="hidden flex-col gap-space-md">
+          <!-- Live Drop Status Card -->
+          <div id="admin-drop-status-card" class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Live Drop Status</span>
+              <span id="admin-drop-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider">Idle</span>
+            </div>
+            <p id="admin-drop-status-text" class="font-body-md text-[14px] text-on-surface">No active drop right now. Launch one below to pop up a claim modal on every guest's screen!</p>
+            <div id="admin-drop-active-actions" class="hidden items-center gap-2 pt-1">
+              <button type="button" id="admin-cancel-drop-btn" class="flex-1 py-2 px-3 rounded-lg bg-error-container hover:bg-error text-on-error-container hover:text-on-error font-label-lg text-[12px] transition-colors">
+                Cancel / Close Drop
+              </button>
+            </div>
+          </div>
+
+          <!-- Trigger Form -->
+          <div class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-space-sm">
+            <div class="flex items-center gap-space-xs text-primary">
+              <span class="material-symbols-outlined text-[20px] text-primary-container">redeem</span>
+              <h2 class="font-title-md text-[16px] font-semibold">Launch a Surprise Drop</h2>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap gap-1.5" id="drop-presets">
+              <button type="button" data-prize="₱100" class="drop-preset-btn px-3 py-1 rounded-[9999px] bg-primary text-on-primary font-label-sm text-[11px] transition-colors">₱100</button>
+              <button type="button" data-prize="₱200" class="drop-preset-btn px-3 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-sm text-[11px] transition-colors">₱200</button>
+              <button type="button" data-prize="₱500" class="drop-preset-btn px-3 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-sm text-[11px] transition-colors">₱500</button>
+              <button type="button" data-prize="Mystery Prize" class="drop-preset-btn px-3 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-sm text-[11px] transition-colors">Mystery Prize</button>
+            </div>
+
+            <form id="admin-drop-form" class="flex flex-col gap-space-sm">
+              <div>
+                <label for="drop-prize-input" class="block font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Prize *</label>
+                <input id="drop-prize-input" type="text" required value="₱100" placeholder="e.g. ₱100, ₱500 GCash, Free Drink" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[14px] focus:outline-none focus:border-primary-container" />
+              </div>
+              <div>
+                <label for="drop-message-input" class="block font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Popup Message *</label>
+                <input id="drop-message-input" type="text" required value="First person to tap CLAIM wins ₱100!" placeholder="First person to tap CLAIM wins ₱100!" class="w-full h-11 px-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[14px] focus:outline-none focus:border-primary-container" />
+              </div>
+
+              <button type="submit" id="drop-now-btn" class="w-full py-3 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[19px]">bolt</span>
+                <span>Drop Now to All Guests!</span>
+              </button>
+            </form>
+
+            <!-- Random Delay Scheduler -->
+            <div class="pt-3 mt-1 border-t border-outline-variant/40 flex flex-col gap-2">
+              <span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Or Trigger Randomly During the Program</span>
+              <div class="flex items-center gap-2">
+                <select id="drop-random-window" aria-label="Random drop time window" class="flex-1 h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-body-md text-[13px] focus:outline-none focus:border-primary-container">
+                  <option value="10-30">Randomly in 10–30 sec (Test)</option>
+                  <option value="60-300" selected>Randomly in 1–5 min</option>
+                  <option value="300-900">Randomly in 5–15 min</option>
+                  <option value="900-1800">Randomly in 15–30 min</option>
+                </select>
+                <button type="button" id="drop-schedule-btn" class="h-10 px-3.5 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-[12px] shrink-0 transition-colors flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">shuffle</span>
+                  <span>Arm Drop</span>
+                </button>
+              </div>
+              <div id="drop-scheduled-banner" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg bg-secondary-container text-on-secondary-container text-[12.5px]">
+                <span id="drop-scheduled-text" class="font-medium">Random drop armed! Keep this tab open.</span>
+                <button type="button" id="drop-cancel-schedule-btn" class="font-label-sm text-[11px] uppercase tracking-wider text-error shrink-0">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Firestore Rules Help (only shown if permission-denied) -->
+            <div id="drop-rules-alert" class="hidden flex-col gap-1.5 p-3 rounded-xl bg-error-container text-on-error-container text-[12.5px]">
+              <strong>Enable Firestore rule for Lucky Drops:</strong> Paste this in Firebase Console → Firestore Database → Rules:
+              <pre class="p-2 rounded-lg bg-surface-container-lowest text-on-surface text-[11px] overflow-x-auto">match /lucky_drops/{docId} {
+  allow read, write: if true;
+}</pre>
+            </div>
+          </div>
+
+          <!-- Winners History -->
+          <div class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-title-md text-[15px] font-semibold text-primary">Drop Winners Log</span>
+              <button type="button" id="clear-drop-history-btn" class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant hover:text-error transition-colors">Clear</button>
+            </div>
+            <div id="admin-drop-history" class="flex flex-col gap-2">
+              <p class="font-body-md text-[13px] text-on-surface-variant">No drops claimed yet.</p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -335,6 +428,24 @@
   </div>
 
   <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-oPsGJH7jxWchqrg0l64vIwvTt0xr8EQ",
+      authDomain: "thanksgiving-party.firebaseapp.com",
+      projectId: "thanksgiving-party",
+      storageBucket: "thanksgiving-party.firebasestorage.app",
+      messagingSenderId: "615906056849",
+      appId: "1:615906056849:web:af90d637c7f63a1e583d30",
+      measurementId: "G-B50N3691B1"
+    };
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
+
     const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     const ADMIN_GAMES_STORAGE_KEY = 'tg2026_admin_games_v1';
 
@@ -722,23 +833,23 @@
       window.location.replace('./index.html#event-details');
     });
 
-    // Mode tabs (Program Games vs Scoreboard)
+    // Mode tabs (Program Games vs Scoreboard vs Lucky Drops)
     document.getElementById('games-mode-tabs')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.games-mode-tab-btn');
       if (!btn) return;
       const tab = btn.getAttribute('data-games-tab');
-      const listPanel = document.getElementById('games-panel-list');
-      const scoresPanel = document.getElementById('games-panel-scores');
-      const showScores = tab === 'scores';
+      const panels = {
+        list: document.getElementById('games-panel-list'),
+        scores: document.getElementById('games-panel-scores'),
+        drops: document.getElementById('games-panel-drops')
+      };
 
-      if (listPanel) {
-        listPanel.classList.toggle('hidden', showScores);
-        listPanel.classList.toggle('flex', !showScores);
-      }
-      if (scoresPanel) {
-        scoresPanel.classList.toggle('hidden', !showScores);
-        scoresPanel.classList.toggle('flex', showScores);
-      }
+      Object.entries(panels).forEach(([key, el]) => {
+        if (!el) return;
+        const show = key === tab;
+        el.classList.toggle('hidden', !show);
+        el.classList.toggle('flex', show);
+      });
 
       document.querySelectorAll('#games-mode-tabs .games-mode-tab-btn').forEach((b) => {
         const active = b === btn;
@@ -897,6 +1008,235 @@
       saveAdminGamesState();
       renderAdminScoreboard();
       showToast('All family scores reset to 0');
+    });
+
+    // ---------- Surprise Lucky Drops Controller (Host) ----------
+    let currentDropDoc = null;
+    let scheduledDropTimer = null;
+
+    function clearScheduledDrop() {
+      if (scheduledDropTimer) {
+        clearTimeout(scheduledDropTimer);
+        scheduledDropTimer = null;
+      }
+      const banner = document.getElementById('drop-scheduled-banner');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    }
+
+    function showDropRulesAlert(show) {
+      const el = document.getElementById('drop-rules-alert');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    function renderAdminDropState(data) {
+      currentDropDoc = data || null;
+      const badge = document.getElementById('admin-drop-badge');
+      const text = document.getElementById('admin-drop-status-text');
+      const actions = document.getElementById('admin-drop-active-actions');
+      const historyEl = document.getElementById('admin-drop-history');
+
+      if (!data || data.status === 'idle') {
+        if (badge) {
+          badge.textContent = 'Idle';
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider';
+        }
+        if (text) text.textContent = 'No active drop right now. Launch one below to pop up a claim modal on every guest\'s screen!';
+        if (actions) { actions.classList.add('hidden'); actions.classList.remove('flex'); }
+      } else if (data.status === 'active') {
+        if (badge) {
+          badge.textContent = 'Live Now';
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[10px] uppercase tracking-wider';
+        }
+        if (text) text.innerHTML = `<strong>${escapeHtml(data.prize || 'Prize')}</strong> drop is LIVE! Waiting for the first guest to tap CLAIM...`;
+        if (actions) { actions.classList.remove('hidden'); actions.classList.add('flex'); }
+      } else if (data.status === 'claimed') {
+        if (badge) {
+          badge.textContent = 'Claimed';
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider';
+        }
+        const elapsedSec = (data.claimedAtMs && data.createdAtMs)
+          ? ` in ${Math.max(0.1, (data.claimedAtMs - data.createdAtMs) / 1000).toFixed(1)}s`
+          : '';
+        const famText = data.claimedFamily ? ` (${escapeHtml(data.claimedFamily)})` : '';
+        if (text) {
+          text.innerHTML = `<strong>${escapeHtml(data.claimedBy || 'A guest')}</strong>${famText} claimed <strong>${escapeHtml(data.prize || 'the prize')}</strong>${elapsedSec}! <span class="text-on-surface-variant text-[12px]">Code #${escapeHtml(data.dropCode || '')}</span>`;
+        }
+        if (actions) { actions.classList.remove('hidden'); actions.classList.add('flex'); }
+      }
+
+      if (historyEl) {
+        const list = Array.isArray(data?.history) ? data.history : [];
+        if (list.length === 0) {
+          historyEl.innerHTML = '<p class="font-body-md text-[13px] text-on-surface-variant">No drops claimed yet.</p>';
+        } else {
+          historyEl.innerHTML = list.map((item) => {
+            const color = FAMILY_COLORS[item.claimedFamily];
+            const dot = color
+              ? `<span class="w-2.5 h-2.5 rounded-[9999px] shrink-0 ${color.swatchClass}"></span>`
+              : '';
+            const timeStr = item.claimedAtMs
+              ? new Date(item.claimedAtMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+              : '';
+            return `
+              <div class="bg-surface-container-lowest rounded-lg px-3 py-2 border border-outline-variant/40 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    ${dot}
+                    <span class="font-title-md text-[13.5px] font-semibold text-on-surface truncate">${escapeHtml(item.claimedBy || 'Guest')}</span>
+                    <span class="font-label-sm text-[10px] text-on-surface-variant">${item.claimedFamily ? `· ${escapeHtml(item.claimedFamily)}` : ''}</span>
+                  </div>
+                  <span class="font-body-md text-[11.5px] text-on-surface-variant">${timeStr}${item.dropCode ? ` · Code #${escapeHtml(item.dropCode)}` : ''}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[11px] font-bold shrink-0">${escapeHtml(item.prize || 'Prize')}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    async function fireLuckyDrop(prize, message) {
+      const btn = document.getElementById('drop-now-btn');
+      if (btn) btn.disabled = true;
+      showDropRulesAlert(false);
+      clearScheduledDrop();
+
+      const dropCode = String(Math.floor(1000 + Math.random() * 9000));
+      const dropId = `drop_${Date.now()}_${dropCode}`;
+      const existingHistory = Array.isArray(currentDropDoc?.history) ? currentDropDoc.history : [];
+
+      try {
+        await setDoc(LUCKY_DROP_REF, {
+          dropId,
+          dropCode,
+          prize,
+          message,
+          status: 'active',
+          claimedBy: null,
+          claimedFamily: null,
+          claimedAtMs: null,
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp(),
+          history: existingHistory
+        });
+        showToast(`Surprise ${prize} Drop is LIVE!`);
+      } catch (err) {
+        console.error('Fire lucky drop error:', err);
+        if (err?.code === 'permission-denied') {
+          showDropRulesAlert(true);
+          showToast('Firestore Rules need lucky_drops enabled', 4000);
+        } else {
+          showToast('Could not launch drop — check connection');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.getElementById('drop-presets')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.drop-preset-btn');
+      if (!btn) return;
+      const prize = btn.getAttribute('data-prize') || '₱100';
+      const prizeInput = document.getElementById('drop-prize-input');
+      const msgInput = document.getElementById('drop-message-input');
+      if (prizeInput) prizeInput.value = prize;
+      if (msgInput) msgInput.value = `First person to tap CLAIM wins ${prize}!`;
+
+      document.querySelectorAll('#drop-presets .drop-preset-btn').forEach((b) => {
+        const selected = b === btn;
+        b.classList.toggle('bg-primary', selected);
+        b.classList.toggle('text-on-primary', selected);
+        b.classList.toggle('bg-surface-container', !selected);
+        b.classList.toggle('text-on-surface-variant', !selected);
+        b.classList.toggle('hover:bg-surface-container-high', !selected);
+      });
+    });
+
+    document.getElementById('admin-drop-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const prize = (document.getElementById('drop-prize-input')?.value || '').trim();
+      const message = (document.getElementById('drop-message-input')?.value || '').trim();
+      if (!prize || !message) {
+        showToast('Enter a prize and popup message');
+        return;
+      }
+      await fireLuckyDrop(prize, message);
+    });
+
+    document.getElementById('drop-schedule-btn')?.addEventListener('click', () => {
+      const prize = (document.getElementById('drop-prize-input')?.value || '').trim() || '₱100';
+      const message = (document.getElementById('drop-message-input')?.value || '').trim() || `First person to tap CLAIM wins ${prize}!`;
+      const rangeStr = document.getElementById('drop-random-window')?.value || '60-300';
+      const [minSec, maxSec] = rangeStr.split('-').map(Number);
+      const delaySec = Math.floor(minSec + Math.random() * Math.max(1, maxSec - minSec));
+
+      clearScheduledDrop();
+      const banner = document.getElementById('drop-scheduled-banner');
+      const textEl = document.getElementById('drop-scheduled-text');
+      const label = maxSec < 60
+        ? `next ${minSec}–${maxSec} sec`
+        : `next ${Math.round(minSec / 60)}–${Math.round(maxSec / 60)} min`;
+      if (textEl) textEl.textContent = `Armed: ${prize} will drop randomly in the ${label} (keep tab open)`;
+      if (banner) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+      showToast(`Random ${prize} drop armed!`);
+
+      scheduledDropTimer = setTimeout(() => {
+        scheduledDropTimer = null;
+        fireLuckyDrop(prize, message);
+      }, delaySec * 1000);
+    });
+
+    document.getElementById('drop-cancel-schedule-btn')?.addEventListener('click', () => {
+      clearScheduledDrop();
+      showToast('Scheduled drop cancelled');
+    });
+
+    document.getElementById('admin-cancel-drop-btn')?.addEventListener('click', async () => {
+      const existingHistory = Array.isArray(currentDropDoc?.history) ? currentDropDoc.history : [];
+      try {
+        await setDoc(LUCKY_DROP_REF, {
+          status: 'idle',
+          dropId: null,
+          history: existingHistory,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast('Active drop closed');
+      } catch (err) {
+        if (err?.code === 'permission-denied') showDropRulesAlert(true);
+        showToast('Could not close drop');
+      }
+    });
+
+    document.getElementById('clear-drop-history-btn')?.addEventListener('click', async () => {
+      const ok = await confirmAction({
+        title: 'Clear Winners Log?',
+        message: 'Clear all past Surprise Drop winners from the log?',
+        confirmLabel: 'Clear Log',
+        variant: 'danger',
+        icon: 'delete'
+      });
+      if (!ok) return;
+      try {
+        await setDoc(LUCKY_DROP_REF, { history: [] }, { merge: true });
+        showToast('Drop winners log cleared');
+      } catch (_) {
+        showToast('Could not clear log');
+      }
+    });
+
+    onSnapshot(LUCKY_DROP_REF, (snap) => {
+      showDropRulesAlert(false);
+      renderAdminDropState(snap.exists() ? snap.data() : null);
+    }, (err) => {
+      if (err?.code === 'permission-denied') showDropRulesAlert(true);
     });
 
     renderAdminGames();

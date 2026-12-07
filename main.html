@@ -1336,6 +1336,288 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
+    /* ---------- Surprise Lucky Drop Check-In & Modal ---------- */
+    .drop-checkin-bar {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-low);
+      border: 1px dashed rgba(128, 14, 19, 0.32);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drop-checkin-copy {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .drop-checkin-copy strong {
+      color: var(--primary);
+    }
+
+    .drop-checkin-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 150ms ease;
+    }
+
+    .drop-checkin-btn:hover {
+      background: var(--primary);
+    }
+
+    .drop-checkin-btn.is-ready {
+      background: var(--secondary-soft);
+      color: var(--secondary-ink);
+    }
+
+    .drop-winners-strip {
+      display: none;
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drop-winners-strip.is-visible {
+      display: block;
+    }
+
+    .drop-winners-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .drop-winner-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .drop-winner-chip strong {
+      color: var(--primary-accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(28, 22, 20, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      animation: dropFadeIn 180ms ease;
+    }
+
+    @keyframes dropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes dropPopIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-7px) rotate(-4deg); }
+      65% { transform: translateY(-3px) rotate(4deg); }
+    }
+
+    .drop-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 2px solid rgba(185, 117, 23, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px 22px;
+      box-shadow: 0 24px 64px rgba(48, 18, 12, 0.32);
+      text-align: center;
+      animation: dropPopIn 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drop-card.is-winner {
+      border-color: #b97517;
+      background: linear-gradient(180deg, #fffaf0 0%, #fbf9f5 60%);
+    }
+
+    .drop-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-mid);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drop-close-btn:hover {
+      background: var(--surface-high);
+      color: var(--primary);
+    }
+
+    .drop-gift-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #800e13, #b97517);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(128, 14, 19, 0.25);
+      animation: giftBounce 1.3s ease-in-out infinite;
+    }
+
+    .drop-gift-badge.is-still {
+      animation: none;
+    }
+
+    .drop-prize-big {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 9vw, 48px);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--primary);
+      margin: 6px 0 8px;
+    }
+
+    .drop-message {
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin: 0 0 18px;
+    }
+
+    .drop-inline-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .hub-input, .hub-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-lowest);
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .hub-input:focus, .hub-select:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+    }
+
+    .drop-claim-cta {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #800e13 0%, #a61c22 100%);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0 #5b0006, 0 14px 28px rgba(128, 14, 19, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 100ms ease, filter 120ms ease;
+    }
+
+    .drop-claim-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #5b0006;
+    }
+
+    .drop-claim-cta:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .drop-proof-box {
+      margin: 14px 0 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-lowest);
+      border: 1.5px dashed #b97517;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drop-proof-code {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.08em;
+    }
+
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confettiFall 1.9s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(380px) rotate(520deg); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -1417,6 +1699,14 @@
               <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
               <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
             </div>
+          </div>
+
+          <div class="drop-checkin-bar" id="drop-checkin-bar">
+            <div class="drop-checkin-copy">
+              <span class="material-symbols-outlined" style="color:var(--primary-accent);font-size:21px;flex-shrink:0">redeem</span>
+              <span id="drop-checkin-status"><strong>Surprise Cash Drops</strong> happen randomly tonight! Set your name for 1-tap claiming.</span>
+            </div>
+            <button type="button" id="open-checkin-btn" class="drop-checkin-btn">Set Name</button>
           </div>
         </div>
 
@@ -1550,6 +1840,14 @@
         </div>
 
         <div class="games-grid" id="hub-games-list"></div>
+
+        <div id="hub-drop-winners-wrap" class="drop-winners-strip">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="material-symbols-outlined" style="color:var(--primary-accent);font-size:20px">redeem</span>
+            <h3 style="margin:0;font-family:var(--font-serif);font-size:18px;color:var(--primary)">Recent Surprise Drop Winners</h3>
+          </div>
+          <div id="hub-drop-winners-list" class="drop-winners-chips"></div>
+        </div>
       </div>
     </section>
 
@@ -1803,6 +2101,90 @@
     </div>
   </div>
 
+  <!-- Guest Check-In Modal (for 1-Tap Surprise Drops) -->
+  <div id="checkin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkin-modal-title">
+    <div class="drop-card" style="border-color:var(--border-strong);text-align:left">
+      <button type="button" id="close-checkin-btn" class="drop-close-btn" aria-label="Close">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+      <p class="section-eyebrow" style="margin-bottom:4px">1-Tap Surprise Drops</p>
+      <h2 id="checkin-modal-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Who’s Holding This Phone?</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin:0 0 16px">Save your name once so whenever a surprise cash drop pops up, you can claim it with a single tap.</p>
+      <form id="checkin-form" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label for="checkin-name-input" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:5px">Your Name *</label>
+          <input id="checkin-name-input" type="text" maxlength="28" required placeholder="e.g. Marco, Hazel, Ced" class="hub-input" />
+        </div>
+        <div>
+          <label for="checkin-family-select" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:5px">Family Circle *</label>
+          <select id="checkin-family-select" required class="hub-select">
+            <option value="" disabled selected>Select your circle...</option>
+            <option value="Wally &amp; Joji">Wally &amp; Joji (White)</option>
+            <option value="James &amp; Hazel">James &amp; Hazel (Blue)</option>
+            <option value="Jamie">Jamie (Red)</option>
+            <option value="Marco &amp; Chai">Marco &amp; Chai (Gray / Silver)</option>
+            <option value="Jeanne">Jeanne (Purple)</option>
+            <option value="Jan Marie">Jan Marie (Pink)</option>
+            <option value="Joanna &amp; Ced">Joanna &amp; Ced (Black)</option>
+            <option value="Janis">Janis (Green)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Save for Surprise Drops</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Surprise Lucky Drop Popup Modal -->
+  <div id="lucky-drop-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lucky-drop-title">
+    <div id="lucky-drop-card" class="drop-card">
+      <div id="lucky-drop-confetti" class="confetti-layer" aria-hidden="true"></div>
+      <button type="button" id="close-lucky-drop-btn" class="drop-close-btn" aria-label="Close drop popup">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+
+      <div id="lucky-drop-icon-wrap" class="drop-gift-badge">
+        <span id="lucky-drop-icon" class="material-symbols-outlined" style="font-size:34px">redeem</span>
+      </div>
+
+      <p id="lucky-drop-eyebrow" class="section-eyebrow" style="color:var(--primary-accent);margin-bottom:4px">Surprise Drop!</p>
+      <div id="lucky-drop-title" class="drop-prize-big">₱100</div>
+      <p id="lucky-drop-message" class="drop-message">First person to tap CLAIM wins ₱100!</p>
+
+      <!-- Active claim state -->
+      <div id="lucky-drop-claim-area">
+        <div id="lucky-drop-inline-fields" class="drop-inline-fields">
+          <input id="drop-quick-name" type="text" maxlength="28" placeholder="Your Name (required to claim)" class="hub-input" />
+          <select id="drop-quick-family" class="hub-select">
+            <option value="">Family Circle (optional)</option>
+            <option value="Wally &amp; Joji">Wally &amp; Joji</option>
+            <option value="James &amp; Hazel">James &amp; Hazel</option>
+            <option value="Jamie">Jamie</option>
+            <option value="Marco &amp; Chai">Marco &amp; Chai</option>
+            <option value="Jeanne">Jeanne</option>
+            <option value="Jan Marie">Jan Marie</option>
+            <option value="Joanna &amp; Ced">Joanna &amp; Ced</option>
+            <option value="Janis">Janis</option>
+          </select>
+        </div>
+        <button type="button" id="lucky-drop-claim-btn" class="drop-claim-cta">
+          <span class="material-symbols-outlined" style="font-size:22px">bolt</span>
+          <span id="lucky-drop-claim-label">TAP TO CLAIM!</span>
+        </button>
+      </div>
+
+      <!-- Result state (Winner proof OR Already Claimed) -->
+      <div id="lucky-drop-result-area" style="display:none">
+        <div id="lucky-drop-proof" class="drop-proof-box" style="display:none">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--secondary)">Official Claim Proof</span>
+          <span id="lucky-drop-proof-code" class="drop-proof-code">#0000</span>
+          <span id="lucky-drop-proof-holder" style="font-size:13.5px;font-weight:600;color:var(--ink)"></span>
+          <span style="font-size:12px;color:var(--ink-muted)">Show this screen to the host to collect your prize!</span>
+        </div>
+        <button type="button" id="lucky-drop-done-btn" class="btn btn-secondary" style="width:100%">Awesome, Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="hub-toast" class="toast" role="status" aria-live="polite">
     <span class="material-symbols-outlined" style="font-size:18px;color:#e4e5d4">check_circle</span>
@@ -1811,7 +2193,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import {
+      getFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC-oPsGJH7jxWchqrg0l64vIwvTt0xr8EQ",
@@ -1824,9 +2208,11 @@
     };
 
     const db = getFirestore(initializeApp(firebaseConfig));
+    const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
 
     const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     const ADMIN_GAMES_STORAGE_KEY = 'tg2026_admin_games_v1';
+    const GUEST_PROFILE_KEY = 'tg2026_guest_profile_v1';
 
     const FAMILY_MEMBERS = [
       'Wally & Joji',
@@ -2430,8 +2816,355 @@
       }
     );
 
+    // ---------- Surprise Lucky Drops (Guest Check-In + Atomic First-to-Claim) ----------
+    let liveDropData = null;
+    let dismissedDropId = null;
+    let wonDropIdByMe = null;
+    let lastSoundedDropId = null;
+    let claimInFlight = false;
+
+    function loadGuestProfile() {
+      try {
+        const raw = localStorage.getItem(GUEST_PROFILE_KEY);
+        if (!raw) return { name: '', family: '' };
+        const parsed = JSON.parse(raw);
+        return {
+          name: typeof parsed?.name === 'string' ? parsed.name.trim() : '',
+          family: typeof parsed?.family === 'string' ? parsed.family.trim() : ''
+        };
+      } catch (_) {
+        return { name: '', family: '' };
+      }
+    }
+
+    function saveGuestProfile(name, family) {
+      const profile = { name: String(name || '').trim(), family: String(family || '').trim() };
+      try {
+        localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(profile));
+      } catch (_) {}
+      renderCheckinBar();
+      return profile;
+    }
+
+    function renderCheckinBar() {
+      const profile = loadGuestProfile();
+      const statusEl = document.getElementById('drop-checkin-status');
+      const btnEl = document.getElementById('open-checkin-btn');
+      if (!statusEl || !btnEl) return;
+      if (profile.name) {
+        const fam = profile.family ? ` (${escapeHtml(profile.family)})` : '';
+        statusEl.innerHTML = `Ready for <strong>Surprise Drops</strong> as <strong>${escapeHtml(profile.name)}</strong>${fam} — 1-tap claiming active!`;
+        btnEl.textContent = 'Edit';
+        btnEl.classList.add('is-ready');
+      } else {
+        statusEl.innerHTML = `<strong>Surprise Cash Drops</strong> happen randomly tonight! Set your name for 1-tap claiming.`;
+        btnEl.textContent = 'Set Name';
+        btnEl.classList.remove('is-ready');
+      }
+    }
+
+    function openCheckinModal() {
+      const profile = loadGuestProfile();
+      const nameInput = document.getElementById('checkin-name-input');
+      const famSelect = document.getElementById('checkin-family-select');
+      if (nameInput) nameInput.value = profile.name;
+      if (famSelect && profile.family) famSelect.value = profile.family;
+      document.getElementById('checkin-modal')?.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => nameInput?.focus(), 60);
+    }
+
+    function closeCheckinModal() {
+      document.getElementById('checkin-modal')?.classList.remove('is-open');
+      if (!document.getElementById('lucky-drop-modal')?.classList.contains('is-open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    document.getElementById('open-checkin-btn')?.addEventListener('click', openCheckinModal);
+    document.getElementById('close-checkin-btn')?.addEventListener('click', closeCheckinModal);
+    document.getElementById('checkin-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'checkin-modal') closeCheckinModal();
+    });
+
+    document.getElementById('checkin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = (document.getElementById('checkin-name-input')?.value || '').trim();
+      const family = document.getElementById('checkin-family-select')?.value || '';
+      if (!name) {
+        showToast('Please enter your name');
+        return;
+      }
+      saveGuestProfile(name, family);
+      closeCheckinModal();
+      showToast(`Checked in as ${name} — ready for drops!`);
+    });
+
+    function playDropChime(isWin = false) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const notes = isWin ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.09;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.22);
+        });
+      } catch (_) {}
+    }
+
+    function launchDropConfetti() {
+      const layer = document.getElementById('lucky-drop-confetti');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#800e13', '#b97517', '#5d6044', '#e0a938', '#d98c8e', '#a8bc9e'];
+      for (let i = 0; i < 34; i += 1) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+        piece.style.animationDuration = `${(1.4 + Math.random() * 0.8).toFixed(2)}s`;
+        layer.appendChild(piece);
+      }
+    }
+
+    function renderDropWinnersStrip(history) {
+      const wrap = document.getElementById('hub-drop-winners-wrap');
+      const listEl = document.getElementById('hub-drop-winners-list');
+      if (!wrap || !listEl) return;
+      const items = Array.isArray(history) ? history : [];
+      if (items.length === 0) {
+        wrap.classList.remove('is-visible');
+        return;
+      }
+      wrap.classList.add('is-visible');
+      listEl.innerHTML = items.slice(0, 8).map((item) => `
+        <span class="drop-winner-chip">
+          <span class="swatch" style="${swatchStyle(item.claimedFamily)}"></span>
+          <span><strong>${escapeHtml(item.prize || 'Prize')}</strong> · ${escapeHtml(item.claimedBy || 'Guest')}${item.claimedFamily ? ` (${escapeHtml(item.claimedFamily)})` : ''}</span>
+        </span>
+      `).join('');
+    }
+
+    function closeLuckyDropModal() {
+      if (liveDropData?.dropId) {
+        dismissedDropId = liveDropData.dropId;
+      }
+      document.getElementById('lucky-drop-modal')?.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('close-lucky-drop-btn')?.addEventListener('click', closeLuckyDropModal);
+    document.getElementById('lucky-drop-done-btn')?.addEventListener('click', closeLuckyDropModal);
+
+    function renderLuckyDropModal(data) {
+      const modal = document.getElementById('lucky-drop-modal');
+      const card = document.getElementById('lucky-drop-card');
+      const iconWrap = document.getElementById('lucky-drop-icon-wrap');
+      const iconEl = document.getElementById('lucky-drop-icon');
+      const eyebrowEl = document.getElementById('lucky-drop-eyebrow');
+      const titleEl = document.getElementById('lucky-drop-title');
+      const msgEl = document.getElementById('lucky-drop-message');
+      const claimArea = document.getElementById('lucky-drop-claim-area');
+      const inlineFields = document.getElementById('lucky-drop-inline-fields');
+      const claimBtn = document.getElementById('lucky-drop-claim-btn');
+      const claimLabel = document.getElementById('lucky-drop-claim-label');
+      const resultArea = document.getElementById('lucky-drop-result-area');
+      const proofBox = document.getElementById('lucky-drop-proof');
+      const proofCode = document.getElementById('lucky-drop-proof-code');
+      const proofHolder = document.getElementById('lucky-drop-proof-holder');
+      const doneBtn = document.getElementById('lucky-drop-done-btn');
+      const confetti = document.getElementById('lucky-drop-confetti');
+      if (!modal || !card) return;
+
+      if (!data || data.status === 'idle' || !data.dropId) {
+        modal.classList.remove('is-open');
+        document.body.style.overflow = '';
+        return;
+      }
+
+      if (data.dropId === dismissedDropId) return;
+
+      // Active unclaimed drop → pop up immediately!
+      if (data.status === 'active') {
+        const profile = loadGuestProfile();
+        card.classList.remove('is-winner');
+        iconWrap?.classList.remove('is-still');
+        if (confetti) confetti.innerHTML = '';
+        if (iconEl) iconEl.textContent = 'redeem';
+        if (eyebrowEl) eyebrowEl.textContent = 'Surprise Drop · First to Tap Wins!';
+        if (titleEl) titleEl.textContent = data.prize || '₱100';
+        if (msgEl) msgEl.textContent = data.message || `First person to tap CLAIM wins ${data.prize || '₱100'}!`;
+
+        if (inlineFields) {
+          inlineFields.style.display = profile.name ? 'none' : 'flex';
+        }
+        if (claimArea) claimArea.style.display = 'block';
+        if (resultArea) resultArea.style.display = 'none';
+        if (claimBtn) claimBtn.disabled = false;
+        if (claimLabel) claimLabel.textContent = `CLAIM ${data.prize || 'PRIZE'} NOW!`;
+
+        if (!modal.classList.contains('is-open')) {
+          modal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
+        if (lastSoundedDropId !== data.dropId) {
+          lastSoundedDropId = data.dropId;
+          playDropChime(false);
+        }
+        return;
+      }
+
+      // Claimed drop → update modal if already open or if I just won it
+      if (data.status === 'claimed' && (modal.classList.contains('is-open') || wonDropIdByMe === data.dropId)) {
+        const iWon = wonDropIdByMe === data.dropId;
+        if (claimArea) claimArea.style.display = 'none';
+        if (resultArea) resultArea.style.display = 'block';
+        iconWrap?.classList.add('is-still');
+
+        if (iWon) {
+          card.classList.add('is-winner');
+          if (iconEl) iconEl.textContent = 'emoji_events';
+          if (eyebrowEl) eyebrowEl.textContent = 'You Were First!';
+          if (titleEl) titleEl.textContent = `You Won ${data.prize || '₱100'}!`;
+          if (msgEl) msgEl.textContent = 'Congratulations — you tapped CLAIM faster than everyone else!';
+          if (proofBox) proofBox.style.display = 'flex';
+          if (proofCode) proofCode.textContent = `CODE #${data.dropCode || '2026'}`;
+          if (proofHolder) {
+            proofHolder.textContent = `${data.claimedBy || 'Winner'}${data.claimedFamily ? ` · ${data.claimedFamily}` : ''}`;
+          }
+          if (doneBtn) doneBtn.textContent = 'Close';
+        } else {
+          card.classList.remove('is-winner');
+          if (confetti) confetti.innerHTML = '';
+          if (iconEl) iconEl.textContent = 'bolt';
+          if (eyebrowEl) eyebrowEl.textContent = 'Already Claimed!';
+          if (titleEl) titleEl.textContent = data.prize || '₱100';
+          const elapsedSec = (data.claimedAtMs && data.createdAtMs)
+            ? ` in ${Math.max(0.1, (data.claimedAtMs - data.createdAtMs) / 1000).toFixed(1)}s`
+            : '';
+          const fam = data.claimedFamily ? ` (${data.claimedFamily})` : '';
+          if (msgEl) {
+            msgEl.textContent = `${data.claimedBy || 'Someone'}${fam} grabbed it${elapsedSec}! Stay on this page for the next surprise drop.`;
+          }
+          if (proofBox) proofBox.style.display = 'none';
+          if (doneBtn) doneBtn.textContent = 'Got It, Close';
+        }
+
+        if (!modal.classList.contains('is-open')) {
+          modal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+    }
+
+    document.getElementById('lucky-drop-claim-btn')?.addEventListener('click', async () => {
+      if (claimInFlight || !liveDropData || liveDropData.status !== 'active') return;
+      let profile = loadGuestProfile();
+
+      if (!profile.name) {
+        const quickName = (document.getElementById('drop-quick-name')?.value || '').trim();
+        const quickFamily = document.getElementById('drop-quick-family')?.value || '';
+        if (!quickName) {
+          showToast('Type your name above to claim!');
+          document.getElementById('drop-quick-name')?.focus();
+          return;
+        }
+        profile = saveGuestProfile(quickName, quickFamily);
+      }
+
+      const targetDropId = liveDropData.dropId;
+      const claimBtn = document.getElementById('lucky-drop-claim-btn');
+      const claimLabel = document.getElementById('lucky-drop-claim-label');
+      claimInFlight = true;
+      if (claimBtn) claimBtn.disabled = true;
+      if (claimLabel) claimLabel.textContent = 'CLAIMING...';
+
+      try {
+        const outcome = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(LUCKY_DROP_REF);
+          if (!snap.exists()) return { won: false, expired: true };
+          const d = snap.data();
+          if (d.dropId !== targetDropId) return { won: false, expired: true };
+          if (d.status !== 'active' || d.claimedBy) {
+            return { won: false, data: d };
+          }
+          const nowMs = Date.now();
+          const historyEntry = {
+            dropId: d.dropId,
+            dropCode: d.dropCode || '',
+            prize: d.prize || '₱100',
+            claimedBy: profile.name,
+            claimedFamily: profile.family || '',
+            claimedAtMs: nowMs
+          };
+          const prevHistory = Array.isArray(d.history) ? d.history : [];
+          const nextData = {
+            ...d,
+            status: 'claimed',
+            claimedBy: profile.name,
+            claimedFamily: profile.family || '',
+            claimedAtMs: nowMs,
+            history: [historyEntry, ...prevHistory.slice(0, 19)]
+          };
+          tx.update(LUCKY_DROP_REF, {
+            status: 'claimed',
+            claimedBy: profile.name,
+            claimedFamily: profile.family || '',
+            claimedAtMs: nowMs,
+            claimedAt: serverTimestamp(),
+            history: nextData.history
+          });
+          return { won: true, data: nextData };
+        });
+
+        if (outcome.won) {
+          wonDropIdByMe = targetDropId;
+          liveDropData = outcome.data;
+          launchDropConfetti();
+          playDropChime(true);
+          renderLuckyDropModal(outcome.data);
+          renderDropWinnersStrip(outcome.data.history);
+        } else if (outcome.data) {
+          liveDropData = outcome.data;
+          renderLuckyDropModal(outcome.data);
+        } else {
+          closeLuckyDropModal();
+          showToast('That drop just ended!');
+        }
+      } catch (err) {
+        console.error('Claim drop error:', err);
+        showToast('Signal hiccup — tap CLAIM again!');
+        if (claimBtn) claimBtn.disabled = false;
+        if (claimLabel) claimLabel.textContent = `CLAIM ${liveDropData?.prize || 'PRIZE'} NOW!`;
+      } finally {
+        claimInFlight = false;
+      }
+    });
+
+    onSnapshot(
+      LUCKY_DROP_REF,
+      (snap) => {
+        liveDropData = snap.exists() ? snap.data() : null;
+        renderDropWinnersStrip(liveDropData?.history);
+        renderLuckyDropModal(liveDropData);
+      },
+      () => {}
+    );
+
     // ---------- Initial Boot ----------
     syncAdminLinks();
+    renderCheckinBar();
     updateCountdownAndProgram();
     setInterval(updateCountdownAndProgram, 1000);
     renderGamesAndScores();
