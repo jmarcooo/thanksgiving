@@ -2325,7 +2325,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp
+      initializeFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2338,7 +2338,9 @@
       measurementId: "G-B50N3691B1"
     };
 
-    const db = getFirestore(initializeApp(firebaseConfig));
+    const db = initializeFirestore(initializeApp(firebaseConfig), {
+      experimentalAutoDetectLongPolling: true
+    });
     const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
     const GUEST_CLAIMS_REF = doc(db, 'lucky_drops', 'guest_claims');
 
@@ -2997,7 +2999,9 @@
     let guestClaimSubmitting = false;
 
     // ---------- Surprise Lucky Drops (Atomic First-to-Claim) ----------
+    let sessionGuestProfile = null;
     let liveDropData = null;
+    let hasSeenInitialDropSnap = false;
     let dismissedDropId = null;
     let wonDropIdByMe = null;
     let lastSoundedDropId = null;
@@ -3019,18 +3023,23 @@
     }
 
     function loadGuestProfile() {
+      if (sessionGuestProfile && sessionGuestProfile.guestKey && sessionGuestProfile.name) {
+        return sessionGuestProfile;
+      }
       try {
         const raw = localStorage.getItem(GUEST_PROFILE_KEY);
         if (!raw) return { guestKey: '', name: '', family: '', deviceId: '' };
         const parsed = JSON.parse(raw);
-        return {
+        const profile = {
           guestKey: typeof parsed?.guestKey === 'string' ? parsed.guestKey.trim() : '',
           name: typeof parsed?.name === 'string' ? parsed.name.trim() : '',
           family: typeof parsed?.family === 'string' ? parsed.family.trim() : '',
           deviceId: typeof parsed?.deviceId === 'string' ? parsed.deviceId.trim() : ''
         };
+        if (profile.guestKey && profile.name) sessionGuestProfile = profile;
+        return profile;
       } catch (_) {
-        return { guestKey: '', name: '', family: '', deviceId: '' };
+        return sessionGuestProfile || { guestKey: '', name: '', family: '', deviceId: '' };
       }
     }
 
@@ -3041,6 +3050,7 @@
         family: String(family || '').trim(),
         deviceId: String(deviceId || '').trim()
       };
+      sessionGuestProfile = profile;
       try {
         localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(profile));
       } catch (_) {}
@@ -3048,6 +3058,7 @@
     }
 
     function clearGuestProfile() {
+      sessionGuestProfile = null;
       try {
         localStorage.removeItem(GUEST_PROFILE_KEY);
       } catch (_) {}
@@ -3299,7 +3310,7 @@
 
         // If the host released this device's guest claim, prompt the user to select again
         const profile = loadGuestProfile();
-        if (profile.guestKey && guestClaimsDocExists) {
+        if (profile.guestKey && guestClaimsDocExists && !snap.metadata.fromCache && !guestClaimSubmitting) {
           const record = liveGuestClaims[profile.guestKey];
           if (!record || (record.deviceId && profile.deviceId && record.deviceId !== profile.deviceId)) {
             clearGuestProfile();
@@ -3435,7 +3446,7 @@
     document.getElementById('close-lucky-drop-btn')?.addEventListener('click', closeLuckyDropModal);
     document.getElementById('lucky-drop-done-btn')?.addEventListener('click', closeLuckyDropModal);
 
-    function renderLuckyDropModal(data) {
+    function renderLuckyDropModal(data, { isInitialSnap = false } = {}) {
       const modal = document.getElementById('lucky-drop-modal');
       const card = document.getElementById('lucky-drop-card');
       const iconWrap = document.getElementById('lucky-drop-icon-wrap');
@@ -3474,8 +3485,10 @@
 
       // Active unclaimed drop → pop up immediately with 10-second countdown!
       if (data.status === 'active' && !isLocallyExpired) {
-        // Ignore stale drops left over from long ago if page was just opened
-        if (data.createdAtMs && (Date.now() - Number(data.createdAtMs)) > (durationSec + 8) * 1000 && !modal.classList.contains('is-open')) {
+        // Only ignore abandoned ancient drops (>2m old) on initial page load; NEVER reject live drops due to clock skew
+        const serverTsMs = toMillis(data.createdAt);
+        const refCreatedMs = serverTsMs || Number(data.createdAtMs) || 0;
+        if (isInitialSnap && refCreatedMs && (Date.now() - refCreatedMs) > 120000 && !modal.classList.contains('is-open')) {
           dismissedDropId = data.dropId;
           return;
         }
@@ -3679,11 +3692,15 @@
     onSnapshot(
       LUCKY_DROP_REF,
       (snap) => {
+        const isInitialSnap = !hasSeenInitialDropSnap;
+        hasSeenInitialDropSnap = true;
         liveDropData = snap.exists() ? snap.data() : null;
         renderDropWinnersStrip(liveDropData?.history);
-        renderLuckyDropModal(liveDropData);
+        renderLuckyDropModal(liveDropData, { isInitialSnap });
       },
-      () => {}
+      (err) => {
+        console.error('Lucky drop listener error:', err);
+      }
     );
 
     // ---------- Initial Boot ----------
