@@ -1433,36 +1433,57 @@
       return { base64, mimeType: 'image/jpeg', filename: `TG2026_${safeName}_${stamp}.jpg`, isVideo: false };
     }
 
-    function postToDriveWithProgress(payloadObj, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', DRIVE_UPLOAD_ENDPOINT, true);
-        xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-        xhr.timeout = 120000;
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable && ev.total > 0) {
-            const pct = Math.min(92, Math.max(4, Math.round((ev.loaded / ev.total) * 92)));
-            onProgress(pct, pct >= 90 ? 'Saving to Google Drive...' : null);
-          }
-        };
-        xhr.upload.onload = () => onProgress(94, 'Saving to Google Drive...');
-        xhr.onload = () => {
-          try {
-            const parsed = JSON.parse(xhr.responseText || '{}');
-            if (parsed && parsed.ok && parsed.fileId) {
-              onProgress(100, 'Shared to Drive & Gallery!');
-              resolve(parsed);
-            } else {
-              reject(new Error(parsed?.error || 'Google Drive upload failed.'));
-            }
-          } catch (_) {
-            reject(new Error('Unexpected response from Drive uploader.'));
-          }
-        };
-        xhr.onerror = () => reject(new Error('Network error during upload.'));
-        xhr.ontimeout = () => reject(new Error('Upload timed out — tap Retry.'));
-        xhr.send(JSON.stringify(payloadObj));
-      });
+    async function postToDriveWithProgress(payloadObj, onProgress) {
+      const bodyStr = JSON.stringify(payloadObj);
+      const estimatedMs = Math.max(2400, (bodyStr.length / (450 * 1024)) * 1000);
+      const startedAt = Date.now();
+      let currentPct = 14;
+      onProgress(currentPct, null);
+
+      const progressTimer = setInterval(() => {
+        const elapsed = Date.now() - startedAt;
+        const ratio = elapsed / estimatedMs;
+        const target = Math.min(93, Math.round(14 + 79 * (1 - Math.exp(-ratio * 1.65))));
+        if (target > currentPct) {
+          currentPct = target;
+          onProgress(currentPct, currentPct >= 86 ? 'Saving to Google Drive...' : null);
+        }
+      }, 180);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+      try {
+        const resp = await fetch(DRIVE_UPLOAD_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: bodyStr,
+          signal: controller.signal
+        });
+
+        const rawText = await resp.text();
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error('Unexpected response from Drive uploader.');
+        }
+
+        if (parsed && parsed.ok && parsed.fileId) {
+          onProgress(100, 'Shared to Drive & Gallery!');
+          return parsed;
+        }
+        throw new Error(parsed?.error || 'Google Drive upload failed.');
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          throw new Error('Upload timed out — tap Retry.');
+        }
+        throw err;
+      } finally {
+        clearInterval(progressTimer);
+        clearTimeout(timeoutId);
+      }
     }
 
     function renderUploadPill({ visible, thumbUrl, isVideo, title, pct, showRetry, showDismiss, isDone }) {
