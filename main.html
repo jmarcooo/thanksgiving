@@ -213,17 +213,359 @@
       transform: translateY(-1px);
     }
 
-    .date-tag {
+    /* ---------- Header Profile Avatar & Switch-User Popover ---------- */
+    .header-profile-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .profile-avatar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 150ms ease, background-color 150ms ease, transform 110ms ease;
+    }
+
+    .profile-avatar-btn:hover {
+      border-color: var(--primary-accent);
+      background: var(--surface-low);
+    }
+
+    .profile-avatar-btn:active {
+      transform: scale(0.97);
+    }
+
+    .profile-avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #800e13 0%, #5b0006 100%);
+      color: #fff;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .profile-avatar-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      background: #efeeea;
+    }
+
+    .profile-avatar-name {
+      display: none;
+      max-width: 112px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 480px) {
+      .profile-avatar-name {
+        display: inline;
+      }
+    }
+
+    .profile-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 248px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 65;
+    }
+
+    .profile-popover.is-open {
+      display: flex;
+      animation: dropFadeIn 150ms ease;
+    }
+
+    .profile-pop-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-pop-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-pop-team {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .profile-pop-action {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      color: var(--primary-accent);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .profile-pop-action:hover {
+      background: var(--primary-accent);
+      color: #fff;
+    }
+
+    /* ---------- Scrolling Attendees Portrait Carousel (3x4 Card · 2x3 Portrait Image) ---------- */
+    .attendees-strip {
+      padding: 36px 0 40px;
+      background: var(--surface-low);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .attendees-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .attendees-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .carousel-arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border-strong);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .carousel-arrow-btn:hover {
+      background: var(--primary-accent);
+      border-color: var(--primary-accent);
+      color: #fff;
+    }
+
+    .attendees-carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 20px 10px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .attendees-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 1120px) {
+      .attendees-carousel {
+        padding-left: max(20px, calc((100vw - 1120px) / 2 + 20px));
+        padding-right: max(20px, calc((100vw - 1120px) / 2 + 20px));
+      }
+    }
+
+    /* 3x4 overall portrait card with inset 2x3 portrait image + Name + Team */
+    .attendee-card {
+      flex: 0 0 180px;
+      width: 180px;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 10px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      scroll-snap-align: start;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    @media (min-width: 720px) {
+      .attendee-card {
+        flex: 0 0 204px;
+        width: 204px;
+      }
+    }
+
+    .attendee-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .attendee-card-media {
+      width: auto;
+      height: 70%;
+      aspect-ratio: 2 / 3;
+      max-width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(91, 0, 6, 0.1);
+      background: var(--surface-mid);
+      flex-shrink: 0;
+    }
+
+    .attendee-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .attendee-template-portrait {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .attendee-template-crest {
+      position: absolute;
+      top: 7px;
+      left: 0;
+      right: 0;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    .attendee-template-monogram {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(91, 0, 6, 0.18);
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(91, 0, 6, 0.08);
+    }
+
+    .attendee-template-pill {
+      position: absolute;
+      bottom: 7px;
+      padding: 2px 7px;
       border-radius: var(--radius-pill);
-      background: var(--secondary-soft);
-      color: var(--secondary-ink);
-      font-size: 12px;
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--primary);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .attendee-card-info {
+      width: 100%;
+      text-align: center;
+      padding-top: 8px;
+      min-width: 0;
+    }
+
+    .attendee-card-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attendee-card-team {
+      margin-top: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .attendee-card-team span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attendee-skeleton-media {
+      width: auto;
+      height: 70%;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
     }
 
     /* ---------- Hero ---------- */
@@ -2254,18 +2596,36 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="header-camera-btn" class="header-cam-btn">
-          <span class="material-symbols-outlined" style="font-size:17px">photo_camera</span>
-          <span>Share Moment</span>
-        </button>
-        <a id="header-admin-games-link" href="./admin.html" class="admin-manage-link">
-          <span class="material-symbols-outlined" style="font-size:16px">admin_panel_settings</span>
-          <span>Admin Hub</span>
-        </a>
-        <span class="date-tag">
-          <span class="material-symbols-outlined" style="font-size:15px">calendar_month</span>
-          <span>Dec 30 · 3 PM</span>
-        </span>
+        <div class="header-profile-wrap" id="header-profile-wrap">
+          <button type="button" id="header-profile-btn" class="profile-avatar-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Guest profile menu">
+            <span class="profile-avatar-circle" id="header-avatar-circle">
+              <span id="header-avatar-initials">?</span>
+              <span class="profile-avatar-dot" id="header-avatar-dot"></span>
+            </span>
+            <span class="profile-avatar-name" id="header-avatar-name">Guest</span>
+            <span class="material-symbols-outlined" style="font-size:17px;color:var(--ink-muted)">expand_more</span>
+          </button>
+
+          <div id="profile-popover" class="profile-popover" role="menu" aria-label="Profile options">
+            <div class="profile-pop-head">
+              <span class="profile-avatar-circle" style="width:40px;height:40px;font-size:15px">
+                <span id="pop-avatar-initials">?</span>
+                <span class="profile-avatar-dot" id="pop-avatar-dot"></span>
+              </span>
+              <div style="min-width:0">
+                <div class="profile-pop-name" id="pop-profile-name">Not Checked In</div>
+                <div class="profile-pop-team">
+                  <span class="swatch" id="pop-profile-swatch" style="width:9px;height:9px"></span>
+                  <span id="pop-profile-team">Select your name</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="switch-user-btn" class="profile-pop-action" role="menuitem">
+              <span class="material-symbols-outlined" style="font-size:18px">switch_account</span>
+              <span>Switch / Change User</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -2322,6 +2682,37 @@
             <img src="https://i.imgur.com/SG3xvQf.png" alt="Odoño Family 5th Annual Thanksgiving 2026 Poster" referrerpolicy="no-referrer" />
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Scrolling Attendees Portrait Carousel (3x4 Cards · 2x3 Portrait Template) -->
+    <section id="attendees-strip" class="attendees-strip" aria-label="Celebrating guests">
+      <div class="container">
+        <div class="attendees-head">
+          <div>
+            <p class="section-eyebrow">Tonight’s Guestbook · <span id="carousel-attendee-count">0</span> Attending</p>
+            <h2 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Meet the Attendees</h2>
+          </div>
+          <div class="attendees-controls">
+            <a href="#info" data-open-info-tab="guests" class="btn btn-secondary" style="padding:7px 13px;font-size:12px">
+              <span>Full List</span>
+            </a>
+            <button type="button" id="carousel-prev-btn" class="carousel-arrow-btn" aria-label="Scroll attendees left">
+              <span class="material-symbols-outlined" style="font-size:19px">chevron_left</span>
+            </button>
+            <button type="button" id="carousel-next-btn" class="carousel-arrow-btn" aria-label="Scroll attendees right">
+              <span class="material-symbols-outlined" style="font-size:19px">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="attendees-carousel" class="attendees-carousel">
+        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:70%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:52%;margin:0 auto"></div></div></div>
+        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:65%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:48%;margin:0 auto"></div></div></div>
+        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:72%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:55%;margin:0 auto"></div></div></div>
+        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:68%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:50%;margin:0 auto"></div></div></div>
+        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:64%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:54%;margin:0 auto"></div></div></div>
       </div>
     </section>
 
@@ -2791,9 +3182,12 @@
   <!-- First-Visit RSVP Guest Selection Modal (One-Time Device Lock) -->
   <div id="guest-select-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guest-select-title">
     <div class="drop-card guest-select-card">
-      <p class="section-eyebrow" style="margin-bottom:4px">Welcome to Thanksgiving 2026</p>
+      <button type="button" id="close-guest-select-btn" class="drop-close-btn" aria-label="Cancel switch user" style="display:none">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+      <p id="guest-select-eyebrow" class="section-eyebrow" style="margin-bottom:4px">Welcome to Thanksgiving 2026</p>
       <h2 id="guest-select-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Select Your Name</h2>
-      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 14px;line-height:1.5">Choose your name from the <strong>Odoño Family</strong> or <strong>RSVP guest list</strong> to register this phone for tonight’s event &amp; Surprise Drops. Once claimed, your name won’t appear for other devices.</p>
+      <p id="guest-select-desc" style="font-size:13px;color:var(--ink-muted);margin:0 0 14px;line-height:1.5">Choose your name from the <strong>Odoño Family</strong> or <strong>RSVP guest list</strong> to register this phone for tonight’s event &amp; Surprise Drops. Once claimed, your name won’t appear for other devices.</p>
 
       <div class="guest-pick-search-wrap">
         <span class="material-symbols-outlined">search</span>
@@ -3019,7 +3413,6 @@
       try {
         unlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
       } catch (_) {}
-      document.getElementById('header-admin-games-link')?.classList.toggle('is-visible', unlocked);
       document.getElementById('section-admin-games-link')?.classList.toggle('is-visible', unlocked);
     }
 
@@ -3358,10 +3751,116 @@
       return [...realGuests, ...testEntries];
     }
 
+    // Optional: drop in 2x3 portrait photo URLs keyed by lowercase attendee name (e.g. 'marco': 'https://...')
+    const ATTENDEE_PHOTO_MAP = {};
+
+    const TEAM_TEMPLATE_THEMES = {
+      'Wally & Joji': { bg: 'linear-gradient(155deg, #fdfcf9 0%, #efede7 100%)', text: '#5b0006' },
+      'James & Hazel': { bg: 'linear-gradient(155deg, #e7f0f8 0%, #c6dbee 100%)', text: '#244564' },
+      'Jamie': { bg: 'linear-gradient(155deg, #f9e4e5 0%, #ebc2c4 100%)', text: '#74191e' },
+      'Marco & Chai': { bg: 'linear-gradient(155deg, #f0f1f3 0%, #d5d8dd 100%)', text: '#3d4148' },
+      'Jeanne': { bg: 'linear-gradient(155deg, #f2ebf7 0%, #dccce9 100%)', text: '#51316d' },
+      'Jan Marie': { bg: 'linear-gradient(155deg, #fcecf1 0%, #f3d0db 100%)', text: '#7d2f49' },
+      'Joanna & Ced': { bg: 'linear-gradient(155deg, #e6e4e0 0%, #c8c4be 100%)', text: '#2c2a28' },
+      'Janis': { bg: 'linear-gradient(155deg, #edf3ea 0%, #cfe0c7 100%)', text: '#384c30' }
+    };
+
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '?';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    let carouselAutoScrollTimer = null;
+    let carouselPausedUntil = 0;
+
+    function renderAttendeeCarousel() {
+      const track = document.getElementById('attendees-carousel');
+      const countEl = document.getElementById('carousel-attendee-count');
+      if (!rsvpsLoaded || !track) return;
+
+      const combined = getCombinedGuestList();
+      if (countEl) countEl.textContent = String(combined.length);
+
+      if (combined.length === 0) {
+        track.innerHTML = `<div class="empty-state" style="width:100%">Confirmed attendees will appear here.</div>`;
+        return;
+      }
+
+      track.innerHTML = combined.map((g) => {
+        const lowerName = g.name.toLowerCase();
+        const photoUrl = g.photoUrl || ATTENDEE_PHOTO_MAP[lowerName] || '';
+        const theme = TEAM_TEMPLATE_THEMES[g.familyMember] || { bg: 'linear-gradient(155deg, #f5f3ef 0%, #e7e3dc 100%)', text: '#5b0006' };
+        const initials = getInitials(g.name);
+        const mediaHtml = photoUrl
+          ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(g.name)}" loading="lazy" referrerpolicy="no-referrer" />`
+          : `
+            <div class="attendee-template-portrait" style="background:${theme.bg};color:${theme.text}">
+              <span class="attendee-template-crest">TG · 2026</span>
+              <span class="attendee-template-monogram">${escapeHtml(initials)}</span>
+              <span class="attendee-template-pill">${g.isFamily ? 'Odoño Family' : 'Guest'}</span>
+            </div>
+          `;
+
+        return `
+          <article class="attendee-card">
+            <div class="attendee-card-media">
+              ${mediaHtml}
+            </div>
+            <div class="attendee-card-info">
+              <div class="attendee-card-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</div>
+              <div class="attendee-card-team">
+                <span class="swatch" style="${swatchStyle(g.familyMember)}"></span>
+                <span>Team ${escapeHtml(g.familyMember)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (!carouselAutoScrollTimer) {
+        const pauseBriefly = (ms = 6000) => { carouselPausedUntil = Date.now() + ms; };
+        track.addEventListener('pointerdown', () => pauseBriefly(8000), { passive: true });
+        track.addEventListener('touchstart', () => pauseBriefly(8000), { passive: true });
+        track.addEventListener('wheel', () => pauseBriefly(6000), { passive: true });
+        track.addEventListener('mouseenter', () => pauseBriefly(60000));
+        track.addEventListener('mouseleave', () => { carouselPausedUntil = Date.now() + 1800; });
+
+        carouselAutoScrollTimer = setInterval(() => {
+          if (Date.now() < carouselPausedUntil) return;
+          if (document.hidden) return;
+          const maxScroll = track.scrollWidth - track.clientWidth;
+          if (maxScroll <= 10) return;
+          if (track.scrollLeft >= maxScroll - 8) {
+            track.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            track.scrollBy({ left: 210, behavior: 'smooth' });
+          }
+        }, 3600);
+      }
+    }
+
+    document.getElementById('carousel-prev-btn')?.addEventListener('click', () => {
+      const track = document.getElementById('attendees-carousel');
+      if (!track) return;
+      carouselPausedUntil = Date.now() + 8000;
+      track.scrollBy({ left: -240, behavior: 'smooth' });
+    });
+
+    document.getElementById('carousel-next-btn')?.addEventListener('click', () => {
+      const track = document.getElementById('attendees-carousel');
+      if (!track) return;
+      carouselPausedUntil = Date.now() + 8000;
+      track.scrollBy({ left: 240, behavior: 'smooth' });
+    });
+
     function renderGuests() {
       const listEl = document.getElementById('hub-guest-list');
       const countEl = document.getElementById('hub-guest-count');
       if (!rsvpsLoaded) return;
+
+      renderAttendeeCarousel();
 
       const combined = getCombinedGuestList();
 
@@ -4027,7 +4526,7 @@
       }
     }
 
-    ['mobile-camera-btn', 'header-camera-btn', 'hero-camera-btn', 'gallery-camera-btn'].forEach((id) => {
+    ['mobile-camera-btn', 'hero-camera-btn', 'gallery-camera-btn'].forEach((id) => {
       document.getElementById(id)?.addEventListener('click', openCameraModal);
     });
 
@@ -4206,13 +4705,14 @@
       }
     );
 
-    // ---------- First-Visit RSVP Guest Selection (One-Time Device Lock) ----------
+    // ---------- First-Visit RSVP Guest Selection (One-Time Device Lock + Switch User) ----------
     let liveGuestClaims = {};
     let allowTestUsers = true;
     let guestClaimsLoaded = false;
     let guestClaimsDocExists = false;
     let selectedPickKey = '';
     let guestClaimSubmitting = false;
+    let guestPickerSwitchMode = false;
 
     // ---------- Surprise Lucky Drops (Atomic First-to-Claim) ----------
     let sessionGuestProfile = null;
@@ -4259,6 +4759,88 @@
       }
     }
 
+    function renderHeaderProfile() {
+      const profile = loadGuestProfile();
+      const hasProfile = Boolean(profile.guestKey && profile.name);
+      const initials = hasProfile ? getInitials(profile.name) : '?';
+      const familyColor = FAMILY_COLORS[profile.family];
+      const dotBg = familyColor ? familyColor.bg : '#efeeea';
+      const dotBorder = familyColor ? familyColor.border : '#cfc9be';
+
+      const headerInitialsEl = document.getElementById('header-avatar-initials');
+      const headerNameEl = document.getElementById('header-avatar-name');
+      const headerDotEl = document.getElementById('header-avatar-dot');
+      const popInitialsEl = document.getElementById('pop-avatar-initials');
+      const popDotEl = document.getElementById('pop-avatar-dot');
+      const popNameEl = document.getElementById('pop-profile-name');
+      const popSwatchEl = document.getElementById('pop-profile-swatch');
+      const popTeamEl = document.getElementById('pop-profile-team');
+
+      if (headerInitialsEl) headerInitialsEl.textContent = initials;
+      if (headerNameEl) headerNameEl.textContent = hasProfile ? profile.name : 'Select Name';
+      if (headerDotEl) headerDotEl.style.background = dotBg;
+      if (popInitialsEl) popInitialsEl.textContent = initials;
+      if (popDotEl) popDotEl.style.background = dotBg;
+      if (popNameEl) popNameEl.textContent = hasProfile ? profile.name : 'Not Checked In';
+      if (popSwatchEl) {
+        popSwatchEl.style.background = dotBg;
+        popSwatchEl.style.border = `1px solid ${dotBorder}`;
+      }
+      if (popTeamEl) {
+        if (!hasProfile) {
+          popTeamEl.textContent = 'Select your name';
+        } else if (profile.family === 'Test Mode') {
+          popTeamEl.textContent = 'Test Mode';
+        } else if (profile.family) {
+          popTeamEl.textContent = `Team ${profile.family}`;
+        } else {
+          popTeamEl.textContent = 'Guest';
+        }
+      }
+    }
+
+    function closeProfilePopover() {
+      const pop = document.getElementById('profile-popover');
+      const btn = document.getElementById('header-profile-btn');
+      if (pop) pop.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleProfilePopover() {
+      const pop = document.getElementById('profile-popover');
+      const btn = document.getElementById('header-profile-btn');
+      if (!pop || !btn) return;
+      const willOpen = !pop.classList.contains('is-open');
+      pop.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    document.getElementById('header-profile-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleProfilePopover();
+    });
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('header-profile-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeProfilePopover();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeProfilePopover();
+      const guestModal = document.getElementById('guest-select-modal');
+      if (guestModal?.classList.contains('is-open') && guestPickerSwitchMode && !guestClaimSubmitting) {
+        closeGuestSelectModal();
+      }
+    });
+
+    document.getElementById('switch-user-btn')?.addEventListener('click', () => {
+      closeProfilePopover();
+      openGuestSelectModal({ switchMode: hasLockedGuestIdentity() });
+    });
+
     function saveGuestProfile({ guestKey, name, family, deviceId }) {
       const profile = {
         guestKey: String(guestKey || '').trim(),
@@ -4270,6 +4852,7 @@
       try {
         localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(profile));
       } catch (_) {}
+      renderHeaderProfile();
       return profile;
     }
 
@@ -4278,6 +4861,7 @@
       try {
         localStorage.removeItem(GUEST_PROFILE_KEY);
       } catch (_) {}
+      renderHeaderProfile();
     }
 
     function hasLockedGuestIdentity() {
@@ -4285,9 +4869,37 @@
       return Boolean(profile.guestKey && profile.name);
     }
 
-    function openGuestSelectModal() {
+    function openGuestSelectModal({ switchMode = false } = {}) {
       const modal = document.getElementById('guest-select-modal');
       if (!modal) return;
+      closeProfilePopover();
+
+      guestPickerSwitchMode = Boolean(switchMode && hasLockedGuestIdentity());
+      selectedPickKey = '';
+      const searchEl = document.getElementById('guest-select-search');
+      if (searchEl) searchEl.value = '';
+
+      const closeBtn = document.getElementById('close-guest-select-btn');
+      const eyebrowEl = document.getElementById('guest-select-eyebrow');
+      const titleEl = document.getElementById('guest-select-title');
+      const descEl = document.getElementById('guest-select-desc');
+
+      if (closeBtn) closeBtn.style.display = guestPickerSwitchMode ? 'inline-flex' : 'none';
+      if (guestPickerSwitchMode) {
+        const cur = loadGuestProfile();
+        if (eyebrowEl) eyebrowEl.textContent = 'Switch Device User';
+        if (titleEl) titleEl.textContent = 'Change Your Name';
+        if (descEl) {
+          descEl.innerHTML = `Currently signed in as <strong>${escapeHtml(cur.name)}</strong>. Pick an unclaimed guest below to switch — your previous name will be released for other devices.`;
+        }
+      } else {
+        if (eyebrowEl) eyebrowEl.textContent = 'Welcome to Thanksgiving 2026';
+        if (titleEl) titleEl.textContent = 'Select Your Name';
+        if (descEl) {
+          descEl.innerHTML = 'Choose your name from the <strong>Odoño Family</strong> or <strong>RSVP guest list</strong> to register this phone for tonight’s event &amp; Surprise Drops. Once claimed, your name won’t appear for other devices.';
+        }
+      }
+
       modal.classList.add('is-open');
       document.body.style.overflow = 'hidden';
       renderGuestSelectorList();
@@ -4296,27 +4908,38 @@
     function closeGuestSelectModal() {
       const modal = document.getElementById('guest-select-modal');
       if (!modal) return;
+      guestPickerSwitchMode = false;
       modal.classList.remove('is-open');
       if (!document.getElementById('lucky-drop-modal')?.classList.contains('is-open')) {
         document.body.style.overflow = '';
       }
     }
 
+    document.getElementById('close-guest-select-btn')?.addEventListener('click', () => {
+      if (guestPickerSwitchMode && !guestClaimSubmitting) closeGuestSelectModal();
+    });
+
+    document.getElementById('guest-select-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'guest-select-modal' && guestPickerSwitchMode && !guestClaimSubmitting) {
+        closeGuestSelectModal();
+      }
+    });
+
     function updateGuestSelectButton(availableList) {
       const btn = document.getElementById('guest-select-confirm-btn');
       if (!btn) return;
       if (guestClaimSubmitting) {
         btn.disabled = true;
-        btn.textContent = 'Saving Your Name...';
+        btn.textContent = guestPickerSwitchMode ? 'Switching User...' : 'Saving Your Name...';
         return;
       }
       const picked = availableList.find((g) => g.guestKey === selectedPickKey);
       if (picked) {
         btn.disabled = false;
-        btn.textContent = `Continue as ${picked.name}`;
+        btn.textContent = guestPickerSwitchMode ? `Switch to ${picked.name}` : `Continue as ${picked.name}`;
       } else {
         btn.disabled = true;
-        btn.textContent = 'Select Your Name to Continue';
+        btn.textContent = guestPickerSwitchMode ? 'Select a Guest to Switch' : 'Select Your Name to Continue';
       }
     }
 
@@ -4445,6 +5068,8 @@
       }
 
       const myDeviceId = getOrCreateDeviceId();
+      const prevProfile = loadGuestProfile();
+      const wasSwitch = guestPickerSwitchMode;
       guestClaimSubmitting = true;
       updateGuestSelectButton([guest]);
 
@@ -4462,6 +5087,13 @@
           const existing = existingClaims[guest.guestKey];
           if (existing && existing.deviceId && existing.deviceId !== myDeviceId) {
             return { ok: false, alreadyTaken: true };
+          }
+
+          if (prevProfile.guestKey && prevProfile.guestKey !== guest.guestKey) {
+            const prevClaim = existingClaims[prevProfile.guestKey];
+            if (prevClaim && (!prevClaim.deviceId || prevClaim.deviceId === myDeviceId)) {
+              delete existingClaims[prevProfile.guestKey];
+            }
           }
 
           existingClaims[guest.guestKey] = {
@@ -4492,7 +5124,9 @@
           });
           selectedPickKey = '';
           closeGuestSelectModal();
-          showToast(`Welcome, ${guest.name}! Your name is saved on this device.`);
+          showToast(wasSwitch
+            ? `Switched to ${guest.name}!`
+            : `Welcome, ${guest.name}! Your name is saved on this device.`);
           if (liveDropData && liveDropData.status === 'active') {
             renderLuckyDropModal(liveDropData);
           }
@@ -4530,7 +5164,7 @@
           const record = liveGuestClaims[profile.guestKey];
           if (!record || (record.deviceId && profile.deviceId && record.deviceId !== profile.deviceId)) {
             clearGuestProfile();
-            openGuestSelectModal();
+            openGuestSelectModal({ switchMode: false });
             return;
           }
         }
@@ -4550,7 +5184,7 @@
 
     function initGuestGate() {
       if (!hasLockedGuestIdentity()) {
-        openGuestSelectModal();
+        openGuestSelectModal({ switchMode: false });
       }
     }
 
@@ -4921,6 +5555,7 @@
 
     // ---------- Initial Boot ----------
     syncAdminLinks();
+    renderHeaderProfile();
     initGuestGate();
     updateCountdownAndProgram();
     setInterval(updateCountdownAndProgram, 1000);
