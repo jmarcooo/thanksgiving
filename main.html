@@ -3121,7 +3121,7 @@
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#program" data-nav-link="program" class="is-current" aria-current="page">Program</a>
         <a href="#gallery" data-nav-link="gallery">Gallery</a>
-        <a href="#ranking" data-nav-link="ranking">Ranking</a>
+        <a href="#attendees" data-nav-link="attendees">Attendees</a>
         <a href="#info" data-nav-link="info">Info</a>
       </nav>
 
@@ -3217,44 +3217,13 @@
       </div>
     </section>
 
-    <!-- Scrolling Attendees Portrait Carousel (3x4 Cards · 2x3 Portrait Template) -->
-    <section id="attendees-strip" class="attendees-strip" aria-label="Celebrating guests">
-      <div class="container">
-        <div class="attendees-head">
-          <div>
-            <p class="section-eyebrow">Tonight’s Guestbook · <span id="carousel-attendee-count">0</span> Attending</p>
-            <h2 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Meet the Attendees</h2>
-          </div>
-          <div class="attendees-controls">
-            <a href="#info" data-open-info-tab="guests" class="btn btn-secondary" style="padding:7px 13px;font-size:12px">
-              <span>Full List</span>
-            </a>
-            <button type="button" id="carousel-prev-btn" class="carousel-arrow-btn" aria-label="Scroll attendees left">
-              <span class="material-symbols-outlined" style="font-size:19px">chevron_left</span>
-            </button>
-            <button type="button" id="carousel-next-btn" class="carousel-arrow-btn" aria-label="Scroll attendees right">
-              <span class="material-symbols-outlined" style="font-size:19px">chevron_right</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="attendees-carousel" class="attendees-carousel">
-        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:70%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:52%;margin:0 auto"></div></div></div>
-        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:65%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:48%;margin:0 auto"></div></div></div>
-        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:72%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:55%;margin:0 auto"></div></div></div>
-        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:68%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:50%;margin:0 auto"></div></div></div>
-        <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:64%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:54%;margin:0 auto"></div></div></div>
-      </div>
-    </section>
-
-    <!-- Section 1: Program & Games -->
+    <!-- Section 1: Program, Games & Rankings -->
     <section id="program" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-eyebrow">Order of the Evening</p>
-            <h2 class="section-title">Program &amp; Games</h2>
+            <h2 class="section-title">Program, Games &amp; Rankings</h2>
           </div>
           <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
         </div>
@@ -3266,8 +3235,12 @@
           </button>
           <button type="button" class="info-tab-btn" data-program-tab="games" role="tab" aria-selected="false">
             <span class="material-symbols-outlined" style="font-size:18px">sports_esports</span>
-            <span>Games Lineup</span>
+            <span>Games</span>
             <span class="info-tab-count" id="program-games-tab-count">0/8</span>
+          </button>
+          <button type="button" class="info-tab-btn" data-program-tab="rankings" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:18px">leaderboard</span>
+            <span>Rankings</span>
           </button>
         </div>
 
@@ -3392,6 +3365,25 @@
           </div>
         </div>
         </div>
+
+        <!-- Program Sub-Tab 3: Game Rankings & Team Standings -->
+        <div id="program-panel-rankings" class="info-panel" role="tabpanel">
+        <div id="ranking" class="program-subblock">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Standings &amp; Team Colors</p>
+              <h3 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Game Rankings</h3>
+              <p class="section-desc">Live team points and standings paired with each family circle's assigned dress code color for the evening.</p>
+            </div>
+            <span class="stat-chip">
+              <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">emoji_events</span>
+              <span>Leader: <strong id="hub-leader-label">—</strong></span>
+            </span>
+          </div>
+
+          <div class="scoreboard-list" id="hub-scoreboard-list"></div>
+        </div>
+        </div>
       </div>
     </section>
     </div>
@@ -3461,28 +3453,63 @@
     </section>
     </div>
 
-    <!-- APP VIEW 3: Game Ranking & Family Circle Scores -->
-    <div class="app-view" data-app-view="ranking">
-    <section id="ranking" class="section">
-      <div class="container">
-        <div class="section-head">
+    <!-- APP VIEW 3: Dedicated Attendees (Continuous 3x4 Carousel + Family Circle Directory) -->
+    <div class="app-view" data-app-view="attendees">
+    <section id="attendees" class="section" style="padding-bottom:12px">
+      <!-- Scrolling Attendees Portrait Carousel (3x4 Cards · 2x3 Portrait Template) -->
+      <div id="attendees-strip" class="attendees-strip" style="padding:0 0 22px;background:transparent;border-bottom:1px solid var(--border)" aria-label="Celebrating guests">
+        <div class="container">
+          <div class="attendees-head">
+            <div>
+              <p class="section-eyebrow">Tonight’s Guestbook · <span id="carousel-attendee-count">0</span> Attending</p>
+              <h2 class="section-title">Meet the Attendees</h2>
+            </div>
+            <div class="attendees-controls">
+              <button type="button" id="carousel-prev-btn" class="carousel-arrow-btn" aria-label="Scroll attendees left">
+                <span class="material-symbols-outlined" style="font-size:19px">chevron_left</span>
+              </button>
+              <button type="button" id="carousel-next-btn" class="carousel-arrow-btn" aria-label="Scroll attendees right">
+                <span class="material-symbols-outlined" style="font-size:19px">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="attendees-carousel" class="attendees-carousel">
+          <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:70%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:52%;margin:0 auto"></div></div></div>
+          <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:65%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:48%;margin:0 auto"></div></div></div>
+          <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:72%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:55%;margin:0 auto"></div></div></div>
+          <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:68%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:50%;margin:0 auto"></div></div></div>
+          <div class="attendee-card"><div class="attendee-skeleton-media"></div><div class="attendee-card-info"><div class="photo-skeleton-line" style="width:64%;margin:0 auto 5px"></div><div class="photo-skeleton-line" style="width:54%;margin:0 auto"></div></div></div>
+        </div>
+      </div>
+
+      <!-- Full Attendee Directory Filtered by Family Circle -->
+      <div class="container" id="attendees-directory" style="padding-top:22px">
+        <div class="section-head" style="margin-bottom:14px">
           <div>
-            <p class="section-eyebrow">Standings &amp; Team Colors</p>
-            <h2 class="section-title">Game Ranking</h2>
-            <p class="section-desc">Live team points and standings paired with each family circle's assigned dress code color for the evening.</p>
+            <p class="section-eyebrow">Directory by Family Circle</p>
+            <h3 class="section-title" style="font-size:clamp(20px,3vw,26px)">Guest List</h3>
           </div>
           <span class="stat-chip">
-            <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">emoji_events</span>
-            <span>Leader: <strong id="hub-leader-label">—</strong></span>
+            <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">groups</span>
+            <span><strong id="hub-guest-count">0</strong> Confirmed</span>
           </span>
         </div>
 
-        <div class="scoreboard-list" id="hub-scoreboard-list"></div>
+        <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
+
+        <div class="guest-grid" id="hub-guest-list">
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+        </div>
       </div>
     </section>
     </div>
 
-    <!-- APP VIEW 4: Info (Venue & Essentials + Potluck Feast + Attending Guests) -->
+    <!-- APP VIEW 4: Info (Venue & Essentials + Potluck Feast) -->
     <div class="app-view" data-app-view="info">
     <section id="info" class="section section--tinted">
       <div class="container">
@@ -3490,7 +3517,7 @@
           <div>
             <p class="section-eyebrow">Event Essentials</p>
             <h2 class="section-title">Event Info</h2>
-            <p class="section-desc">Venue directions, gate &amp; parking notes, tonight’s potluck feast menu, and the confirmed guest directory.</p>
+            <p class="section-desc">Venue directions, gate &amp; parking notes, and tonight’s potluck feast menu.</p>
           </div>
         </div>
 
@@ -3503,11 +3530,6 @@
             <span class="material-symbols-outlined" style="font-size:18px">restaurant_menu</span>
             <span>Potluck Feast</span>
             <span class="info-tab-count" id="feast-dish-count">0</span>
-          </button>
-          <button type="button" class="info-tab-btn" data-info-tab="guests" role="tab" aria-selected="false">
-            <span class="material-symbols-outlined" style="font-size:18px">group</span>
-            <span>Guests</span>
-            <span class="info-tab-count" id="hub-guest-count">0</span>
           </button>
         </div>
 
@@ -3601,18 +3623,6 @@
           </div>
         </div>
 
-        <!-- Info Tab 3: Attending Guests -->
-        <div id="info-panel-guests" class="info-panel" role="tabpanel">
-          <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
-
-          <div class="guest-grid" id="hub-guest-list">
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-          </div>
-        </div>
-
         <!-- Compact App Footer (Inside Info View · Preserves 10-tap Admin Unlock) -->
         <footer class="shell-app-footer">
           <div class="footer-inner">
@@ -3634,7 +3644,7 @@
     </div>
   </main>
 
-  <!-- Mobile Bottom Action Bar: Program · Gallery · CAMERA · Ranking · Info -->
+  <!-- Mobile Bottom Action Bar: Program · Gallery · CAMERA · Attendees · Info -->
   <nav class="mobile-bar" aria-label="Mobile quick navigation">
     <a href="#program" data-nav-link="program" class="is-current">
       <span class="material-symbols-outlined">schedule</span>
@@ -3649,9 +3659,9 @@
         <span class="material-symbols-outlined">photo_camera</span>
       </button>
     </div>
-    <a href="#ranking" data-nav-link="ranking">
-      <span class="material-symbols-outlined">leaderboard</span>
-      <span>Ranking</span>
+    <a href="#attendees" data-nav-link="attendees">
+      <span class="material-symbols-outlined">groups</span>
+      <span>Attendees</span>
     </a>
     <a href="#info" data-nav-link="info">
       <span class="material-symbols-outlined">info</span>
@@ -4615,9 +4625,9 @@
       renderGuests();
     });
 
-    // ---------- Program Sub-Tabs (Schedule · Games Lineup) ----------
+    // ---------- Program Sub-Tabs (Schedule · Games · Rankings) ----------
     function setActiveProgramTab(tabName) {
-      const target = tabName === 'games' ? 'games' : 'schedule';
+      const target = (tabName === 'games' || tabName === 'rankings') ? tabName : 'schedule';
       document.querySelectorAll('#program-tabs .info-tab-btn').forEach((btn) => {
         const active = btn.getAttribute('data-program-tab') === target;
         btn.classList.toggle('is-active', active);
@@ -5921,8 +5931,8 @@
       }
     });
 
-    // ---------- PWA App-View Router (Program · Gallery · Ranking · Info) ----------
-    const VALID_APP_VIEWS = new Set(['program', 'gallery', 'ranking', 'info']);
+    // ---------- App-Shell View Router (Program · Gallery · Attendees · Info) ----------
+    const VALID_APP_VIEWS = new Set(['program', 'gallery', 'attendees', 'info']);
     let activeAppView = 'program';
 
     function setActiveAppView(viewName, { updateHash = true, scrollTop = true } = {}) {
@@ -5955,7 +5965,7 @@
         window.scrollTo({ top: 0, behavior: changed ? 'auto' : 'smooth' });
       }
 
-      if (target === 'program') {
+      if (target === 'attendees') {
         requestAnimationFrame(() => {
           const track = document.getElementById('attendees-carousel');
           if (track) {
@@ -5971,6 +5981,11 @@
       if (rawHash === 'program-games') {
         setActiveAppView('program', { updateHash: false, scrollTop: true });
         setActiveProgramTab('games');
+        return;
+      }
+      if (rawHash === 'ranking' || rawHash === 'rankings') {
+        setActiveAppView('program', { updateHash: false, scrollTop: true });
+        setActiveProgramTab('rankings');
         return;
       }
       if (VALID_APP_VIEWS.has(rawHash)) {
