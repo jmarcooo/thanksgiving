@@ -1131,20 +1131,21 @@
       color: var(--primary-accent);
     }
 
-    /* ---------- Mobile Bottom Bar ---------- */
+    /* ---------- Mobile Bottom Action Bar (Program · Gallery · CAMERA · Ranking · Info) ---------- */
     .mobile-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 45;
-      background: rgba(251, 249, 245, 0.96);
+      background: rgba(251, 249, 245, 0.97);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       display: grid;
       grid-template-columns: repeat(5, 1fr);
+      align-items: center;
       gap: 4px;
     }
 
@@ -1168,6 +1169,285 @@
     .mobile-bar a.is-current {
       background: var(--primary-soft);
       color: var(--primary-accent);
+    }
+
+    .mobile-cam-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .mobile-cam-btn {
+      width: 54px;
+      height: 54px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #800e13 0%, #5b0006 100%);
+      color: #fff;
+      border: 4px solid var(--bg);
+      box-shadow: 0 8px 20px rgba(91, 0, 6, 0.34);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .mobile-cam-btn .material-symbols-outlined {
+      font-size: 26px;
+    }
+
+    .mobile-cam-btn:active {
+      transform: scale(0.93);
+    }
+
+    .header-cam-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .header-cam-btn:hover {
+      background: var(--primary);
+    }
+
+    .header-cam-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ---------- Program Sub-Block (Games inside Program) ---------- */
+    .program-subblock {
+      margin-top: 44px;
+      padding-top: 36px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    /* ---------- Info Segmented Tabs (Venue · Feast · Guests) ---------- */
+    .info-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 22px;
+      scrollbar-width: none;
+    }
+
+    .info-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .info-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-mid);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .info-tab-btn:hover {
+      background: var(--surface-high);
+      color: var(--ink);
+    }
+
+    .info-tab-btn.is-active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-tab-count {
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .info-tab-btn.is-active .info-tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .info-panel {
+      display: none;
+    }
+
+    .info-panel.is-active {
+      display: block;
+    }
+
+    /* ---------- Live Gallery Video Badge & Camera Modal ---------- */
+    .photo-media-wrap {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-mid);
+    }
+
+    .photo-video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(28, 25, 23, 0.78);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .photo-live-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(128, 14, 19, 0.9);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .camera-card {
+      text-align: left;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-color: var(--border-strong);
+      padding: 24px 22px 22px;
+    }
+
+    .camera-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .camera-opt-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-lowest);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 110ms ease;
+    }
+
+    .camera-opt-btn .material-symbols-outlined {
+      font-size: 28px;
+      color: var(--primary-accent);
+    }
+
+    .camera-opt-btn--primary {
+      background: linear-gradient(135deg, #800e13 0%, #5b0006 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .camera-opt-btn--primary .material-symbols-outlined {
+      color: #fff;
+    }
+
+    .camera-opt-btn--wide {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      padding: 13px 16px;
+      background: var(--surface-low);
+    }
+
+    .camera-opt-btn--wide .material-symbols-outlined {
+      font-size: 21px;
+      color: var(--secondary);
+    }
+
+    .camera-opt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .camera-preview-box {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #1c1917;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      max-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-preview-box img,
+    .camera-preview-box video {
+      max-width: 100%;
+      max-height: 280px;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+
+    .camera-file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .camera-upload-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-mid);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .camera-upload-bar-fill {
+      height: 100%;
+      width: 45%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--primary-accent), #b97517);
+      animation: cameraIndeterminate 1.2s ease-in-out infinite;
+    }
+
+    @keyframes cameraIndeterminate {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
     }
 
     /* ---------- Lightbox & Toast ---------- */
@@ -1212,6 +1492,17 @@
       width: auto;
       max-width: 100%;
       border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lightbox-video-frame {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 16 / 10;
+      max-height: 68vh;
+      border: 0;
+      border-radius: 14px;
+      background: #000;
       box-shadow: var(--shadow-lg);
     }
 
@@ -1270,7 +1561,7 @@
       bottom: 80px;
       left: 50%;
       transform: translate(-50%, 10px);
-      z-index: 80;
+      z-index: 110;
       padding: 10px 18px;
       border-radius: var(--radius-pill);
       background: var(--inverse);
@@ -1780,14 +2071,16 @@
 
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#program" data-nav-link="program">Program</a>
-        <a href="#games" data-nav-link="games">Games</a>
-        <a href="#scoreboard" data-nav-link="scoreboard">Scoreboard</a>
-        <a href="#feast" data-nav-link="feast">Feast</a>
-        <a href="#guests" data-nav-link="guests">Guests</a>
-        <a href="#venue" data-nav-link="venue">Venue</a>
+        <a href="#gallery" data-nav-link="gallery">Gallery</a>
+        <a href="#ranking" data-nav-link="ranking">Ranking</a>
+        <a href="#info" data-nav-link="info">Info</a>
       </nav>
 
       <div class="header-actions">
+        <button type="button" id="header-camera-btn" class="header-cam-btn">
+          <span class="material-symbols-outlined" style="font-size:17px">photo_camera</span>
+          <span>Share Moment</span>
+        </button>
         <a id="header-admin-games-link" href="./admin.html" class="admin-manage-link">
           <span class="material-symbols-outlined" style="font-size:16px">admin_panel_settings</span>
           <span>Admin Hub</span>
@@ -1808,7 +2101,7 @@
           <p class="hero-kicker">Event Day &amp; Games Companion</p>
           <h1>The 5th Annual Year-End Thanksgiving</h1>
           <p class="hero-lead">
-            RSVPs are officially in and the table is set. Follow the evening's schedule, track all 8 family circle games and live scores, and browse tonight's potluck spread.
+            Follow tonight’s program and family circle games, share live photos and videos straight to our gallery, track live game rankings, and check event info anytime.
           </p>
 
           <div class="hero-meta-row">
@@ -1816,20 +2109,20 @@
               <span class="material-symbols-outlined">event</span>
               <span>Wednesday, Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
             </span>
-            <a href="#venue" class="hero-meta-item">
+            <a href="#info" class="hero-meta-item">
               <span class="material-symbols-outlined">pin_drop</span>
               <span>Casa Miani San Jose Village, Alabang</span>
             </a>
           </div>
 
           <div class="hero-cta-row">
-            <a href="#games" class="btn btn-primary">
-              <span class="material-symbols-outlined" style="font-size:19px">casino</span>
-              <span>Games &amp; Scoreboard</span>
-            </a>
+            <button type="button" id="hero-camera-btn" class="btn btn-primary">
+              <span class="material-symbols-outlined" style="font-size:19px">photo_camera</span>
+              <span>Snap &amp; Share Moment</span>
+            </button>
             <a href="#program" class="btn btn-secondary">
               <span class="material-symbols-outlined" style="font-size:19px">schedule</span>
-              <span>Event Schedule</span>
+              <span>Program &amp; Games</span>
             </a>
           </div>
 
@@ -1855,14 +2148,14 @@
       </div>
     </section>
 
-    <!-- Section 1: Event Program -->
+    <!-- Section 1: Program & Games -->
     <section id="program" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-eyebrow">Order of the Evening</p>
-            <h2 class="section-title">Event Program</h2>
-            <p class="section-desc">Seven highlights from early arrival to the after-party — including two full rounds of Family Circle Games.</p>
+            <h2 class="section-title">Program &amp; Games</h2>
+            <p class="section-desc">Seven highlights from early arrival to the after-party — plus the full lineup of Family Circle Games below.</p>
           </div>
           <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
         </div>
@@ -1896,7 +2189,7 @@
               <span class="timeline-step">Part 03</span>
             </div>
             <div class="timeline-body">
-              <h3>Family Circle Games <a href="#games" class="tag-chip tag-chip--crimson">Round 1</a></h3>
+              <h3>Family Circle Games <a href="#program-games" class="tag-chip tag-chip--crimson">Round 1</a></h3>
               <p>The first 4 family circles take the floor to host their games — lighthearted challenges, laughs, and friendly competition.</p>
             </div>
           </article>
@@ -1907,7 +2200,7 @@
               <span class="timeline-step">Part 04</span>
             </div>
             <div class="timeline-body">
-              <h3>The Potluck Feast <a href="#feast" class="tag-chip tag-chip--olive">Dinner</a></h3>
+              <h3>The Potluck Feast <a href="#info" data-open-info-tab="feast" class="tag-chip tag-chip--olive">Menu</a></h3>
               <p>Gather for a Thanksgiving blessing and dig into everyone's home-cooked favorites, sides, salads, and sweet treats.</p>
             </div>
           </article>
@@ -1918,7 +2211,7 @@
               <span class="timeline-step">Part 05</span>
             </div>
             <div class="timeline-body">
-              <h3>Family Circle Games <a href="#games" class="tag-chip tag-chip--crimson">Round 2</a></h3>
+              <h3>Family Circle Games <a href="#program-games" class="tag-chip tag-chip--crimson">Round 2</a></h3>
               <p>The remaining 4 family circles bring the energy back up with the second wave of group games and surprises.</p>
             </div>
           </article>
@@ -1945,57 +2238,89 @@
             </div>
           </article>
         </div>
+
+        <!-- Games Lineup inside Program -->
+        <div id="program-games" class="program-subblock">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Friendly Competition</p>
+              <h3 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Games &amp; Activities Lineup</h3>
+              <p class="section-desc">Each of our 8 family circles hosts a game across Round 1 and Round 2. Follow what's up next and see who took each crown.</p>
+            </div>
+            <div class="games-summary-bar">
+              <span class="stat-chip">
+                <span class="material-symbols-outlined" style="font-size:17px;color:var(--secondary)">task_alt</span>
+                <span>Completed: <strong id="hub-games-progress">0 / 8</strong></span>
+              </span>
+              <a id="section-admin-games-link" href="./admin.html" class="admin-manage-link">
+                <span class="material-symbols-outlined" style="font-size:16px">edit_note</span>
+                <span>Open Admin Hub</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-row" id="hub-round-filters" role="tablist" aria-label="Filter games by round">
+            <button type="button" class="pill-btn is-selected" data-round="All" aria-selected="true">All Games</button>
+            <button type="button" class="pill-btn" data-round="Round 1" aria-selected="false">Round 1 · 4:30 PM</button>
+            <button type="button" class="pill-btn" data-round="Round 2" aria-selected="false">Round 2 · 7:30 PM</button>
+            <button type="button" class="pill-btn" data-round="Bonus" aria-selected="false">Bonus</button>
+          </div>
+
+          <div class="games-grid" id="hub-games-list"></div>
+
+          <div id="hub-drop-winners-wrap" class="drop-winners-strip">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="material-symbols-outlined" style="color:var(--primary-accent);font-size:20px">redeem</span>
+              <h3 style="margin:0;font-family:var(--font-serif);font-size:18px;color:var(--primary)">Recent Surprise Drop Winners</h3>
+            </div>
+            <div id="hub-drop-winners-list" class="drop-winners-chips"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Section 2: Games & Activities Lineup -->
-    <section id="games" class="section section--tinted">
+    <!-- Section 2: Gallery (2026 Live Moments + Past Memories) -->
+    <section id="gallery" class="section section--tinted">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-eyebrow">Friendly Competition</p>
-            <h2 class="section-title">Games &amp; Activities Lineup</h2>
-            <p class="section-desc">Each of our 8 family circles hosts a game across Round 1 and Round 2. Follow what's up next and see who took each crown.</p>
+            <p class="section-eyebrow">Live Moments &amp; Archive</p>
+            <h2 class="section-title">Photo &amp; Video Gallery</h2>
+            <p class="section-desc">Photos and videos captured tonight appear here in real time alongside our 2022–2025 Thanksgiving memories.</p>
           </div>
           <div class="games-summary-bar">
-            <span class="stat-chip">
-              <span class="material-symbols-outlined" style="font-size:17px;color:var(--secondary)">task_alt</span>
-              <span>Completed: <strong id="hub-games-progress">0 / 8</strong></span>
-            </span>
-            <a id="section-admin-games-link" href="./admin.html" class="admin-manage-link">
-              <span class="material-symbols-outlined" style="font-size:16px">edit_note</span>
-              <span>Open Admin Hub</span>
+            <button type="button" id="gallery-camera-btn" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
+              <span>Add Photo / Video</span>
+            </button>
+            <a href="https://drive.google.com/drive/folders/1vhFFcmZaNJy95E2wjMDGrHoDYJGE5tv6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:9px 14px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">folder_shared</span>
+              <span>Drive Album</span>
             </a>
           </div>
         </div>
 
-        <div class="filter-row" id="hub-round-filters" role="tablist" aria-label="Filter games by round">
-          <button type="button" class="pill-btn is-selected" data-round="All" aria-selected="true">All Games</button>
-          <button type="button" class="pill-btn" data-round="Round 1" aria-selected="false">Round 1 · 4:30 PM</button>
-          <button type="button" class="pill-btn" data-round="Round 2" aria-selected="false">Round 2 · 7:30 PM</button>
-          <button type="button" class="pill-btn" data-round="Bonus" aria-selected="false">Bonus</button>
+        <div class="filter-row" id="hub-photo-filters" role="tablist" aria-label="Filter gallery by year">
+          <button type="button" class="pill-btn is-selected" data-year="All" aria-selected="true">All Photos</button>
+          <button type="button" class="pill-btn" data-year="2026" aria-selected="false">2026 Live (<span id="gallery-live-count">0</span>)</button>
+          <button type="button" class="pill-btn" data-year="2025" aria-selected="false">2025</button>
+          <button type="button" class="pill-btn" data-year="2024" aria-selected="false">2024</button>
+          <button type="button" class="pill-btn" data-year="2023" aria-selected="false">2023</button>
+          <button type="button" class="pill-btn" data-year="2022" aria-selected="false">2022</button>
         </div>
 
-        <div class="games-grid" id="hub-games-list"></div>
-
-        <div id="hub-drop-winners-wrap" class="drop-winners-strip">
-          <div style="display:flex;align-items:center;gap:8px">
-            <span class="material-symbols-outlined" style="color:var(--primary-accent);font-size:20px">redeem</span>
-            <h3 style="margin:0;font-family:var(--font-serif);font-size:18px;color:var(--primary)">Recent Surprise Drop Winners</h3>
-          </div>
-          <div id="hub-drop-winners-list" class="drop-winners-chips"></div>
-        </div>
+        <div class="photo-grid" id="hub-photo-grid"></div>
       </div>
     </section>
 
-    <!-- Section 3: Live Scoreboard & Family Dress Code -->
-    <section id="scoreboard" class="section">
+    <!-- Section 3: Game Ranking & Family Circle Scores -->
+    <section id="ranking" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-eyebrow">Standings &amp; Team Colors</p>
-            <h2 class="section-title">Family Circle Scoreboard</h2>
-            <p class="section-desc">Live team points paired with each family circle's assigned dress code color for the evening.</p>
+            <h2 class="section-title">Game Ranking</h2>
+            <p class="section-desc">Live team points and standings paired with each family circle's assigned dress code color for the evening.</p>
           </div>
           <span class="stat-chip">
             <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">emoji_events</span>
@@ -2007,164 +2332,133 @@
       </div>
     </section>
 
-    <!-- Section 4: The Potluck Feast (Live Firestore) -->
-    <section id="feast" class="section section--tinted">
+    <!-- Section 4: Info (Venue & Essentials + Potluck Feast + Attending Guests) -->
+    <section id="info" class="section section--tinted">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-eyebrow">Shared Table · 6:00 PM</p>
-            <h2 class="section-title">The Potluck Feast</h2>
-            <p class="section-desc">Every home-cooked favorite, side dish, dessert, and drink signed up for tonight's celebration.</p>
-          </div>
-          <span class="stat-chip">
-            <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">restaurant_menu</span>
-            <span><strong id="feast-dish-count">0</strong> Dishes &amp; Drinks</span>
-          </span>
-        </div>
-
-        <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
-          <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
-          <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
-          <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
-          <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
-          <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
-          <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
-          <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
-        </div>
-
-        <div class="cards-grid" id="feast-list">
-          <div class="skeleton-box"></div>
-          <div class="skeleton-box"></div>
-          <div class="skeleton-box"></div>
-          <div class="skeleton-box"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 5: Attending Guests (Live Firestore) -->
-    <section id="guests" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-eyebrow">Final Headcount</p>
-            <h2 class="section-title">Who's Celebrating With Us</h2>
-            <p class="section-desc">Confirmed family members and friends joining our 5th annual gathering, grouped by family circle.</p>
-          </div>
-          <span class="stat-chip">
-            <span class="material-symbols-outlined" style="font-size:17px;color:var(--secondary)">group</span>
-            <span><strong id="hub-guest-count">0</strong> Attending</span>
-          </span>
-        </div>
-
-        <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
-
-        <div class="guest-grid" id="hub-guest-list">
-          <div class="skeleton-box"></div>
-          <div class="skeleton-box"></div>
-          <div class="skeleton-box"></div>
-          <div class="skeleton-box"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 6: Through the Years -->
-    <section id="memories" class="section section--tinted">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-eyebrow">2022 – 2025 Archive</p>
-            <h2 class="section-title">Memories Through the Years</h2>
-            <p class="section-desc">Tap any photo to open full-screen moments from our first four Thanksgiving celebrations.</p>
+            <p class="section-eyebrow">Event Essentials</p>
+            <h2 class="section-title">Event Info</h2>
+            <p class="section-desc">Venue directions, gate &amp; parking notes, tonight’s potluck feast menu, and the confirmed guest directory.</p>
           </div>
         </div>
 
-        <div class="filter-row" id="hub-photo-filters" role="tablist" aria-label="Filter photos by year">
-          <button type="button" class="pill-btn is-selected" data-year="All" aria-selected="true">All Years</button>
-          <button type="button" class="pill-btn" data-year="2025" aria-selected="false">2025</button>
-          <button type="button" class="pill-btn" data-year="2024" aria-selected="false">2024</button>
-          <button type="button" class="pill-btn" data-year="2023" aria-selected="false">2023</button>
-          <button type="button" class="pill-btn" data-year="2022" aria-selected="false">2022</button>
+        <div class="info-tabs" id="info-tabs" role="tablist" aria-label="Event info sections">
+          <button type="button" class="info-tab-btn is-active" data-info-tab="venue" role="tab" aria-selected="true">
+            <span class="material-symbols-outlined" style="font-size:18px">pin_drop</span>
+            <span>Venue &amp; Notes</span>
+          </button>
+          <button type="button" class="info-tab-btn" data-info-tab="feast" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:18px">restaurant_menu</span>
+            <span>Potluck Feast</span>
+            <span class="info-tab-count" id="feast-dish-count">0</span>
+          </button>
+          <button type="button" class="info-tab-btn" data-info-tab="guests" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:18px">group</span>
+            <span>Guests</span>
+            <span class="info-tab-count" id="hub-guest-count">0</span>
+          </button>
         </div>
 
-        <div class="photo-grid" id="hub-photo-grid"></div>
-      </div>
-    </section>
-
-    <!-- Section 7: Venue & Essentials -->
-    <section id="venue" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-eyebrow">Getting There</p>
-            <h2 class="section-title">Venue &amp; Day-Of Essentials</h2>
-            <p class="section-desc">Everything you need for smooth arrival at Casa Miani San Jose Village.</p>
-          </div>
-        </div>
-
-        <div class="venue-grid">
-          <div class="venue-map-card">
-            <div>
-              <span class="section-eyebrow" style="margin-bottom:2px;display:block">Pinned Venue</span>
-              <h3 style="margin:0;font-family:var(--font-serif);font-size:21px;color:var(--primary)">Casa Miani San Jose Village</h3>
-              <p style="margin:2px 0 0;font-size:14px;color:var(--ink-muted)">203 St. Jude, San Jose Village, Alabang, Muntinlupa</p>
-            </div>
-            <div class="venue-map-frame">
-              <iframe
-                title="Map to Casa Miani San Jose Village"
-                src="https://www.google.com/maps?q=Casa+Miani+San+Jose,+Alabang,+Muntinlupa&amp;ll=14.4290643,121.0339579&amp;z=18&amp;output=embed"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                allowfullscreen>
-              </iframe>
-            </div>
-            <div class="venue-actions">
-              <a href="https://maps.app.goo.gl/5Lk1ShaLJLyN8AVNA" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                <span class="material-symbols-outlined" style="font-size:18px">directions</span>
-                <span>Google Maps</span>
-              </a>
-              <a href="https://waze.com/ul?ll=14.4290643,121.0339579&amp;navigate=yes" target="_blank" rel="noopener noreferrer" class="btn btn-olive">
-                <span class="material-symbols-outlined" style="font-size:18px">navigation</span>
-                <span>Waze</span>
-              </a>
-              <button type="button" id="hub-copy-address-btn" class="btn btn-secondary">
-                <span class="material-symbols-outlined" style="font-size:17px">content_copy</span>
-                <span>Copy Address</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="notes-stack">
-            <div class="note-card">
-              <span class="note-icon"><span class="material-symbols-outlined">badge</span></span>
+        <!-- Info Tab 1: Venue & Essentials -->
+        <div id="info-panel-venue" class="info-panel is-active" role="tabpanel">
+          <div class="venue-grid">
+            <div class="venue-map-card">
               <div>
-                <h3>Village Gate Pass</h3>
-                <p>At the San Jose Village main gate, tell the guards you are for <strong>Odoño Residence (31 St. Anthony Street)</strong>. Please bring a valid ID for entry.</p>
+                <span class="section-eyebrow" style="margin-bottom:2px;display:block">Pinned Venue</span>
+                <h3 style="margin:0;font-family:var(--font-serif);font-size:21px;color:var(--primary)">Casa Miani San Jose Village</h3>
+                <p style="margin:2px 0 0;font-size:14px;color:var(--ink-muted)">203 St. Jude, San Jose Village, Alabang, Muntinlupa</p>
+              </div>
+              <div class="venue-map-frame">
+                <iframe
+                  title="Map to Casa Miani San Jose Village"
+                  src="https://www.google.com/maps?q=Casa+Miani+San+Jose,+Alabang,+Muntinlupa&amp;ll=14.4290643,121.0339579&amp;z=18&amp;output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div class="venue-actions">
+                <a href="https://maps.app.goo.gl/5Lk1ShaLJLyN8AVNA" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                  <span class="material-symbols-outlined" style="font-size:18px">directions</span>
+                  <span>Google Maps</span>
+                </a>
+                <a href="https://waze.com/ul?ll=14.4290643,121.0339579&amp;navigate=yes" target="_blank" rel="noopener noreferrer" class="btn btn-olive">
+                  <span class="material-symbols-outlined" style="font-size:18px">navigation</span>
+                  <span>Waze</span>
+                </a>
+                <button type="button" id="hub-copy-address-btn" class="btn btn-secondary">
+                  <span class="material-symbols-outlined" style="font-size:17px">content_copy</span>
+                  <span>Copy Address</span>
+                </button>
               </div>
             </div>
 
-            <div class="note-card">
-              <span class="note-icon note-icon--olive"><span class="material-symbols-outlined">local_parking</span></span>
-              <div>
-                <h3>Parking Guide</h3>
-                <p>Parking is available for guests at the venue, with additional safe street parking along the right side of St. Jude Street.</p>
+            <div class="notes-stack">
+              <div class="note-card">
+                <span class="note-icon"><span class="material-symbols-outlined">badge</span></span>
+                <div>
+                  <h3>Village Gate Pass</h3>
+                  <p>At the San Jose Village main gate, tell the guards you are for <strong>Odoño Residence (31 St. Anthony Street)</strong>. Please bring a valid ID for entry.</p>
+                </div>
               </div>
-            </div>
 
-            <div class="note-card">
-              <span class="note-icon"><span class="material-symbols-outlined">pets</span></span>
-              <div>
-                <h3>Venue Pet Policy</h3>
-                <p>Dogs and pets are not permitted inside Casa Miani San Jose Village. Please leave furry companions comfortably at home.</p>
+              <div class="note-card">
+                <span class="note-icon note-icon--olive"><span class="material-symbols-outlined">local_parking</span></span>
+                <div>
+                  <h3>Parking Guide</h3>
+                  <p>Parking is available for guests at the venue, with additional safe street parking along the right side of St. Jude Street.</p>
+                </div>
               </div>
-            </div>
 
-            <div class="note-card">
-              <span class="note-icon note-icon--olive"><span class="material-symbols-outlined">nightlife</span></span>
-              <div>
-                <h3>10:00 PM After-Party</h3>
-                <p>Not ready to head home after the program? Continue the drinks and conversations at <strong>31 St. Anthony Street</strong>.</p>
+              <div class="note-card">
+                <span class="note-icon"><span class="material-symbols-outlined">pets</span></span>
+                <div>
+                  <h3>Venue Pet Policy</h3>
+                  <p>Dogs and pets are not permitted inside Casa Miani San Jose Village. Please leave furry companions comfortably at home.</p>
+                </div>
+              </div>
+
+              <div class="note-card">
+                <span class="note-icon note-icon--olive"><span class="material-symbols-outlined">nightlife</span></span>
+                <div>
+                  <h3>10:00 PM After-Party</h3>
+                  <p>Not ready to head home after the program? Continue the drinks and conversations at <strong>31 St. Anthony Street</strong>.</p>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Info Tab 2: Potluck Feast -->
+        <div id="info-panel-feast" class="info-panel" role="tabpanel">
+          <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
+            <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
+            <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
+            <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
+            <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
+            <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
+            <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
+            <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
+          </div>
+
+          <div class="cards-grid" id="feast-list">
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+          </div>
+        </div>
+
+        <!-- Info Tab 3: Attending Guests -->
+        <div id="info-panel-guests" class="info-panel" role="tabpanel">
+          <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
+
+          <div class="guest-grid" id="hub-guest-list">
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
           </div>
         </div>
       </div>
@@ -2188,53 +2482,128 @@
     </div>
   </footer>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Action Bar: Program · Gallery · CAMERA · Ranking · Info -->
   <nav class="mobile-bar" aria-label="Mobile quick navigation">
     <a href="#program" data-nav-link="program" class="is-current">
       <span class="material-symbols-outlined">schedule</span>
       <span>Program</span>
     </a>
-    <a href="#games" data-nav-link="games">
-      <span class="material-symbols-outlined">casino</span>
-      <span>Games</span>
+    <a href="#gallery" data-nav-link="gallery">
+      <span class="material-symbols-outlined">photo_library</span>
+      <span>Gallery</span>
     </a>
-    <a href="#scoreboard" data-nav-link="scoreboard">
+    <div class="mobile-cam-slot">
+      <button type="button" id="mobile-camera-btn" class="mobile-cam-btn" aria-label="Take a photo or video to share">
+        <span class="material-symbols-outlined">photo_camera</span>
+      </button>
+    </div>
+    <a href="#ranking" data-nav-link="ranking">
       <span class="material-symbols-outlined">leaderboard</span>
-      <span>Scores</span>
+      <span>Ranking</span>
     </a>
-    <a href="#feast" data-nav-link="feast">
-      <span class="material-symbols-outlined">restaurant_menu</span>
-      <span>Feast</span>
-    </a>
-    <a href="#venue" data-nav-link="venue">
-      <span class="material-symbols-outlined">pin_drop</span>
-      <span>Venue</span>
+    <a href="#info" data-nav-link="info">
+      <span class="material-symbols-outlined">info</span>
+      <span>Info</span>
     </a>
   </nav>
 
-  <!-- Photo Lightbox -->
-  <div id="hub-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <!-- Photo & Video Lightbox -->
+  <div id="hub-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer">
     <div class="lightbox-top">
       <div>
-        <span id="lb-year" class="tag-chip tag-chip--crimson" style="background:var(--primary-accent);color:#fff">2025</span>
+        <span id="lb-year" class="tag-chip tag-chip--crimson" style="background:var(--primary-accent);color:#fff">2026</span>
         <span id="lb-counter" style="margin-left:8px;font-size:12px;opacity:0.8">1 / 9</span>
       </div>
-      <button type="button" id="lb-close" class="lightbox-close" aria-label="Close photo viewer">
-        <span class="material-symbols-outlined">close</span>
-      </button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <a id="lb-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="lightbox-close" style="display:none;width:auto;padding:0 12px;border-radius:9999px;font-size:12px;font-weight:700;gap:5px" aria-label="Open in Google Drive">
+          <span class="material-symbols-outlined" style="font-size:16px">open_in_new</span>
+          <span>Drive</span>
+        </a>
+        <button type="button" id="lb-close" class="lightbox-close" aria-label="Close media viewer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
     </div>
     <div class="lightbox-stage">
-      <button type="button" id="lb-prev" class="lightbox-nav-btn lightbox-prev" aria-label="Previous photo">
+      <button type="button" id="lb-prev" class="lightbox-nav-btn lightbox-prev" aria-label="Previous item">
         <span class="material-symbols-outlined">chevron_left</span>
       </button>
       <img id="lb-img" src="" alt="" referrerpolicy="no-referrer" />
-      <button type="button" id="lb-next" class="lightbox-nav-btn lightbox-next" aria-label="Next photo">
+      <iframe id="lb-video-frame" class="lightbox-video-frame" title="Shared video preview" allow="autoplay; fullscreen" allowfullscreen style="display:none"></iframe>
+      <button type="button" id="lb-next" class="lightbox-nav-btn lightbox-next" aria-label="Next item">
         <span class="material-symbols-outlined">chevron_right</span>
       </button>
     </div>
     <div class="lightbox-caption">
       <h3 id="lb-title"></h3>
       <p id="lb-caption"></p>
+    </div>
+  </div>
+
+  <!-- Camera & Moment Share Modal (Uploads Directly to Google Drive + Live Gallery) -->
+  <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
+    <div class="drop-card camera-card">
+      <button type="button" id="close-camera-modal-btn" class="drop-close-btn" aria-label="Close camera upload">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+
+      <p class="section-eyebrow" style="margin-bottom:4px">Live Event Camera</p>
+      <h2 id="camera-modal-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Share a Moment</h2>
+      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 16px;line-height:1.5">Capture a live photo or short video — it uploads straight to our Thanksgiving 2026 Google Drive folder &amp; Live Gallery.</p>
+
+      <!-- Hidden native capture inputs -->
+      <input id="camera-photo-input" type="file" accept="image/*" capture="environment" style="display:none" />
+      <input id="camera-video-input" type="file" accept="video/*" capture="environment" style="display:none" />
+      <input id="camera-library-input" type="file" accept="image/*,video/*" style="display:none" />
+
+      <!-- Step 1: Capture / Pick Options -->
+      <div id="camera-chooser-step">
+        <div class="camera-options-grid">
+          <button type="button" id="btn-take-photo" class="camera-opt-btn camera-opt-btn--primary">
+            <span class="material-symbols-outlined">photo_camera</span>
+            <span>Take Photo</span>
+          </button>
+          <button type="button" id="btn-record-video" class="camera-opt-btn">
+            <span class="material-symbols-outlined">videocam</span>
+            <span>Record Video</span>
+          </button>
+          <button type="button" id="btn-pick-library" class="camera-opt-btn camera-opt-btn--wide">
+            <span class="material-symbols-outlined">photo_library</span>
+            <span>Choose Photo or Video from Phone</span>
+          </button>
+        </div>
+        <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:8px 0 0">Tip: Keep videos short (under 25 MB) for instant Drive uploads.</p>
+      </div>
+
+      <!-- Step 2: Preview, Caption & Upload -->
+      <div id="camera-preview-step" style="display:none">
+        <div class="camera-preview-box">
+          <img id="camera-preview-img" src="" alt="Selected photo preview" style="display:none" />
+          <video id="camera-preview-video" controls playsinline muted style="display:none"></video>
+        </div>
+
+        <div class="camera-file-meta">
+          <span id="camera-file-info">Ready to upload</span>
+          <button type="button" id="camera-retake-btn" style="font-weight:700;color:var(--primary-accent);font-size:12px">Change / Retake</button>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label for="camera-caption-input" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:5px">Caption (optional)</label>
+          <input id="camera-caption-input" type="text" maxlength="90" placeholder="e.g. Round 1 champions! 🎉" class="hub-input" />
+        </div>
+
+        <p id="camera-uploader-label" style="font-size:12px;color:var(--ink-muted);margin:0 0 12px"></p>
+
+        <button type="button" id="camera-upload-btn" class="btn btn-primary" style="width:100%">
+          <span class="material-symbols-outlined" style="font-size:19px">cloud_upload</span>
+          <span id="camera-upload-label">Upload to Drive &amp; Gallery</span>
+        </button>
+
+        <div id="camera-upload-progress" style="display:none">
+          <div class="camera-upload-bar"><div class="camera-upload-bar-fill"></div></div>
+          <p id="camera-upload-status" style="font-size:12px;color:var(--ink-muted);text-align:center;margin:8px 0 0">Uploading straight to Google Drive...</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2343,6 +2712,8 @@
     });
     const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
     const GUEST_CLAIMS_REF = doc(db, 'lucky_drops', 'guest_claims');
+    const LIVE_GALLERY_REF = doc(db, 'lucky_drops', 'live_gallery');
+    const DRIVE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw42_t9CINYiTHB5Nurl_EO_HCoeeblP6EtNdqUj6m8cvOaIsbr7sS0TKBMRsqOMyvJ/exec';
 
     const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     const ADMIN_GAMES_STORAGE_KEY = 'tg2026_admin_games_v1';
@@ -2822,48 +3193,143 @@
       renderGuests();
     });
 
-    // ---------- Photo Memories & Lightbox ----------
+    // ---------- Info Section Tabs (Venue · Potluck Feast · Guests) ----------
+    function setActiveInfoTab(tabName) {
+      const target = tabName || 'venue';
+      document.querySelectorAll('#info-tabs .info-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-info-tab') === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('#info .info-panel').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === `info-panel-${target}`);
+      });
+    }
+
+    document.getElementById('info-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.info-tab-btn');
+      if (!btn) return;
+      setActiveInfoTab(btn.getAttribute('data-info-tab') || 'venue');
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-open-info-tab]');
+      if (!trigger) return;
+      setActiveInfoTab(trigger.getAttribute('data-open-info-tab') || 'venue');
+    });
+
+    // ---------- Live Event Gallery (2026 Drive Uploads + 2022–2025 Memories) ----------
+    let liveGalleryItems = [];
     let activePhotoYear = 'All';
-    let lightboxPool = GALLERY_PHOTOS;
+    let lightboxPool = [];
     let lightboxIdx = 0;
+
+    function getAllGalleryItems() {
+      return [...liveGalleryItems, ...GALLERY_PHOTOS];
+    }
+
+    function setPhotoYearFilter(year) {
+      activePhotoYear = year || 'All';
+      document.querySelectorAll('#hub-photo-filters .pill-btn').forEach((b) => {
+        const selected = (b.getAttribute('data-year') || 'All') === activePhotoYear;
+        b.classList.toggle('is-selected', selected);
+        b.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+      renderPhotos();
+    }
 
     function renderPhotos() {
       const grid = document.getElementById('hub-photo-grid');
+      const liveCountEl = document.getElementById('gallery-live-count');
+      if (liveCountEl) liveCountEl.textContent = String(liveGalleryItems.length);
       if (!grid) return;
-      const filtered = activePhotoYear === 'All'
-        ? GALLERY_PHOTOS
-        : GALLERY_PHOTOS.filter((p) => p.year === activePhotoYear);
 
-      grid.innerHTML = filtered.map((photo) => `
-        <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}">
-          <img src="${photo.url}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" />
-          <div class="photo-caption-bar">
-            <div class="photo-year">${escapeHtml(photo.year)}</div>
-            <div class="photo-title">${escapeHtml(photo.title)}</div>
-          </div>
-        </button>
-      `).join('');
+      const allItems = getAllGalleryItems();
+      const filtered = activePhotoYear === 'All'
+        ? allItems
+        : allItems.filter((p) => p.year === activePhotoYear);
+
+      if (filtered.length === 0) {
+        if (activePhotoYear === '2026') {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1">
+              No live 2026 photos or videos uploaded yet — tap the <strong>Camera</strong> button to share the first moment!
+            </div>
+          `;
+        } else {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No photos found for ${escapeHtml(activePhotoYear)}.</div>`;
+        }
+        return;
+      }
+
+      grid.innerHTML = filtered.map((photo) => {
+        const isLive = Boolean(photo.isLive);
+        const isVideo = Boolean(photo.isVideo);
+        const fallbackThumb = isVideo
+          ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E"
+          : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23efeeea'/%3E%3Ctext x='200' y='155' text-anchor='middle' fill='%2358413f' font-family='sans-serif' font-size='14'%3EProcessing photo...%3C/text%3E%3C/svg%3E";
+        return `
+          <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}">
+            <div class="photo-media-wrap">
+              <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackThumb}';" />
+              ${isLive ? '<span class="photo-live-badge">2026 Live</span>' : ''}
+              ${isVideo ? '<span class="photo-video-badge"><span class="material-symbols-outlined" style="font-size:14px">play_circle</span>Video</span>' : ''}
+            </div>
+            <div class="photo-caption-bar">
+              <div class="photo-year">${isLive ? escapeHtml(photo.uploadedBy ? `2026 · ${photo.uploadedBy}` : '2026 Live') : escapeHtml(photo.year)}</div>
+              <div class="photo-title">${escapeHtml(photo.title)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
     }
 
     function renderLightbox() {
       const p = lightboxPool[lightboxIdx];
       if (!p) return;
       const img = document.getElementById('lb-img');
+      const videoFrame = document.getElementById('lb-video-frame');
+      const driveLink = document.getElementById('lb-drive-link');
       const year = document.getElementById('lb-year');
       const counter = document.getElementById('lb-counter');
       const title = document.getElementById('lb-title');
       const caption = document.getElementById('lb-caption');
-      if (img) { img.src = p.url; img.alt = p.title; }
-      if (year) year.textContent = p.year;
+
+      if (p.isVideo && p.fileId) {
+        if (img) { img.style.display = 'none'; img.src = ''; }
+        if (videoFrame) {
+          videoFrame.style.display = 'block';
+          videoFrame.src = `https://drive.google.com/file/d/${encodeURIComponent(p.fileId)}/preview`;
+        }
+      } else {
+        if (videoFrame) { videoFrame.style.display = 'none'; videoFrame.src = ''; }
+        if (img) {
+          img.style.display = 'block';
+          img.src = p.url;
+          img.alt = p.title;
+        }
+      }
+
+      if (driveLink) {
+        if (p.viewUrl) {
+          driveLink.href = p.viewUrl;
+          driveLink.style.display = 'inline-flex';
+        } else {
+          driveLink.style.display = 'none';
+        }
+      }
+
+      if (year) year.textContent = p.isLive ? '2026 Live' : p.year;
       if (counter) counter.textContent = `${lightboxIdx + 1} / ${lightboxPool.length}`;
       if (title) title.textContent = p.title;
       if (caption) caption.textContent = p.caption;
     }
 
     function openLightbox(photoId) {
+      const allItems = getAllGalleryItems();
       lightboxPool = activePhotoYear === 'All'
-        ? GALLERY_PHOTOS
-        : GALLERY_PHOTOS.filter((p) => p.year === activePhotoYear);
+        ? allItems
+        : allItems.filter((p) => p.year === activePhotoYear);
       const idx = lightboxPool.findIndex((p) => p.id === photoId);
       lightboxIdx = idx >= 0 ? idx : 0;
       renderLightbox();
@@ -2872,20 +3338,22 @@
     }
 
     function closeLightbox() {
+      const videoFrame = document.getElementById('lb-video-frame');
+      if (videoFrame) videoFrame.src = '';
       document.getElementById('hub-lightbox')?.classList.remove('is-open');
-      document.body.style.overflow = '';
+      if (
+        !document.getElementById('guest-select-modal')?.classList.contains('is-open') &&
+        !document.getElementById('lucky-drop-modal')?.classList.contains('is-open') &&
+        !document.getElementById('camera-modal')?.classList.contains('is-open')
+      ) {
+        document.body.style.overflow = '';
+      }
     }
 
     document.getElementById('hub-photo-filters')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.pill-btn');
       if (!btn) return;
-      activePhotoYear = btn.getAttribute('data-year') || 'All';
-      document.querySelectorAll('#hub-photo-filters .pill-btn').forEach((b) => {
-        const selected = b === btn;
-        b.classList.toggle('is-selected', selected);
-        b.setAttribute('aria-selected', selected ? 'true' : 'false');
-      });
-      renderPhotos();
+      setPhotoYearFilter(btn.getAttribute('data-year') || 'All');
     });
 
     document.getElementById('hub-photo-grid')?.addEventListener('click', (e) => {
@@ -2896,10 +3364,12 @@
 
     document.getElementById('lb-close')?.addEventListener('click', closeLightbox);
     document.getElementById('lb-prev')?.addEventListener('click', () => {
+      if (!lightboxPool.length) return;
       lightboxIdx = (lightboxIdx - 1 + lightboxPool.length) % lightboxPool.length;
       renderLightbox();
     });
     document.getElementById('lb-next')?.addEventListener('click', () => {
+      if (!lightboxPool.length) return;
       lightboxIdx = (lightboxIdx + 1) % lightboxPool.length;
       renderLightbox();
     });
@@ -2908,16 +3378,372 @@
     });
     document.addEventListener('keydown', (e) => {
       const lb = document.getElementById('hub-lightbox');
-      if (!lb || !lb.classList.contains('is-open')) return;
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') {
-        lightboxIdx = (lightboxIdx - 1 + lightboxPool.length) % lightboxPool.length;
-        renderLightbox();
-      } else if (e.key === 'ArrowRight') {
-        lightboxIdx = (lightboxIdx + 1) % lightboxPool.length;
-        renderLightbox();
+      if (lb && lb.classList.contains('is-open')) {
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft' && lightboxPool.length) {
+          lightboxIdx = (lightboxIdx - 1 + lightboxPool.length) % lightboxPool.length;
+          renderLightbox();
+        } else if (e.key === 'ArrowRight' && lightboxPool.length) {
+          lightboxIdx = (lightboxIdx + 1) % lightboxPool.length;
+          renderLightbox();
+        }
+        return;
+      }
+      const cam = document.getElementById('camera-modal');
+      if (cam && cam.classList.contains('is-open') && e.key === 'Escape' && !cameraUploadInFlight) {
+        closeCameraModal();
       }
     });
+
+    // ---------- Camera & Moment Upload (Google Apps Script -> Google Drive + Live Gallery) ----------
+    const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB safe limit for Apps Script base64 POST
+    let selectedCameraFile = null;
+    let cameraPreviewUrl = '';
+    let cameraUploadInFlight = false;
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function resetCameraModalState() {
+      selectedCameraFile = null;
+      if (cameraPreviewUrl) {
+        URL.revokeObjectURL(cameraPreviewUrl);
+        cameraPreviewUrl = '';
+      }
+      const chooser = document.getElementById('camera-chooser-step');
+      const preview = document.getElementById('camera-preview-step');
+      const previewImg = document.getElementById('camera-preview-img');
+      const previewVid = document.getElementById('camera-preview-video');
+      const captionInput = document.getElementById('camera-caption-input');
+      const progress = document.getElementById('camera-upload-progress');
+      const uploadBtn = document.getElementById('camera-upload-btn');
+      const uploadLabel = document.getElementById('camera-upload-label');
+
+      if (chooser) chooser.style.display = 'block';
+      if (preview) preview.style.display = 'none';
+      if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
+      if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
+      if (captionInput) captionInput.value = '';
+      if (progress) progress.style.display = 'none';
+      if (uploadBtn) uploadBtn.disabled = false;
+      if (uploadLabel) uploadLabel.textContent = 'Upload to Drive & Gallery';
+
+      ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (inp) inp.value = '';
+      });
+    }
+
+    function openCameraModal() {
+      if (!hasLockedGuestIdentity()) {
+        openGuestSelectModal();
+        showToast('Please select your name first');
+        return;
+      }
+      resetCameraModalState();
+      const profile = loadGuestProfile();
+      const uploaderLabel = document.getElementById('camera-uploader-label');
+      if (uploaderLabel) {
+        const fam = profile.family ? ` (${profile.family})` : '';
+        uploaderLabel.textContent = `Sharing as ${profile.name}${fam}`;
+      }
+      document.getElementById('camera-modal')?.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCameraModal() {
+      if (cameraUploadInFlight) return;
+      resetCameraModalState();
+      document.getElementById('camera-modal')?.classList.remove('is-open');
+      if (
+        !document.getElementById('guest-select-modal')?.classList.contains('is-open') &&
+        !document.getElementById('lucky-drop-modal')?.classList.contains('is-open') &&
+        !document.getElementById('hub-lightbox')?.classList.contains('is-open')
+      ) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function handleCameraFilePicked(file) {
+      if (!file) return;
+      const isVideo = (file.type || '').startsWith('video/');
+      const isImage = (file.type || '').startsWith('image/') || !isVideo;
+
+      if (isVideo && file.size > MAX_VIDEO_BYTES) {
+        showToast(`Video is ${formatFileSize(file.size)} — please keep videos under 25 MB.`, 4000);
+        return;
+      }
+
+      if (cameraPreviewUrl) URL.revokeObjectURL(cameraPreviewUrl);
+      selectedCameraFile = file;
+      cameraPreviewUrl = URL.createObjectURL(file);
+
+      const chooser = document.getElementById('camera-chooser-step');
+      const preview = document.getElementById('camera-preview-step');
+      const previewImg = document.getElementById('camera-preview-img');
+      const previewVid = document.getElementById('camera-preview-video');
+      const fileInfo = document.getElementById('camera-file-info');
+
+      if (chooser) chooser.style.display = 'none';
+      if (preview) preview.style.display = 'block';
+
+      if (isVideo) {
+        if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
+        if (previewVid) {
+          previewVid.style.display = 'block';
+          previewVid.src = cameraPreviewUrl;
+        }
+      } else if (isImage) {
+        if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
+        if (previewImg) {
+          previewImg.style.display = 'block';
+          previewImg.src = cameraPreviewUrl;
+        }
+      }
+
+      if (fileInfo) {
+        fileInfo.textContent = `${isVideo ? 'Video' : 'Photo'} · ${formatFileSize(file.size)}`;
+      }
+    }
+
+    function readFileAsRawBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          resolve(commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl);
+        };
+        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImageToJpegBase64(file, maxDim = 2400, quality = 0.88) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { naturalWidth: w, naturalHeight: h } = img;
+            if (!w || !h) throw new Error('Invalid image dimensions');
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            URL.revokeObjectURL(url);
+            const commaIdx = dataUrl.indexOf(',');
+            resolve(commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Image decode failed'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function prepareMediaPayload(file, uploaderName) {
+      const isVideo = (file.type || '').startsWith('video/');
+      const safeName = String(uploaderName || 'Guest').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 24) || 'Guest';
+      const stamp = Date.now();
+
+      if (isVideo) {
+        const base64 = await readFileAsRawBase64(file);
+        const ext = (file.name && file.name.includes('.'))
+          ? file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'mp4'
+          : (file.type === 'video/quicktime' ? 'mov' : 'mp4');
+        return {
+          base64,
+          mimeType: file.type || 'video/mp4',
+          filename: `TG2026_${safeName}_${stamp}.${ext}`,
+          isVideo: true
+        };
+      }
+
+      // Photo: optimize orientation & size via canvas with safe raw fallback
+      try {
+        const base64 = await compressImageToJpegBase64(file);
+        return {
+          base64,
+          mimeType: 'image/jpeg',
+          filename: `TG2026_${safeName}_${stamp}.jpg`,
+          isVideo: false
+        };
+      } catch (_) {
+        const base64 = await readFileAsRawBase64(file);
+        const ext = (file.name && file.name.includes('.'))
+          ? file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'jpg'
+          : 'jpg';
+        return {
+          base64,
+          mimeType: file.type || 'image/jpeg',
+          filename: `TG2026_${safeName}_${stamp}.${ext}`,
+          isVideo: false
+        };
+      }
+    }
+
+    ['mobile-camera-btn', 'header-camera-btn', 'hero-camera-btn', 'gallery-camera-btn'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', openCameraModal);
+    });
+
+    document.getElementById('close-camera-modal-btn')?.addEventListener('click', closeCameraModal);
+    document.getElementById('camera-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'camera-modal' && !cameraUploadInFlight) closeCameraModal();
+    });
+
+    document.getElementById('btn-take-photo')?.addEventListener('click', () => {
+      document.getElementById('camera-photo-input')?.click();
+    });
+    document.getElementById('btn-record-video')?.addEventListener('click', () => {
+      document.getElementById('camera-video-input')?.click();
+    });
+    document.getElementById('btn-pick-library')?.addEventListener('click', () => {
+      document.getElementById('camera-library-input')?.click();
+    });
+    document.getElementById('camera-retake-btn')?.addEventListener('click', () => {
+      if (!cameraUploadInFlight) resetCameraModalState();
+    });
+
+    ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleCameraFilePicked(file);
+      });
+    });
+
+    document.getElementById('camera-upload-btn')?.addEventListener('click', async () => {
+      if (cameraUploadInFlight || !selectedCameraFile) return;
+
+      const profile = loadGuestProfile();
+      const uploaderName = profile.name || 'Guest';
+      const uploaderFamily = profile.family || '';
+      const captionText = (document.getElementById('camera-caption-input')?.value || '').trim();
+      const uploadBtn = document.getElementById('camera-upload-btn');
+      const uploadLabel = document.getElementById('camera-upload-label');
+      const progress = document.getElementById('camera-upload-progress');
+      const statusText = document.getElementById('camera-upload-status');
+
+      cameraUploadInFlight = true;
+      if (uploadBtn) uploadBtn.disabled = true;
+      if (uploadLabel) uploadLabel.textContent = 'Uploading...';
+      if (progress) progress.style.display = 'block';
+      if (statusText) statusText.textContent = 'Preparing your photo/video...';
+
+      try {
+        const prepared = await prepareMediaPayload(selectedCameraFile, uploaderName);
+        if (statusText) {
+          statusText.textContent = prepared.isVideo
+            ? 'Uploading video to Google Drive (may take a few seconds)...'
+            : 'Uploading straight to Google Drive...';
+        }
+
+        // text/plain avoids CORS OPTIONS preflight on Google Apps Script web apps
+        const resp = await fetch(DRIVE_UPLOAD_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            base64: prepared.base64,
+            mimeType: prepared.mimeType,
+            filename: prepared.filename
+          })
+        });
+
+        const rawText = await resp.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error('Unexpected response from Drive uploader.');
+        }
+
+        if (!data || !data.ok || !data.fileId) {
+          throw new Error(data?.error || 'Google Drive upload failed.');
+        }
+
+        const galleryEntry = {
+          id: `drive_${data.fileId}`,
+          fileId: data.fileId,
+          year: '2026',
+          isLive: true,
+          isVideo: prepared.isVideo,
+          mimeType: prepared.mimeType,
+          title: captionText || (prepared.isVideo ? `Video by ${uploaderName}` : `Captured by ${uploaderName}`),
+          caption: captionText
+            ? `Shared by ${uploaderName}${uploaderFamily ? ` · ${uploaderFamily}` : ''}`
+            : `Shared live${uploaderFamily ? ` · ${uploaderFamily}` : ''} · Thanksgiving 2026`,
+          url: data.url || `https://drive.google.com/thumbnail?id=${data.fileId}&sz=w1600`,
+          viewUrl: data.viewUrl || `https://drive.google.com/file/d/${data.fileId}/view`,
+          uploadedBy: uploaderName,
+          uploadedFamily: uploaderFamily,
+          uploadedAtMs: Date.now()
+        };
+
+        // Sync metadata to Firestore so all guests see the new upload in real time
+        try {
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(LIVE_GALLERY_REF);
+            const prevItems = (snap.exists() && Array.isArray(snap.data()?.items))
+              ? snap.data().items
+              : [];
+            const deduped = prevItems.filter((item) => item && item.id !== galleryEntry.id);
+            tx.set(LIVE_GALLERY_REF, {
+              items: [galleryEntry, ...deduped.slice(0, 119)],
+              updatedAt: serverTimestamp()
+            });
+          });
+        } catch (fsErr) {
+          console.warn('Live gallery Firestore sync warning:', fsErr);
+          liveGalleryItems = [galleryEntry, ...liveGalleryItems.filter((i) => i.id !== galleryEntry.id)];
+          renderPhotos();
+        }
+
+        cameraUploadInFlight = false;
+        closeCameraModal();
+        if (activePhotoYear !== 'All' && activePhotoYear !== '2026') {
+          setPhotoYearFilter('2026');
+        }
+        showToast(prepared.isVideo ? 'Video uploaded to Drive & Live Gallery!' : 'Photo uploaded to Drive & Live Gallery!', 3400);
+      } catch (err) {
+        console.error('Camera upload error:', err);
+        showToast(err?.message || 'Upload failed — check your connection and try again.', 4000);
+        if (uploadBtn) uploadBtn.disabled = false;
+        if (uploadLabel) uploadLabel.textContent = 'Retry Upload';
+        if (progress) progress.style.display = 'none';
+      } finally {
+        cameraUploadInFlight = false;
+      }
+    });
+
+    onSnapshot(
+      LIVE_GALLERY_REF,
+      (snap) => {
+        const items = (snap.exists() && Array.isArray(snap.data()?.items)) ? snap.data().items : [];
+        liveGalleryItems = items
+          .filter((item) => item && item.id && item.url)
+          .sort((a, b) => (Number(b.uploadedAtMs) || 0) - (Number(a.uploadedAtMs) || 0));
+        renderPhotos();
+      },
+      (err) => {
+        console.warn('Live gallery listener warning:', err);
+      }
+    );
 
     // ---------- Copy Venue Address ----------
     document.getElementById('hub-copy-address-btn')?.addEventListener('click', async () => {
@@ -2930,8 +3756,8 @@
       }
     });
 
-    // ---------- Scrollspy for Desktop & Mobile Nav ----------
-    const observedSections = ['program', 'games', 'scoreboard', 'feast', 'guests', 'venue']
+    // ---------- Scrollspy for Desktop & Mobile Action Bar ----------
+    const observedSections = ['program', 'gallery', 'ranking', 'info']
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 
