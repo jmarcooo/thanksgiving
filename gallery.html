@@ -987,7 +987,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, doc, onSnapshot, runTransaction, serverTimestamp
+      initializeFirestore, collection, doc, setDoc, onSnapshot, query, where, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1004,6 +1004,10 @@
       experimentalAutoDetectLongPolling: true
     });
     const LIVE_GALLERY_REF = doc(db, 'lucky_drops', 'live_gallery');
+    const LIVE_GALLERY_QUERY = query(
+      collection(db, 'lucky_drops'),
+      where('type', '==', 'gallery_media')
+    );
     const DRIVE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw42_t9CINYiTHB5Nurl_EO_HCoeeblP6EtNdqUj6m8cvOaIsbr7sS0TKBMRsqOMyvJ/exec';
     const GUEST_PROFILE_KEY = 'tg2026_guest_identity_v2';
 
@@ -1433,6 +1437,19 @@
       return { base64, mimeType: 'image/jpeg', filename: `TG2026_${safeName}_${stamp}.jpg`, isVideo: false };
     }
 
+    function makeMediaDocId(fileId) {
+      const safe = String(fileId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+      return `media_${safe || Date.now()}`;
+    }
+
+    function isRetryableUploadError(err) {
+      if (!err) return true;
+      if (err.nonRetryable) return false;
+      const msg = String(err.message || '').toLowerCase();
+      if (msg.includes('missing image data') || msg.includes('no upload payload')) return false;
+      return true;
+    }
+
     async function postToDriveWithProgress(payloadObj, onProgress) {
       const bodyStr = JSON.stringify(payloadObj);
       const estimatedMs = Math.max(2400, (bodyStr.length / (450 * 1024)) * 1000);
@@ -1463,11 +1480,15 @@
         });
 
         const rawText = await resp.text();
+        if (!resp.ok) {
+          throw new Error(`Upload server busy (HTTP ${resp.status}).`);
+        }
+
         let parsed = null;
         try {
           parsed = JSON.parse(rawText);
         } catch (_) {
-          throw new Error('Unexpected response from Drive uploader.');
+          throw new Error('Drive uploader is busy — retrying...');
         }
 
         if (parsed && parsed.ok && parsed.fileId) {
@@ -1477,13 +1498,42 @@
         throw new Error(parsed?.error || 'Google Drive upload failed.');
       } catch (err) {
         if (err?.name === 'AbortError') {
-          throw new Error('Upload timed out — tap Retry.');
+          throw new Error('Upload timed out.');
         }
         throw err;
       } finally {
         clearInterval(progressTimer);
         clearTimeout(timeoutId);
       }
+    }
+
+    async function postToDriveWithRetry(payloadObj, onProgress) {
+      const maxAttempts = 4;
+      let lastErr = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          return await postToDriveWithProgress(payloadObj, (pct, label) => {
+            const prefix = attempt > 1 ? `(Retry ${attempt}/${maxAttempts}) ` : '';
+            const nextLabel = label
+              ? `${prefix}${label}`
+              : (attempt > 1 ? `Retrying upload (${attempt}/${maxAttempts})...` : null);
+            onProgress(pct, nextLabel);
+          });
+        } catch (err) {
+          lastErr = err;
+          if (attempt >= maxAttempts || !isRetryableUploadError(err)) {
+            throw err;
+          }
+          // Exponential backoff with random jitter so simultaneous guest uploads spread out smoothly
+          const baseDelayMs = 1200 * Math.pow(2, attempt - 1);
+          const jitterMs = Math.floor(Math.random() * (1400 * attempt));
+          const totalDelayMs = baseDelayMs + jitterMs;
+          const waitSec = Math.max(1, Math.ceil(totalDelayMs / 1000));
+          onProgress(12, `Busy — auto-retrying in ${waitSec}s (${attempt + 1}/${maxAttempts})...`);
+          await new Promise((resolve) => setTimeout(resolve, totalDelayMs));
+        }
+      }
+      throw lastErr || new Error('Upload paused — tap Retry.');
     }
 
     function renderUploadPill({ visible, thumbUrl, isVideo, title, pct, showRetry, showDismiss, isDone }) {
@@ -1545,8 +1595,9 @@
 
       updateJobProgress(2, 'Preparing original file...');
       try {
-        const prepared = await prepareFullResPayload(job.file, job.uploaderName);
-        const data = await postToDriveWithProgress(
+        const prepared = job.prepared || await prepareFullResPayload(job.file, job.uploaderName);
+        job.prepared = prepared;
+        const data = await postToDriveWithRetry(
           { base64: prepared.base64, mimeType: prepared.mimeType, filename: prepared.filename },
           (pct, label) => updateJobProgress(pct, label)
         );
@@ -1569,16 +1620,28 @@
         };
         job.optimistic.resolvedId = galleryEntry.id;
 
-        try {
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(LIVE_GALLERY_REF);
-            const prevItems = (snap.exists() && Array.isArray(snap.data()?.items)) ? snap.data().items : [];
-            const deduped = prevItems.filter((item) => item && item.id !== galleryEntry.id);
-            tx.set(LIVE_GALLERY_REF, { items: [galleryEntry, ...deduped.slice(0, 119)], updatedAt: serverTimestamp() });
-          });
-        } catch (fsErr) {
-          console.warn('Live gallery sync warning:', fsErr);
-          liveGalleryItems = [galleryEntry, ...liveGalleryItems.filter((i) => i.id !== galleryEntry.id)];
+        // Per-photo Firestore doc (lucky_drops/media_<fileId>) — zero contention under simultaneous burst uploads
+        const mediaDocRef = doc(db, 'lucky_drops', makeMediaDocId(data.fileId));
+        let savedToFirestore = false;
+        for (let fsAttempt = 1; fsAttempt <= 2 && !savedToFirestore; fsAttempt += 1) {
+          try {
+            await setDoc(mediaDocRef, {
+              type: 'gallery_media',
+              ...galleryEntry,
+              createdAt: serverTimestamp()
+            });
+            savedToFirestore = true;
+          } catch (fsErr) {
+            if (fsAttempt === 1) {
+              await new Promise((r) => setTimeout(r, 400 + Math.floor(Math.random() * 500)));
+            } else {
+              console.warn('Live gallery sync warning:', fsErr);
+            }
+          }
+        }
+        if (!savedToFirestore) {
+          mediaDocGalleryItems = [galleryEntry, ...mediaDocGalleryItems.filter((i) => i.id !== galleryEntry.id)];
+          syncMergedLiveGallery();
         }
 
         optimisticUploads = optimisticUploads.filter((o) => o.id !== job.optimistic.id);
@@ -1607,7 +1670,7 @@
           visible: true,
           thumbUrl: job.previewUrl,
           isVideo: job.isVideo,
-          title: err?.message || 'Upload paused — tap Retry',
+          title: err?.message ? `${err.message} — tap Retry` : 'Upload paused — tap Retry',
           pct: job.optimistic.pct || 15,
           showRetry: true,
           showDismiss: true,
@@ -1689,20 +1752,57 @@
       if (uploadQueue.length > 0) processUploadQueue();
     });
 
+    let mediaDocGalleryItems = [];
+    let legacyGalleryItems = [];
+    let mediaDocsLoaded = false;
+    let legacyGalleryLoaded = false;
+
+    function syncMergedLiveGallery() {
+      const byId = new Map();
+      legacyGalleryItems.forEach((item) => {
+        if (item && item.id && item.url) byId.set(item.id, item);
+      });
+      mediaDocGalleryItems.forEach((item) => {
+        if (item && item.id && item.url) byId.set(item.id, item);
+      });
+      liveGalleryItems = Array.from(byId.values())
+        .sort((a, b) => (Number(b.uploadedAtMs) || 0) - (Number(a.uploadedAtMs) || 0));
+      liveGalleryLoaded = mediaDocsLoaded || legacyGalleryLoaded;
+      renderFullGallery();
+    }
+
+    onSnapshot(
+      LIVE_GALLERY_QUERY,
+      (snap) => {
+        mediaDocGalleryItems = snap.docs
+          .map((d) => {
+            const data = d.data() || {};
+            return { ...data, id: data.id || d.id };
+          })
+          .filter((item) => item && item.id && item.url);
+        mediaDocsLoaded = true;
+        syncMergedLiveGallery();
+      },
+      (err) => {
+        console.warn('Per-photo gallery listener warning:', err);
+        mediaDocsLoaded = true;
+        syncMergedLiveGallery();
+      }
+    );
+
     onSnapshot(
       LIVE_GALLERY_REF,
       (snap) => {
-        const items = (snap.exists() && Array.isArray(snap.data()?.items)) ? snap.data().items : [];
-        liveGalleryItems = items
-          .filter((item) => item && item.id && item.url)
-          .sort((a, b) => (Number(b.uploadedAtMs) || 0) - (Number(a.uploadedAtMs) || 0));
-        liveGalleryLoaded = true;
-        renderFullGallery();
+        legacyGalleryItems = (snap.exists() && Array.isArray(snap.data()?.items))
+          ? snap.data().items.filter((item) => item && item.id && item.url)
+          : [];
+        legacyGalleryLoaded = true;
+        syncMergedLiveGallery();
       },
       (err) => {
-        console.warn('Live gallery listener warning:', err);
-        liveGalleryLoaded = true;
-        renderFullGallery();
+        console.warn('Legacy live gallery listener warning:', err);
+        legacyGalleryLoaded = true;
+        syncMergedLiveGallery();
       }
     );
   </script>
