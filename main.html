@@ -402,7 +402,7 @@
       gap: 14px;
       overflow-x: auto;
       padding: 4px 20px 10px;
-      scroll-snap-type: x proximity;
+      scroll-behavior: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -432,7 +432,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      scroll-snap-align: start;
       transition: transform 180ms ease, box-shadow 180ms ease;
     }
 
@@ -3776,8 +3775,113 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    let carouselAutoScrollTimer = null;
+    let carouselRafId = null;
+    let carouselListenersBound = false;
     let carouselPausedUntil = 0;
+    let carouselIsHovering = false;
+    let carouselIsDragging = false;
+    let carouselLoopWidth = 0;
+    let carouselFloatLeft = 0;
+    let carouselNeedsSync = true;
+    let carouselLastFrameTs = 0;
+    const CAROUSEL_SPEED_PX_PER_SEC = 44;
+
+    function measureCarouselLoopWidth(track) {
+      const firstOriginal = track.querySelector('.attendee-card[data-carousel-set="0"]');
+      const firstClone = track.querySelector('.attendee-card[data-carousel-set="1"]');
+      if (firstOriginal && firstClone) {
+        return Math.max(0, firstClone.offsetLeft - firstOriginal.offsetLeft);
+      }
+      return 0;
+    }
+
+    function startContinuousCarousel(track) {
+      if (!carouselListenersBound) {
+        carouselListenersBound = true;
+        const pauseFor = (ms = 2400) => {
+          carouselPausedUntil = Date.now() + ms;
+          carouselNeedsSync = true;
+        };
+
+        const endDrag = () => {
+          if (carouselIsDragging) {
+            carouselIsDragging = false;
+            pauseFor(1800);
+          }
+        };
+
+        track.addEventListener('pointerdown', () => {
+          carouselIsDragging = true;
+          pauseFor(3000);
+        }, { passive: true });
+
+        window.addEventListener('pointerup', endDrag, { passive: true });
+        window.addEventListener('pointercancel', endDrag, { passive: true });
+
+        track.addEventListener('touchstart', () => {
+          carouselIsDragging = true;
+          pauseFor(3000);
+        }, { passive: true });
+
+        track.addEventListener('touchend', endDrag, { passive: true });
+        track.addEventListener('touchcancel', endDrag, { passive: true });
+
+        track.addEventListener('wheel', () => pauseFor(2400), { passive: true });
+        track.addEventListener('mouseenter', () => { carouselIsHovering = true; carouselNeedsSync = true; });
+        track.addEventListener('mouseleave', () => {
+          carouselIsHovering = false;
+          carouselPausedUntil = Date.now() + 350;
+          carouselNeedsSync = true;
+        });
+
+        window.addEventListener('resize', () => {
+          carouselLoopWidth = measureCarouselLoopWidth(track);
+          carouselNeedsSync = true;
+        }, { passive: true });
+      }
+
+      if (carouselRafId) return;
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) return;
+
+      const tick = (ts) => {
+        carouselRafId = requestAnimationFrame(tick);
+        if (!carouselLastFrameTs) {
+          carouselLastFrameTs = ts;
+          return;
+        }
+        const dt = Math.min(0.05, Math.max(0, (ts - carouselLastFrameTs) / 1000));
+        carouselLastFrameTs = ts;
+
+        if (document.hidden || carouselIsHovering || carouselIsDragging || Date.now() < carouselPausedUntil) {
+          carouselNeedsSync = true;
+          return;
+        }
+
+        if (!carouselLoopWidth) {
+          carouselLoopWidth = measureCarouselLoopWidth(track);
+        }
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 10 || carouselLoopWidth <= 10) return;
+
+        if (carouselNeedsSync) {
+          carouselFloatLeft = track.scrollLeft;
+          if (carouselFloatLeft >= carouselLoopWidth) {
+            carouselFloatLeft = carouselFloatLeft % carouselLoopWidth;
+            track.scrollLeft = carouselFloatLeft;
+          }
+          carouselNeedsSync = false;
+        }
+
+        carouselFloatLeft += CAROUSEL_SPEED_PX_PER_SEC * dt;
+        if (carouselFloatLeft >= carouselLoopWidth) {
+          carouselFloatLeft -= carouselLoopWidth;
+        }
+        track.scrollLeft = carouselFloatLeft;
+      };
+
+      carouselRafId = requestAnimationFrame(tick);
+    }
 
     function renderAttendeeCarousel() {
       const track = document.getElementById('attendees-carousel');
@@ -3789,10 +3893,11 @@
 
       if (combined.length === 0) {
         track.innerHTML = `<div class="empty-state" style="width:100%">Confirmed attendees will appear here.</div>`;
+        carouselLoopWidth = 0;
         return;
       }
 
-      track.innerHTML = combined.map((g) => {
+      const renderSet = (setIdx) => combined.map((g) => {
         const lowerName = g.name.toLowerCase();
         const photoUrl = g.photoUrl || ATTENDEE_PHOTO_MAP[lowerName] || '';
         const theme = TEAM_TEMPLATE_THEMES[g.familyMember] || { bg: 'linear-gradient(155deg, #f5f3ef 0%, #e7e3dc 100%)', text: '#5b0006' };
@@ -3808,7 +3913,7 @@
           `;
 
         return `
-          <article class="attendee-card">
+          <article class="attendee-card" data-carousel-set="${setIdx}" ${setIdx > 0 ? 'aria-hidden="true"' : ''}>
             <div class="attendee-card-media">
               ${mediaHtml}
             </div>
@@ -3823,39 +3928,34 @@
         `;
       }).join('');
 
-      if (!carouselAutoScrollTimer) {
-        const pauseBriefly = (ms = 6000) => { carouselPausedUntil = Date.now() + ms; };
-        track.addEventListener('pointerdown', () => pauseBriefly(8000), { passive: true });
-        track.addEventListener('touchstart', () => pauseBriefly(8000), { passive: true });
-        track.addEventListener('wheel', () => pauseBriefly(6000), { passive: true });
-        track.addEventListener('mouseenter', () => pauseBriefly(60000));
-        track.addEventListener('mouseleave', () => { carouselPausedUntil = Date.now() + 1800; });
+      // Duplicate sets when >= 2 attendees for seamless infinite marquee wrap on any viewport width
+      const copyCount = combined.length < 2 ? 1 : (combined.length < 8 ? 3 : 2);
+      track.innerHTML = Array.from({ length: copyCount }, (_, idx) => renderSet(idx)).join('');
 
-        carouselAutoScrollTimer = setInterval(() => {
-          if (Date.now() < carouselPausedUntil) return;
-          if (document.hidden) return;
-          const maxScroll = track.scrollWidth - track.clientWidth;
-          if (maxScroll <= 10) return;
-          if (track.scrollLeft >= maxScroll - 8) {
-            track.scrollTo({ left: 0, behavior: 'smooth' });
-          } else {
-            track.scrollBy({ left: 210, behavior: 'smooth' });
-          }
-        }, 3600);
-      }
+      carouselLoopWidth = measureCarouselLoopWidth(track);
+      carouselNeedsSync = true;
+      startContinuousCarousel(track);
     }
 
     document.getElementById('carousel-prev-btn')?.addEventListener('click', () => {
       const track = document.getElementById('attendees-carousel');
       if (!track) return;
-      carouselPausedUntil = Date.now() + 8000;
+      carouselPausedUntil = Date.now() + 2600;
+      carouselNeedsSync = true;
+      if (carouselLoopWidth > 10 && track.scrollLeft < 240) {
+        track.scrollLeft += carouselLoopWidth;
+      }
       track.scrollBy({ left: -240, behavior: 'smooth' });
     });
 
     document.getElementById('carousel-next-btn')?.addEventListener('click', () => {
       const track = document.getElementById('attendees-carousel');
       if (!track) return;
-      carouselPausedUntil = Date.now() + 8000;
+      carouselPausedUntil = Date.now() + 2600;
+      carouselNeedsSync = true;
+      if (carouselLoopWidth > 10 && track.scrollLeft >= carouselLoopWidth) {
+        track.scrollLeft -= carouselLoopWidth;
+      }
       track.scrollBy({ left: 240, behavior: 'smooth' });
     });
 
