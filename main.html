@@ -4840,6 +4840,21 @@
       }
     });
 
+    // ---------- Scroll to Top on Brand / Back-to-Top Tap ----------
+    document.querySelectorAll('a[href="#top"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeProfilePopover();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('[data-nav-link]').forEach((a) => a.classList.remove('is-current'));
+        if (window.location.hash) {
+          try {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch (_) {}
+        }
+      });
+    });
+
     // ---------- Scrollspy for Desktop & Mobile Action Bar ----------
     const observedSections = ['program', 'gallery', 'ranking', 'info']
       .map((id) => document.getElementById(id))
