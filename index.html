@@ -432,10 +432,10 @@
                 </div>
               </div>
               <div class="bg-surface-container-lowest rounded-xl px-3 py-2 border border-outline-variant/40 flex items-center gap-2.5">
-                <span class="w-4 h-4 rounded-[9999px] bg-gradient-to-br from-[#e2e4e6] to-[#b8bcc2] border border-[#a5aab0]/60 shrink-0"></span>
+                <span class="w-4 h-4 rounded-[9999px] bg-[#b8bcc2] border border-[#9ca1a8]/60 shrink-0"></span>
                 <div class="min-w-0">
                   <span class="font-title-md text-[13px] text-on-surface block leading-tight truncate">Marco &amp; Chai</span>
-                  <span class="font-label-sm text-[11px] text-on-surface-variant">Gray / Silver</span>
+                  <span class="font-label-sm text-[11px] text-on-surface-variant">Gray</span>
                 </div>
               </div>
               <div class="bg-surface-container-lowest rounded-xl px-3 py-2 border border-outline-variant/40 flex items-center gap-2.5">
@@ -900,7 +900,7 @@
                   <li><strong>Wally &amp; Joji:</strong> White</li>
                   <li><strong>James &amp; Hazel:</strong> Blue</li>
                   <li><strong>Jamie:</strong> Red</li>
-                  <li><strong>Marco &amp; Chai:</strong> Gray / Silver</li>
+                  <li><strong>Marco &amp; Chai:</strong> Gray</li>
                   <li><strong>Jeanne:</strong> Purple</li>
                   <li><strong>Jan Marie:</strong> Pink</li>
                   <li><strong>Joanna &amp; Ced:</strong> Black</li>
@@ -1419,7 +1419,7 @@
       'Wally & Joji': { label: 'White', swatchClass: 'bg-[#fdfcf9] border border-[#cfc9be]', iconClass: 'bg-[#fdfcf9] text-[#58413f] border border-[#cfc9be] shadow-sm' },
       'James & Hazel': { label: 'Blue', swatchClass: 'bg-[#a9c4dc] border border-[#8aaac7]/60', iconClass: 'bg-[#d6e4f0] text-[#35536e] border border-[#b4cce0] shadow-sm' },
       'Jamie': { label: 'Red', swatchClass: 'bg-[#d98c8e] border border-[#c27174]/60', iconClass: 'bg-[#f2d4d5] text-[#7c2b2e] border border-[#e3b5b7] shadow-sm' },
-      'Marco & Chai': { label: 'Gray / Silver', swatchClass: 'bg-gradient-to-br from-[#e2e4e6] to-[#b8bcc2] border border-[#a5aab0]/60', iconClass: 'bg-gradient-to-br from-[#eceef0] to-[#d6d9de] text-[#4b5058] border border-[#c3c7ce] shadow-sm' },
+      'Marco & Chai': { label: 'Gray', swatchClass: 'bg-[#b8bcc2] border border-[#9ca1a8]/60', iconClass: 'bg-[#e3e5e8] text-[#4b5058] border border-[#c3c7ce]' },
       'Jeanne': { label: 'Purple', swatchClass: 'bg-[#c5b0d5] border border-[#a88fbe]/60', iconClass: 'bg-[#e8dff0] text-[#5e3d7a] border border-[#cfbde0] shadow-sm' },
       'Jan Marie': { label: 'Pink', swatchClass: 'bg-[#ebb4c4] border border-[#d695a8]/60', iconClass: 'bg-[#f9e1e8] text-[#8a3f57] border border-[#ecc4d0] shadow-sm' },
       'Joanna & Ced': { label: 'Black', swatchClass: 'bg-[#4a4845] border border-[#3a3835]/60', iconClass: 'bg-[#4a4845] text-[#f5f3ef] border border-[#3a3835] shadow-sm' },
@@ -1690,13 +1690,13 @@
     const gamesHighlightCard = document.getElementById('games-highlight-card');
     gamesHighlightCard?.addEventListener('click', () => {
       if (!isAdminMode) return;
-      window.location.href = './games.html';
+      window.location.href = './admin.html';
     });
     gamesHighlightCard?.addEventListener('keydown', (e) => {
       if (!isAdminMode) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        window.location.href = './games.html';
+        window.location.href = './admin.html';
       }
     });
 

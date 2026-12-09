@@ -1788,9 +1788,9 @@
       </nav>
 
       <div class="header-actions">
-        <a id="header-admin-games-link" href="./games.html" class="admin-manage-link">
+        <a id="header-admin-games-link" href="./admin.html" class="admin-manage-link">
           <span class="material-symbols-outlined" style="font-size:16px">admin_panel_settings</span>
-          <span>Manage Games</span>
+          <span>Admin Hub</span>
         </a>
         <span class="date-tag">
           <span class="material-symbols-outlined" style="font-size:15px">calendar_month</span>
@@ -1962,9 +1962,9 @@
               <span class="material-symbols-outlined" style="font-size:17px;color:var(--secondary)">task_alt</span>
               <span>Completed: <strong id="hub-games-progress">0 / 8</strong></span>
             </span>
-            <a id="section-admin-games-link" href="./games.html" class="admin-manage-link">
+            <a id="section-admin-games-link" href="./admin.html" class="admin-manage-link">
               <span class="material-symbols-outlined" style="font-size:16px">edit_note</span>
-              <span>Edit Games &amp; Scores</span>
+              <span>Open Admin Hub</span>
             </a>
           </div>
         </div>
@@ -2364,7 +2364,7 @@
       'Wally & Joji': { label: 'White', bg: '#fdfcf9', border: '#cfc9be' },
       'James & Hazel': { label: 'Blue', bg: '#a9c4dc', border: '#8aaac7' },
       'Jamie': { label: 'Red', bg: '#d98c8e', border: '#c27174' },
-      'Marco & Chai': { label: 'Gray / Silver', bg: 'linear-gradient(135deg, #e2e4e6, #b8bcc2)', border: '#a5aab0' },
+      'Marco & Chai': { label: 'Gray', bg: '#b8bcc2', border: '#9ca1a8' },
       'Jeanne': { label: 'Purple', bg: '#c5b0d5', border: '#a88fbe' },
       'Jan Marie': { label: 'Pink', bg: '#ebb4c4', border: '#d695a8' },
       'Joanna & Ced': { label: 'Black', bg: '#4a4845', border: '#3a3835' },
@@ -2530,7 +2530,7 @@
       } catch (_) {}
     }
 
-    // ---------- Games & Scoreboard (reads same localStorage key as games.html) ----------
+    // ---------- Games & Scoreboard (reads same localStorage key as admin.html) ----------
     function createDefaultGames() {
       return [
         { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', status: 'upcoming', winner: '' },
