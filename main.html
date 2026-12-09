@@ -1769,6 +1769,169 @@
       margin-bottom: 10px;
     }
 
+    /* ---------- Built-In 1080p HD Video Recorder ---------- */
+    .hd-recorder-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #141210;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hd-recorder-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hd-recorder-stage video.is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .hd-recorder-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .hd-rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 17, 15, 0.78);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hd-rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .hd-rec-badge.is-recording {
+      background: rgba(185, 28, 28, 0.9);
+    }
+
+    .hd-rec-badge.is-recording .hd-rec-dot {
+      background: #fff;
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .hd-rec-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(20, 17, 15, 0.72);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .hd-rec-icon-btn:hover {
+      background: rgba(20, 17, 15, 0.92);
+    }
+
+    .hd-rec-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hd-recorder-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px 6px;
+    }
+
+    .hd-rec-side-btn {
+      min-width: 74px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-mid);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 140ms ease;
+    }
+
+    .hd-rec-side-btn:hover {
+      background: var(--surface-high);
+    }
+
+    .hd-rec-shutter {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3.5px solid var(--primary-accent);
+      background: #fff;
+      padding: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      transition: transform 120ms ease;
+    }
+
+    .hd-rec-shutter:active {
+      transform: scale(0.94);
+    }
+
+    .hd-rec-shutter-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #dc2626;
+      transition: border-radius 160ms ease, transform 160ms ease;
+    }
+
+    .hd-rec-shutter.is-recording .hd-rec-shutter-core {
+      border-radius: 9px;
+      transform: scale(0.56);
+    }
+
+    .hd-rec-status {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      text-align: center;
+      margin: 4px 0 0;
+      line-height: 1.4;
+    }
+
     /* ---------- Skeleton Photo Cards & Smooth Image Reveal ---------- */
     .photo-skeleton-card {
       border-radius: var(--radius-md);
@@ -3091,6 +3254,10 @@
         <span id="lb-counter" style="margin-left:8px;font-size:12px;opacity:0.8">1 / 9</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
+        <a id="lb-download-link" href="#" target="_blank" rel="noopener noreferrer" class="lightbox-close" style="display:none;width:auto;padding:0 12px;border-radius:9999px;font-size:12px;font-weight:700;gap:5px;background:rgba(128,14,19,0.88)" aria-label="Download original HD file">
+          <span class="material-symbols-outlined" style="font-size:16px">download</span>
+          <span id="lb-download-label">Original HD</span>
+        </a>
         <a id="lb-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="lightbox-close" style="display:none;width:auto;padding:0 12px;border-radius:9999px;font-size:12px;font-weight:700;gap:5px" aria-label="Open in Google Drive">
           <span class="material-symbols-outlined" style="font-size:16px">open_in_new</span>
           <span>Drive</span>
@@ -3125,7 +3292,7 @@
 
       <p class="section-eyebrow" style="margin-bottom:4px">Live Event Camera</p>
       <h2 id="camera-modal-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Share a Moment</h2>
-      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 16px;line-height:1.5">Capture a full-quality photo or short video — it uploads smoothly in the background to our Google Drive album &amp; Live Gallery.</p>
+      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 16px;line-height:1.5">Capture a full-quality photo or 1080p HD video — it uploads smoothly in the background to our Google Drive album &amp; Live Gallery.</p>
 
       <!-- Hidden native capture inputs -->
       <input id="camera-photo-input" type="file" accept="image/*" capture="environment" style="display:none" />
@@ -3141,21 +3308,55 @@
           </button>
           <button type="button" id="btn-record-video" class="camera-opt-btn">
             <span class="material-symbols-outlined">videocam</span>
-            <span>Record Video</span>
+            <span>Record HD Video</span>
           </button>
           <button type="button" id="btn-pick-library" class="camera-opt-btn camera-opt-btn--wide">
             <span class="material-symbols-outlined">photo_library</span>
             <span>Choose Photo or Video from Phone</span>
           </button>
         </div>
-        <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:8px 0 0">Original full-resolution photos · Keep videos under 28 MB.</p>
+        <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:8px 0 0;line-height:1.45">
+          Full-res photos · 1080p HD video recorder (up to 35 MB).<br />
+          iPhone tip: in Photo Library, tap <strong>Options → Current</strong> for 4K/HDR clips.
+        </p>
+      </div>
+
+      <!-- Step 1B: Built-In 1080p HD Video Recorder -->
+      <div id="camera-recorder-step" style="display:none">
+        <div class="hd-recorder-stage">
+          <video id="hd-recorder-video" autoplay muted playsinline></video>
+          <div class="hd-recorder-top">
+            <span id="hd-rec-badge" class="hd-rec-badge">
+              <span class="hd-rec-dot"></span>
+              <span id="hd-rec-badge-text">HD Ready</span>
+            </span>
+            <button type="button" id="hd-rec-flip-btn" class="hd-rec-icon-btn" aria-label="Switch front or back camera" title="Flip Camera">
+              <span class="material-symbols-outlined" style="font-size:20px">flip_camera_ios</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hd-recorder-controls">
+          <button type="button" id="hd-rec-back-btn" class="hd-rec-side-btn">
+            <span class="material-symbols-outlined" style="font-size:16px">arrow_back</span>
+            <span>Back</span>
+          </button>
+          <button type="button" id="hd-rec-toggle-btn" class="hd-rec-shutter" aria-label="Start recording HD video">
+            <span class="hd-rec-shutter-core"></span>
+          </button>
+          <button type="button" id="hd-rec-fallback-btn" class="hd-rec-side-btn" title="Use phone's default camera sheet">
+            <span class="material-symbols-outlined" style="font-size:16px">smartphone</span>
+            <span>Native</span>
+          </button>
+        </div>
+        <p id="hd-rec-status" class="hd-rec-status">Starting 1080p HD camera...</p>
       </div>
 
       <!-- Step 2: Preview, Caption & Upload -->
       <div id="camera-preview-step" style="display:none">
         <div class="camera-preview-box">
           <img id="camera-preview-img" src="" alt="Selected photo preview" style="display:none" />
-          <video id="camera-preview-video" controls playsinline muted style="display:none"></video>
+          <video id="camera-preview-video" controls playsinline style="display:none"></video>
         </div>
 
         <div class="camera-file-meta">
@@ -4129,6 +4330,8 @@
       const img = document.getElementById('lb-img');
       const videoFrame = document.getElementById('lb-video-frame');
       const driveLink = document.getElementById('lb-drive-link');
+      const downloadLink = document.getElementById('lb-download-link');
+      const downloadLabel = document.getElementById('lb-download-label');
       const year = document.getElementById('lb-year');
       const counter = document.getElementById('lb-counter');
       const title = document.getElementById('lb-title');
@@ -4146,6 +4349,16 @@
           img.style.display = 'block';
           img.src = p.url;
           img.alt = p.title;
+        }
+      }
+
+      if (downloadLink) {
+        if (p.fileId) {
+          downloadLink.href = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(p.fileId)}`;
+          downloadLink.style.display = 'inline-flex';
+          if (downloadLabel) downloadLabel.textContent = p.isVideo ? 'Original HD' : 'Full Res';
+        } else {
+          downloadLink.style.display = 'none';
         }
       }
 
@@ -4230,9 +4443,10 @@
       }
     });
 
-    // ---------- Full-Res Non-Blocking Background Camera Uploader (XHR Progress + Queue + Retry) ----------
+    // ---------- Full-Res Non-Blocking Background Camera Uploader + 1080p HD Video Recorder ----------
     const MAX_RAW_PHOTO_BYTES = 30 * 1024 * 1024; // 30 MB untouched original photos
-    const MAX_VIDEO_BYTES = 28 * 1024 * 1024;     // 28 MB safe limit for Apps Script base64 POST
+    const MAX_VIDEO_BYTES = 35 * 1024 * 1024;     // 35 MB safe ceiling under Apps Script 50 MB base64 POST limit
+    const HD_REC_AUTO_STOP_BYTES = 33 * 1024 * 1024;
     let selectedCameraFile = null;
     let cameraPreviewUrl = '';
     const uploadQueue = [];
@@ -4240,25 +4454,267 @@
     let failedUploadJob = null;
     let uploadPillHideTimer = null;
 
+    let hdRecorderStream = null;
+    let hdMediaRecorder = null;
+    let hdRecordedChunks = [];
+    let hdRecordedBytes = 0;
+    let hdRecorderFacing = 'environment';
+    let hdRecorderTimer = null;
+    let hdRecorderStartMs = 0;
+    let hdRecorderCancelOnStop = false;
+
     function formatFileSize(bytes) {
       if (!bytes) return '0 KB';
       if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
+    function formatDuration(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return '';
+      const total = Math.round(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function pickBestRecorderMimeType() {
+      if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+        return '';
+      }
+      const candidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=h264,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      return candidates.find((mime) => MediaRecorder.isTypeSupported(mime)) || '';
+    }
+
+    function updateHdRecorderUi(isRecording) {
+      const badge = document.getElementById('hd-rec-badge');
+      const badgeText = document.getElementById('hd-rec-badge-text');
+      const toggleBtn = document.getElementById('hd-rec-toggle-btn');
+      const flipBtn = document.getElementById('hd-rec-flip-btn');
+      if (badge) badge.classList.toggle('is-recording', isRecording);
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-recording', isRecording);
+        toggleBtn.setAttribute('aria-label', isRecording ? 'Stop recording HD video' : 'Start recording HD video');
+      }
+      if (flipBtn) {
+        flipBtn.disabled = isRecording;
+        flipBtn.style.opacity = isRecording ? '0.45' : '1';
+      }
+      if (!isRecording && badgeText) {
+        badgeText.textContent = '1080p HD';
+      }
+    }
+
+    function stopHdRecorderStream({ discard = true } = {}) {
+      if (hdRecorderTimer) {
+        clearInterval(hdRecorderTimer);
+        hdRecorderTimer = null;
+      }
+      if (hdMediaRecorder && hdMediaRecorder.state !== 'inactive') {
+        hdRecorderCancelOnStop = discard;
+        try { hdMediaRecorder.stop(); } catch (_) {}
+      }
+      hdMediaRecorder = null;
+      if (hdRecorderStream) {
+        hdRecorderStream.getTracks().forEach((track) => {
+          try { track.stop(); } catch (_) {}
+        });
+        hdRecorderStream = null;
+      }
+      const liveVideo = document.getElementById('hd-recorder-video');
+      if (liveVideo) {
+        liveVideo.pause();
+        liveVideo.srcObject = null;
+      }
+      updateHdRecorderUi(false);
+    }
+
+    async function openHdVideoRecorder() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+        document.getElementById('camera-video-input')?.click();
+        return;
+      }
+
+      stopHdRecorderStream({ discard: true });
+
+      const chooser = document.getElementById('camera-chooser-step');
+      const recorderStep = document.getElementById('camera-recorder-step');
+      const preview = document.getElementById('camera-preview-step');
+      const statusEl = document.getElementById('hd-rec-status');
+      const liveVideo = document.getElementById('hd-recorder-video');
+
+      if (chooser) chooser.style.display = 'none';
+      if (preview) preview.style.display = 'none';
+      if (recorderStep) recorderStep.style.display = 'block';
+      if (statusEl) statusEl.textContent = 'Starting 1080p HD camera...';
+
+      const videoConstraints = {
+        facingMode: { ideal: hdRecorderFacing },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30 }
+      };
+
+      let stream = null;
+      let hasAudio = true;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
+      } catch (err) {
+        // Retry without audio if microphone permission or device fails
+        if (err?.name !== 'NotAllowedError') {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+            hasAudio = false;
+            showToast('Recording without audio (microphone unavailable)');
+          } catch (_) {}
+        }
+      }
+
+      if (!stream) {
+        resetCameraModalState(false);
+        showToast('Camera permission needed — opening standard recorder instead.', 3400);
+        document.getElementById('camera-video-input')?.click();
+        return;
+      }
+
+      // If user closed modal while waiting for permission, clean up immediately
+      if (!document.getElementById('camera-modal')?.classList.contains('is-open')) {
+        stream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+        return;
+      }
+
+      hdRecorderStream = stream;
+      if (liveVideo) {
+        liveVideo.srcObject = stream;
+        liveVideo.classList.toggle('is-mirrored', hdRecorderFacing === 'user');
+        liveVideo.play().catch(() => {});
+      }
+
+      const vTrack = stream.getVideoTracks()[0];
+      const settings = vTrack && typeof vTrack.getSettings === 'function' ? vTrack.getSettings() : {};
+      const resText = (settings.width && settings.height) ? `${settings.width}×${settings.height}` : 'HD';
+      const badgeText = document.getElementById('hd-rec-badge-text');
+      if (badgeText) badgeText.textContent = settings.height >= 1000 || settings.width >= 1000 ? '1080p HD' : `${resText} HD`;
+      if (statusEl) {
+        statusEl.textContent = `Live ${resText}${hasAudio ? ' · Audio On' : ' · Video Only'} · Tap red button to record (max 35 MB)`;
+      }
+      updateHdRecorderUi(false);
+    }
+
+    function toggleHdRecording() {
+      if (!hdRecorderStream) return;
+
+      if (hdMediaRecorder && hdMediaRecorder.state === 'recording') {
+        hdRecorderCancelOnStop = false;
+        try { hdMediaRecorder.stop(); } catch (_) {}
+        return;
+      }
+
+      const mimeType = pickBestRecorderMimeType();
+      const options = {
+        videoBitsPerSecond: 6500000,
+        audioBitsPerSecond: 128000
+      };
+      if (mimeType) options.mimeType = mimeType;
+
+      let recorder = null;
+      try {
+        recorder = new MediaRecorder(hdRecorderStream, options);
+      } catch (_) {
+        try {
+          recorder = mimeType ? new MediaRecorder(hdRecorderStream, { mimeType }) : new MediaRecorder(hdRecorderStream);
+        } catch (err) {
+          console.error('MediaRecorder init failed:', err);
+          showToast('HD recorder unavailable on this browser — using standard camera.');
+          stopHdRecorderStream({ discard: true });
+          resetCameraModalState(false);
+          document.getElementById('camera-video-input')?.click();
+          return;
+        }
+      }
+
+      hdMediaRecorder = recorder;
+      hdRecordedChunks = [];
+      hdRecordedBytes = 0;
+      hdRecorderCancelOnStop = false;
+      hdRecorderStartMs = Date.now();
+
+      const badgeText = document.getElementById('hd-rec-badge-text');
+      const statusEl = document.getElementById('hd-rec-status');
+      updateHdRecorderUi(true);
+      if (statusEl) statusEl.textContent = 'Recording crisp HD video... tap stop when done.';
+
+      const refreshRecBadge = () => {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - hdRecorderStartMs) / 1000));
+        const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+        const ss = String(elapsedSec % 60).padStart(2, '0');
+        const sizeNote = hdRecordedBytes > 0 ? ` · ${formatFileSize(hdRecordedBytes)} / 35 MB` : '';
+        if (badgeText) badgeText.textContent = `REC ${mm}:${ss}${sizeNote}`;
+      };
+      refreshRecBadge();
+      hdRecorderTimer = setInterval(refreshRecBadge, 400);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          hdRecordedChunks.push(ev.data);
+          hdRecordedBytes += ev.data.size;
+          refreshRecBadge();
+          if (hdRecordedBytes >= HD_REC_AUTO_STOP_BYTES && recorder.state === 'recording') {
+            hdRecorderCancelOnStop = false;
+            showToast('Reached 35 MB clip limit — ready to share!');
+            try { recorder.stop(); } catch (_) {}
+          }
+        }
+      };
+
+      recorder.onstop = () => {
+        const shouldUse = !hdRecorderCancelOnStop && hdRecordedChunks.length > 0;
+        const actualMime = recorder.mimeType || mimeType || 'video/mp4';
+        const chunksCopy = hdRecordedChunks.slice();
+        hdRecordedChunks = [];
+        hdRecordedBytes = 0;
+
+        stopHdRecorderStream({ discard: true });
+
+        if (!shouldUse) return;
+        const cleanMime = actualMime.split(';')[0] || 'video/mp4';
+        const ext = cleanMime.includes('webm') ? 'webm' : 'mp4';
+        const blob = new Blob(chunksCopy, { type: cleanMime });
+        let file = blob;
+        try {
+          file = new File([blob], `TG2026_HD_${Date.now()}.${ext}`, { type: cleanMime });
+        } catch (_) {
+          file.name = `TG2026_HD_${Date.now()}.${ext}`;
+        }
+        handleCameraFilePicked(file);
+      };
+
+      recorder.start(1000);
+    }
+
     function resetCameraModalState(keepPreviewUrl = false) {
+      stopHdRecorderStream({ discard: true });
       selectedCameraFile = null;
       if (cameraPreviewUrl && !keepPreviewUrl) {
         URL.revokeObjectURL(cameraPreviewUrl);
       }
       cameraPreviewUrl = '';
       const chooser = document.getElementById('camera-chooser-step');
+      const recorderStep = document.getElementById('camera-recorder-step');
       const preview = document.getElementById('camera-preview-step');
       const previewImg = document.getElementById('camera-preview-img');
       const previewVid = document.getElementById('camera-preview-video');
       const captionInput = document.getElementById('camera-caption-input');
 
       if (chooser) chooser.style.display = 'block';
+      if (recorderStep) recorderStep.style.display = 'none';
       if (preview) preview.style.display = 'none';
       if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
       if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
@@ -4301,10 +4757,11 @@
 
     function handleCameraFilePicked(file) {
       if (!file) return;
+      stopHdRecorderStream({ discard: true });
       const isVideo = (file.type || '').startsWith('video/');
 
       if (isVideo && file.size > MAX_VIDEO_BYTES) {
-        showToast(`Video is ${formatFileSize(file.size)} — please keep videos under 28 MB.`, 4000);
+        showToast(`Video is ${formatFileSize(file.size)} — please keep videos under 35 MB.`, 4200);
         return;
       }
 
@@ -4313,30 +4770,49 @@
       cameraPreviewUrl = URL.createObjectURL(file);
 
       const chooser = document.getElementById('camera-chooser-step');
+      const recorderStep = document.getElementById('camera-recorder-step');
       const preview = document.getElementById('camera-preview-step');
       const previewImg = document.getElementById('camera-preview-img');
       const previewVid = document.getElementById('camera-preview-video');
       const fileInfo = document.getElementById('camera-file-info');
 
       if (chooser) chooser.style.display = 'none';
+      if (recorderStep) recorderStep.style.display = 'none';
       if (preview) preview.style.display = 'block';
+
+      if (fileInfo) {
+        fileInfo.textContent = `${isVideo ? 'Video' : 'Full-Res Photo'} · ${formatFileSize(file.size)}`;
+      }
 
       if (isVideo) {
         if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
         if (previewVid) {
           previewVid.style.display = 'block';
+          previewVid.onloadedmetadata = () => {
+            if (!fileInfo || selectedCameraFile !== file) return;
+            const w = previewVid.videoWidth || 0;
+            const h = previewVid.videoHeight || 0;
+            const res = (w && h) ? ` · ${w}×${h}` : '';
+            const dur = formatDuration(previewVid.duration);
+            const durPart = dur ? ` · ${dur}` : '';
+            const tag = Math.max(w, h) >= 1200 ? 'HD Video' : 'Video';
+            fileInfo.textContent = `${tag}${res}${durPart} · ${formatFileSize(file.size)}`;
+          };
           previewVid.src = cameraPreviewUrl;
         }
       } else {
         if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
         if (previewImg) {
           previewImg.style.display = 'block';
+          previewImg.onload = () => {
+            if (!fileInfo || selectedCameraFile !== file) return;
+            const w = previewImg.naturalWidth || 0;
+            const h = previewImg.naturalHeight || 0;
+            const res = (w && h) ? ` · ${w}×${h}` : '';
+            fileInfo.textContent = `Full-Res Photo${res} · ${formatFileSize(file.size)}`;
+          };
           previewImg.src = cameraPreviewUrl;
         }
-      }
-
-      if (fileInfo) {
-        fileInfo.textContent = `${isVideo ? 'Video' : 'Full-Res Photo'} · ${formatFileSize(file.size)}`;
       }
     }
 
@@ -4697,10 +5173,21 @@
       document.getElementById('camera-photo-input')?.click();
     });
     document.getElementById('btn-record-video')?.addEventListener('click', () => {
-      document.getElementById('camera-video-input')?.click();
+      openHdVideoRecorder();
     });
     document.getElementById('btn-pick-library')?.addEventListener('click', () => {
       document.getElementById('camera-library-input')?.click();
+    });
+    document.getElementById('hd-rec-toggle-btn')?.addEventListener('click', toggleHdRecording);
+    document.getElementById('hd-rec-flip-btn')?.addEventListener('click', () => {
+      if (hdMediaRecorder && hdMediaRecorder.state === 'recording') return;
+      hdRecorderFacing = hdRecorderFacing === 'environment' ? 'user' : 'environment';
+      openHdVideoRecorder();
+    });
+    document.getElementById('hd-rec-back-btn')?.addEventListener('click', () => resetCameraModalState(false));
+    document.getElementById('hd-rec-fallback-btn')?.addEventListener('click', () => {
+      resetCameraModalState(false);
+      document.getElementById('camera-video-input')?.click();
     });
     document.getElementById('camera-retake-btn')?.addEventListener('click', () => resetCameraModalState(false));
 
