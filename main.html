@@ -1428,26 +1428,203 @@
       margin-bottom: 10px;
     }
 
-    .camera-upload-bar {
-      width: 100%;
-      height: 6px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-mid);
+    /* ---------- Skeleton Photo Cards & Smooth Image Reveal ---------- */
+    .photo-skeleton-card {
+      border-radius: var(--radius-md);
       overflow: hidden;
-      margin-top: 10px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
     }
 
-    .camera-upload-bar-fill {
-      height: 100%;
-      width: 45%;
+    .photo-skeleton-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .photo-skeleton-meta {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .photo-skeleton-line {
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .photo-media-wrap.is-loading {
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .photo-media-wrap.is-loading img {
+      opacity: 0;
+    }
+
+    .photo-media-wrap img {
+      transition: opacity 240ms ease, transform 320ms ease;
+    }
+
+    .photo-uploading-badge {
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      padding: 5px 10px;
       border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, var(--primary-accent), #b97517);
-      animation: cameraIndeterminate 1.2s ease-in-out infinite;
+      background: rgba(28, 25, 23, 0.84);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
-    @keyframes cameraIndeterminate {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(260%); }
+    .gallery-view-all-row {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* ---------- Floating Background Upload Queue Pill ---------- */
+    .upload-pill {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      z-index: 98;
+      width: min(390px, calc(100vw - 24px));
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(28, 25, 23, 0.95);
+      color: #f4f0eb;
+      box-shadow: 0 14px 36px rgba(20, 15, 13, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .upload-pill.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    @media (min-width: 860px) {
+      .upload-pill {
+        left: auto;
+        right: 24px;
+        bottom: 24px;
+        transform: translate(0, 16px);
+      }
+      .upload-pill.is-visible {
+        transform: translate(0, 0);
+      }
+    }
+
+    .upload-pill-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #35302d;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .upload-pill-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-pill-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .upload-pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .upload-pill-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-pill-pct {
+      font-size: 11.5px;
+      color: #e4e5d4;
+      flex-shrink: 0;
+    }
+
+    .upload-pill-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .upload-pill-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #d98c8e, #f5b942);
+      transition: width 160ms linear;
+    }
+
+    .upload-pill-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .upload-pill-retry {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .upload-pill-dismiss {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* ---------- Lightbox & Toast ---------- */
@@ -2279,37 +2456,46 @@
       </div>
     </section>
 
-    <!-- Section 2: Gallery (2026 Live Moments + Past Memories) -->
+    <!-- Section 2: Gallery Highlights Preview (Full Gallery in gallery.html) -->
     <section id="gallery" class="section section--tinted">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-eyebrow">Live Moments &amp; Archive</p>
             <h2 class="section-title">Photo &amp; Video Gallery</h2>
-            <p class="section-desc">Photos and videos captured tonight appear here in real time alongside our 2022–2025 Thanksgiving memories.</p>
+            <p class="section-desc">Latest 2026 live uploads and highlights from our past celebrations. Open the full gallery to browse every photo &amp; video.</p>
           </div>
           <div class="games-summary-bar">
             <button type="button" id="gallery-camera-btn" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
               <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
               <span>Add Photo / Video</span>
             </button>
-            <a href="https://drive.google.com/drive/folders/1vhFFcmZaNJy95E2wjMDGrHoDYJGE5tv6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:9px 14px;font-size:13px">
-              <span class="material-symbols-outlined" style="font-size:17px">folder_shared</span>
-              <span>Drive Album</span>
+            <a href="./gallery.html" class="btn btn-secondary" style="padding:9px 15px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">photo_library</span>
+              <span>Full Gallery</span>
             </a>
           </div>
         </div>
 
-        <div class="filter-row" id="hub-photo-filters" role="tablist" aria-label="Filter gallery by year">
-          <button type="button" class="pill-btn is-selected" data-year="All" aria-selected="true">All Photos</button>
-          <button type="button" class="pill-btn" data-year="2026" aria-selected="false">2026 Live (<span id="gallery-live-count">0</span>)</button>
-          <button type="button" class="pill-btn" data-year="2025" aria-selected="false">2025</button>
-          <button type="button" class="pill-btn" data-year="2024" aria-selected="false">2024</button>
-          <button type="button" class="pill-btn" data-year="2023" aria-selected="false">2023</button>
-          <button type="button" class="pill-btn" data-year="2022" aria-selected="false">2022</button>
+        <div class="photo-grid" id="hub-photo-grid">
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:42%"></div><div class="photo-skeleton-line" style="width:76%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:38%"></div><div class="photo-skeleton-line" style="width:68%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:45%"></div><div class="photo-skeleton-line" style="width:72%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:40%"></div><div class="photo-skeleton-line" style="width:65%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:48%"></div><div class="photo-skeleton-line" style="width:74%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:36%"></div><div class="photo-skeleton-line" style="width:70%"></div></div></div>
         </div>
 
-        <div class="photo-grid" id="hub-photo-grid"></div>
+        <div class="gallery-view-all-row">
+          <a href="./gallery.html" id="hub-view-all-gallery-btn" class="btn btn-primary">
+            <span class="material-symbols-outlined" style="font-size:18px">collections</span>
+            <span id="hub-view-all-gallery-label">View All Photos</span>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1vhFFcmZaNJy95E2wjMDGrHoDYJGE5tv6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <span class="material-symbols-outlined" style="font-size:18px">folder_shared</span>
+            <span>Open Drive Album</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -2549,7 +2735,7 @@
 
       <p class="section-eyebrow" style="margin-bottom:4px">Live Event Camera</p>
       <h2 id="camera-modal-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 6px">Share a Moment</h2>
-      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 16px;line-height:1.5">Capture a live photo or short video — it uploads straight to our Thanksgiving 2026 Google Drive folder &amp; Live Gallery.</p>
+      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 16px;line-height:1.5">Capture a full-quality photo or short video — it uploads smoothly in the background to our Google Drive album &amp; Live Gallery.</p>
 
       <!-- Hidden native capture inputs -->
       <input id="camera-photo-input" type="file" accept="image/*" capture="environment" style="display:none" />
@@ -2572,7 +2758,7 @@
             <span>Choose Photo or Video from Phone</span>
           </button>
         </div>
-        <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:8px 0 0">Tip: Keep videos short (under 25 MB) for instant Drive uploads.</p>
+        <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:8px 0 0">Original full-resolution photos · Keep videos under 28 MB.</p>
       </div>
 
       <!-- Step 2: Preview, Caption & Upload -->
@@ -2596,13 +2782,8 @@
 
         <button type="button" id="camera-upload-btn" class="btn btn-primary" style="width:100%">
           <span class="material-symbols-outlined" style="font-size:19px">cloud_upload</span>
-          <span id="camera-upload-label">Upload to Drive &amp; Gallery</span>
+          <span id="camera-upload-label">Share Now (Uploads in Background)</span>
         </button>
-
-        <div id="camera-upload-progress" style="display:none">
-          <div class="camera-upload-bar"><div class="camera-upload-bar-fill"></div></div>
-          <p id="camera-upload-status" style="font-size:12px;color:var(--ink-muted);text-align:center;margin:8px 0 0">Uploading straight to Google Drive...</p>
-        </div>
       </div>
     </div>
   </div>
@@ -2682,6 +2863,28 @@
         </div>
         <button type="button" id="lucky-drop-done-btn" class="btn btn-secondary" style="width:100%">Awesome, Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Floating Background Upload Pill -->
+  <div id="upload-queue-pill" class="upload-pill" role="status" aria-live="polite">
+    <div id="upload-pill-thumb" class="upload-pill-thumb">
+      <span class="material-symbols-outlined" style="font-size:20px;color:#e4e5d4">photo_camera</span>
+    </div>
+    <div class="upload-pill-body">
+      <div class="upload-pill-top">
+        <span id="upload-pill-title" class="upload-pill-title">Uploading photo...</span>
+        <span id="upload-pill-pct" class="upload-pill-pct">0%</span>
+      </div>
+      <div class="upload-pill-bar">
+        <div id="upload-pill-fill" class="upload-pill-fill"></div>
+      </div>
+    </div>
+    <div class="upload-pill-actions">
+      <button type="button" id="upload-pill-retry-btn" class="upload-pill-retry" style="display:none">Retry</button>
+      <button type="button" id="upload-pill-dismiss-btn" class="upload-pill-dismiss" style="display:none" aria-label="Dismiss upload notice">
+        <span class="material-symbols-outlined" style="font-size:16px">close</span>
+      </button>
     </div>
   </div>
 
@@ -3218,62 +3421,73 @@
       setActiveInfoTab(trigger.getAttribute('data-open-info-tab') || 'venue');
     });
 
-    // ---------- Live Event Gallery (2026 Drive Uploads + 2022–2025 Memories) ----------
+    // ---------- Live Event Gallery Preview (Skeleton Loading + 6 Highlights; Full Gallery in gallery.html) ----------
     let liveGalleryItems = [];
-    let activePhotoYear = 'All';
+    let liveGalleryLoaded = false;
+    let optimisticUploads = []; // local instant previews while uploading in background
+    let brokenDriveIds = new Set();
     let lightboxPool = [];
     let lightboxIdx = 0;
 
-    function getAllGalleryItems() {
-      return [...liveGalleryItems, ...GALLERY_PHOTOS];
+    function getVisibleLiveItems() {
+      return liveGalleryItems.filter((item) => item && !brokenDriveIds.has(item.id));
     }
 
-    function setPhotoYearFilter(year) {
-      activePhotoYear = year || 'All';
-      document.querySelectorAll('#hub-photo-filters .pill-btn').forEach((b) => {
-        const selected = (b.getAttribute('data-year') || 'All') === activePhotoYear;
-        b.classList.toggle('is-selected', selected);
-        b.setAttribute('aria-selected', selected ? 'true' : 'false');
-      });
-      renderPhotos();
+    function getAllGalleryItems() {
+      const realLive = getVisibleLiveItems();
+      const pending = optimisticUploads.filter((o) => !realLive.some((r) => r.id === o.resolvedId));
+      return [...pending, ...realLive, ...GALLERY_PHOTOS];
+    }
+
+    function renderPhotoSkeletons(count = 6) {
+      return Array.from({ length: count }, (_, idx) => `
+        <div class="photo-skeleton-card">
+          <div class="photo-skeleton-media"></div>
+          <div class="photo-skeleton-meta">
+            <div class="photo-skeleton-line" style="width:${36 + (idx % 3) * 8}%"></div>
+            <div class="photo-skeleton-line" style="width:${66 + (idx % 2) * 10}%"></div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderPhotos() {
       const grid = document.getElementById('hub-photo-grid');
-      const liveCountEl = document.getElementById('gallery-live-count');
-      if (liveCountEl) liveCountEl.textContent = String(liveGalleryItems.length);
+      const viewAllLabel = document.getElementById('hub-view-all-gallery-label');
       if (!grid) return;
 
-      const allItems = getAllGalleryItems();
-      const filtered = activePhotoYear === 'All'
-        ? allItems
-        : allItems.filter((p) => p.year === activePhotoYear);
-
-      if (filtered.length === 0) {
-        if (activePhotoYear === '2026') {
-          grid.innerHTML = `
-            <div class="empty-state" style="grid-column:1/-1">
-              No live 2026 photos or videos uploaded yet — tap the <strong>Camera</strong> button to share the first moment!
-            </div>
-          `;
-        } else {
-          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No photos found for ${escapeHtml(activePhotoYear)}.</div>`;
-        }
+      if (!liveGalleryLoaded && optimisticUploads.length === 0) {
+        grid.innerHTML = renderPhotoSkeletons(6);
         return;
       }
 
-      grid.innerHTML = filtered.map((photo) => {
+      const allItems = getAllGalleryItems();
+      if (viewAllLabel) {
+        const liveCount = getVisibleLiveItems().length;
+        viewAllLabel.textContent = liveCount > 0
+          ? `View All ${allItems.length} Photos (${liveCount} Live)`
+          : `View All ${allItems.length} Photos`;
+      }
+
+      const previewItems = allItems.slice(0, 6);
+      grid.innerHTML = previewItems.map((photo) => {
         const isLive = Boolean(photo.isLive);
         const isVideo = Boolean(photo.isVideo);
-        const fallbackThumb = isVideo
-          ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E"
-          : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23efeeea'/%3E%3Ctext x='200' y='155' text-anchor='middle' fill='%2358413f' font-family='sans-serif' font-size='14'%3EProcessing photo...%3C/text%3E%3C/svg%3E";
+        const isOptimistic = Boolean(photo.isOptimistic);
+        const ageMs = photo.uploadedAtMs ? (Date.now() - Number(photo.uploadedAtMs)) : 0;
+        const canHideIfBroken = isLive && !isVideo && !isOptimistic && ageMs > 60000;
+        const fallbackThumb = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E";
+
         return `
-          <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}">
-            <div class="photo-media-wrap">
-              <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackThumb}';" />
-              ${isLive ? '<span class="photo-live-badge">2026 Live</span>' : ''}
+          <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}" ${isOptimistic ? 'data-optimistic="1"' : ''}>
+            <div class="photo-media-wrap ${isOptimistic ? '' : 'is-loading'}">
+              ${isOptimistic && isVideo
+                ? `<video src="${escapeHtml(photo.url)}" muted playsinline style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"></video>`
+                : `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" data-can-hide="${canHideIfBroken ? '1' : '0'}" data-fallback="${fallbackThumb}" />`
+              }
+              ${isLive && !isOptimistic ? '<span class="photo-live-badge">2026 Live</span>' : ''}
               ${isVideo ? '<span class="photo-video-badge"><span class="material-symbols-outlined" style="font-size:14px">play_circle</span>Video</span>' : ''}
+              ${isOptimistic ? `<span class="photo-uploading-badge"><span>${photo.status === 'error' ? 'Upload failed' : 'Uploading...'}</span><span>${photo.status === 'error' ? '!' : `${photo.pct || 0}%`}</span></span>` : ''}
             </div>
             <div class="photo-caption-bar">
               <div class="photo-year">${isLive ? escapeHtml(photo.uploadedBy ? `2026 · ${photo.uploadedBy}` : '2026 Live') : escapeHtml(photo.year)}</div>
@@ -3282,6 +3496,28 @@
           </button>
         `;
       }).join('');
+
+      grid.querySelectorAll('.photo-media-wrap img').forEach((img) => {
+        const wrap = img.closest('.photo-media-wrap');
+        const tile = img.closest('.photo-tile');
+        const photoId = tile?.getAttribute('data-photo-id') || '';
+        const finishLoad = () => wrap?.classList.remove('is-loading');
+
+        if (img.complete && img.naturalWidth > 0) {
+          finishLoad();
+        } else {
+          img.addEventListener('load', finishLoad, { once: true });
+          img.addEventListener('error', () => {
+            finishLoad();
+            if (img.getAttribute('data-can-hide') === '1' && photoId) {
+              brokenDriveIds.add(photoId);
+              renderPhotos();
+            } else {
+              img.src = img.getAttribute('data-fallback') || '';
+            }
+          }, { once: true });
+        }
+      });
     }
 
     function renderLightbox() {
@@ -3326,12 +3562,10 @@
     }
 
     function openLightbox(photoId) {
-      const allItems = getAllGalleryItems();
-      lightboxPool = activePhotoYear === 'All'
-        ? allItems
-        : allItems.filter((p) => p.year === activePhotoYear);
+      lightboxPool = getAllGalleryItems().filter((p) => !p.isOptimistic);
       const idx = lightboxPool.findIndex((p) => p.id === photoId);
-      lightboxIdx = idx >= 0 ? idx : 0;
+      if (idx < 0) return;
+      lightboxIdx = idx;
       renderLightbox();
       document.getElementById('hub-lightbox')?.classList.add('is-open');
       document.body.style.overflow = 'hidden';
@@ -3350,15 +3584,13 @@
       }
     }
 
-    document.getElementById('hub-photo-filters')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('.pill-btn');
-      if (!btn) return;
-      setPhotoYearFilter(btn.getAttribute('data-year') || 'All');
-    });
-
     document.getElementById('hub-photo-grid')?.addEventListener('click', (e) => {
       const tile = e.target.closest('[data-photo-id]');
       if (!tile) return;
+      if (tile.getAttribute('data-optimistic') === '1') {
+        showToast('Still uploading to Google Drive...');
+        return;
+      }
       openLightbox(tile.getAttribute('data-photo-id'));
     });
 
@@ -3390,16 +3622,20 @@
         return;
       }
       const cam = document.getElementById('camera-modal');
-      if (cam && cam.classList.contains('is-open') && e.key === 'Escape' && !cameraUploadInFlight) {
+      if (cam && cam.classList.contains('is-open') && e.key === 'Escape') {
         closeCameraModal();
       }
     });
 
-    // ---------- Camera & Moment Upload (Google Apps Script -> Google Drive + Live Gallery) ----------
-    const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB safe limit for Apps Script base64 POST
+    // ---------- Full-Res Non-Blocking Background Camera Uploader (XHR Progress + Queue + Retry) ----------
+    const MAX_RAW_PHOTO_BYTES = 30 * 1024 * 1024; // 30 MB untouched original photos
+    const MAX_VIDEO_BYTES = 28 * 1024 * 1024;     // 28 MB safe limit for Apps Script base64 POST
     let selectedCameraFile = null;
     let cameraPreviewUrl = '';
-    let cameraUploadInFlight = false;
+    const uploadQueue = [];
+    let activeUploadJob = null;
+    let failedUploadJob = null;
+    let uploadPillHideTimer = null;
 
     function formatFileSize(bytes) {
       if (!bytes) return '0 KB';
@@ -3407,29 +3643,23 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
-    function resetCameraModalState() {
+    function resetCameraModalState(keepPreviewUrl = false) {
       selectedCameraFile = null;
-      if (cameraPreviewUrl) {
+      if (cameraPreviewUrl && !keepPreviewUrl) {
         URL.revokeObjectURL(cameraPreviewUrl);
-        cameraPreviewUrl = '';
       }
+      cameraPreviewUrl = '';
       const chooser = document.getElementById('camera-chooser-step');
       const preview = document.getElementById('camera-preview-step');
       const previewImg = document.getElementById('camera-preview-img');
       const previewVid = document.getElementById('camera-preview-video');
       const captionInput = document.getElementById('camera-caption-input');
-      const progress = document.getElementById('camera-upload-progress');
-      const uploadBtn = document.getElementById('camera-upload-btn');
-      const uploadLabel = document.getElementById('camera-upload-label');
 
       if (chooser) chooser.style.display = 'block';
       if (preview) preview.style.display = 'none';
       if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
       if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
       if (captionInput) captionInput.value = '';
-      if (progress) progress.style.display = 'none';
-      if (uploadBtn) uploadBtn.disabled = false;
-      if (uploadLabel) uploadLabel.textContent = 'Upload to Drive & Gallery';
 
       ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
         const inp = document.getElementById(id);
@@ -3443,20 +3673,19 @@
         showToast('Please select your name first');
         return;
       }
-      resetCameraModalState();
+      resetCameraModalState(false);
       const profile = loadGuestProfile();
       const uploaderLabel = document.getElementById('camera-uploader-label');
       if (uploaderLabel) {
         const fam = profile.family ? ` (${profile.family})` : '';
-        uploaderLabel.textContent = `Sharing as ${profile.name}${fam}`;
+        uploaderLabel.textContent = `Sharing as ${profile.name}${fam} · Full original quality`;
       }
       document.getElementById('camera-modal')?.classList.add('is-open');
       document.body.style.overflow = 'hidden';
     }
 
-    function closeCameraModal() {
-      if (cameraUploadInFlight) return;
-      resetCameraModalState();
+    function closeCameraModal(keepPreviewUrl = false) {
+      resetCameraModalState(keepPreviewUrl);
       document.getElementById('camera-modal')?.classList.remove('is-open');
       if (
         !document.getElementById('guest-select-modal')?.classList.contains('is-open') &&
@@ -3470,10 +3699,9 @@
     function handleCameraFilePicked(file) {
       if (!file) return;
       const isVideo = (file.type || '').startsWith('video/');
-      const isImage = (file.type || '').startsWith('image/') || !isVideo;
 
       if (isVideo && file.size > MAX_VIDEO_BYTES) {
-        showToast(`Video is ${formatFileSize(file.size)} — please keep videos under 25 MB.`, 4000);
+        showToast(`Video is ${formatFileSize(file.size)} — please keep videos under 28 MB.`, 4000);
         return;
       }
 
@@ -3496,7 +3724,7 @@
           previewVid.style.display = 'block';
           previewVid.src = cameraPreviewUrl;
         }
-      } else if (isImage) {
+      } else {
         if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
         if (previewImg) {
           previewImg.style.display = 'block';
@@ -3505,7 +3733,7 @@
       }
 
       if (fileInfo) {
-        fileInfo.textContent = `${isVideo ? 'Video' : 'Photo'} · ${formatFileSize(file.size)}`;
+        fileInfo.textContent = `${isVideo ? 'Video' : 'Full-Res Photo'} · ${formatFileSize(file.size)}`;
       }
     }
 
@@ -3522,7 +3750,7 @@
       });
     }
 
-    function compressImageToJpegBase64(file, maxDim = 2400, quality = 0.88) {
+    function fallbackCompressHugePhoto(file, maxDim = 3840, quality = 0.94) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
@@ -3538,8 +3766,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
             URL.revokeObjectURL(url);
             const commaIdx = dataUrl.indexOf(',');
@@ -3549,24 +3776,22 @@
             reject(err);
           }
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error('Image decode failed'));
-        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Decode failed')); };
         img.src = url;
       });
     }
 
-    async function prepareMediaPayload(file, uploaderName) {
+    async function prepareFullResPayload(file, uploaderName) {
       const isVideo = (file.type || '').startsWith('video/');
       const safeName = String(uploaderName || 'Guest').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 24) || 'Guest';
       const stamp = Date.now();
+      const rawExt = (file.name && file.name.includes('.'))
+        ? file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+        : '';
 
       if (isVideo) {
         const base64 = await readFileAsRawBase64(file);
-        const ext = (file.name && file.name.includes('.'))
-          ? file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'mp4'
-          : (file.type === 'video/quicktime' ? 'mov' : 'mp4');
+        const ext = rawExt || (file.type === 'video/quicktime' ? 'mov' : 'mp4');
         return {
           base64,
           mimeType: file.type || 'video/mp4',
@@ -3575,20 +3800,10 @@
         };
       }
 
-      // Photo: optimize orientation & size via canvas with safe raw fallback
-      try {
-        const base64 = await compressImageToJpegBase64(file);
-        return {
-          base64,
-          mimeType: 'image/jpeg',
-          filename: `TG2026_${safeName}_${stamp}.jpg`,
-          isVideo: false
-        };
-      } catch (_) {
+      // 100% original untouched full-resolution photo for files <= 30 MB
+      if (file.size <= MAX_RAW_PHOTO_BYTES) {
         const base64 = await readFileAsRawBase64(file);
-        const ext = (file.name && file.name.includes('.'))
-          ? file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'jpg'
-          : 'jpg';
+        const ext = rawExt || (file.type === 'image/png' ? 'png' : (file.type === 'image/heic' ? 'heic' : 'jpg'));
         return {
           base64,
           mimeType: file.type || 'image/jpeg',
@@ -3596,86 +3811,129 @@
           isVideo: false
         };
       }
+
+      // Safety fallback only for gigantic (>30 MB) RAW photos
+      const base64 = await fallbackCompressHugePhoto(file);
+      return {
+        base64,
+        mimeType: 'image/jpeg',
+        filename: `TG2026_${safeName}_${stamp}.jpg`,
+        isVideo: false
+      };
     }
 
-    ['mobile-camera-btn', 'header-camera-btn', 'hero-camera-btn', 'gallery-camera-btn'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('click', openCameraModal);
-    });
+    function postToDriveWithProgress(payloadObj, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', DRIVE_UPLOAD_ENDPOINT, true);
+        // text/plain avoids CORS OPTIONS preflight on Google Apps Script
+        xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+        xhr.timeout = 120000;
 
-    document.getElementById('close-camera-modal-btn')?.addEventListener('click', closeCameraModal);
-    document.getElementById('camera-modal')?.addEventListener('click', (e) => {
-      if (e.target.id === 'camera-modal' && !cameraUploadInFlight) closeCameraModal();
-    });
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && ev.total > 0) {
+            const pct = Math.min(92, Math.max(4, Math.round((ev.loaded / ev.total) * 92)));
+            onProgress(pct, pct >= 90 ? 'Saving to Google Drive...' : null);
+          }
+        };
 
-    document.getElementById('btn-take-photo')?.addEventListener('click', () => {
-      document.getElementById('camera-photo-input')?.click();
-    });
-    document.getElementById('btn-record-video')?.addEventListener('click', () => {
-      document.getElementById('camera-video-input')?.click();
-    });
-    document.getElementById('btn-pick-library')?.addEventListener('click', () => {
-      document.getElementById('camera-library-input')?.click();
-    });
-    document.getElementById('camera-retake-btn')?.addEventListener('click', () => {
-      if (!cameraUploadInFlight) resetCameraModalState();
-    });
+        xhr.upload.onload = () => {
+          onProgress(94, 'Saving to Google Drive...');
+        };
 
-    ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) handleCameraFilePicked(file);
+        xhr.onload = () => {
+          try {
+            const parsed = JSON.parse(xhr.responseText || '{}');
+            if (parsed && parsed.ok && parsed.fileId) {
+              onProgress(100, 'Shared to Drive & Gallery!');
+              resolve(parsed);
+            } else {
+              reject(new Error(parsed?.error || 'Google Drive upload failed.'));
+            }
+          } catch (_) {
+            reject(new Error('Unexpected response from Drive uploader.'));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('Network error during upload.'));
+        xhr.ontimeout = () => reject(new Error('Upload timed out — tap Retry.'));
+        xhr.send(JSON.stringify(payloadObj));
       });
-    });
+    }
 
-    document.getElementById('camera-upload-btn')?.addEventListener('click', async () => {
-      if (cameraUploadInFlight || !selectedCameraFile) return;
+    function renderUploadPill({ visible, thumbUrl, isVideo, title, pct, showRetry, showDismiss, isDone }) {
+      const pill = document.getElementById('upload-queue-pill');
+      const thumbEl = document.getElementById('upload-pill-thumb');
+      const titleEl = document.getElementById('upload-pill-title');
+      const pctEl = document.getElementById('upload-pill-pct');
+      const fillEl = document.getElementById('upload-pill-fill');
+      const retryBtn = document.getElementById('upload-pill-retry-btn');
+      const dismissBtn = document.getElementById('upload-pill-dismiss-btn');
+      if (!pill) return;
 
-      const profile = loadGuestProfile();
-      const uploaderName = profile.name || 'Guest';
-      const uploaderFamily = profile.family || '';
-      const captionText = (document.getElementById('camera-caption-input')?.value || '').trim();
-      const uploadBtn = document.getElementById('camera-upload-btn');
-      const uploadLabel = document.getElementById('camera-upload-label');
-      const progress = document.getElementById('camera-upload-progress');
-      const statusText = document.getElementById('camera-upload-status');
+      clearTimeout(uploadPillHideTimer);
+      pill.classList.toggle('is-visible', Boolean(visible));
+      if (!visible) return;
 
-      cameraUploadInFlight = true;
-      if (uploadBtn) uploadBtn.disabled = true;
-      if (uploadLabel) uploadLabel.textContent = 'Uploading...';
-      if (progress) progress.style.display = 'block';
-      if (statusText) statusText.textContent = 'Preparing your photo/video...';
+      if (thumbEl) {
+        if (thumbUrl && !isVideo) {
+          thumbEl.innerHTML = `<img src="${escapeHtml(thumbUrl)}" alt="" />`;
+        } else {
+          thumbEl.innerHTML = `<span class="material-symbols-outlined" style="font-size:21px;color:#e4e5d4">${isDone ? 'check_circle' : (isVideo ? 'videocam' : 'photo_camera')}</span>`;
+        }
+      }
+      if (titleEl) titleEl.textContent = title || 'Uploading...';
+      if (pctEl) pctEl.textContent = showRetry ? 'Failed' : (isDone ? 'Done' : `${pct}%`);
+      if (fillEl) {
+        fillEl.style.width = `${Math.max(0, Math.min(100, pct || 0))}%`;
+        fillEl.style.background = isDone
+          ? '#a8bc9e'
+          : (showRetry ? '#d98c8e' : 'linear-gradient(90deg, #d98c8e, #f5b942)');
+      }
+      if (retryBtn) retryBtn.style.display = showRetry ? 'inline-flex' : 'none';
+      if (dismissBtn) dismissBtn.style.display = showDismiss ? 'inline-flex' : 'none';
+
+      if (isDone) {
+        uploadPillHideTimer = setTimeout(() => {
+          if (!activeUploadJob && !failedUploadJob && uploadQueue.length === 0) {
+            pill.classList.remove('is-visible');
+          }
+        }, 3200);
+      }
+    }
+
+    async function processUploadQueue() {
+      if (activeUploadJob || uploadQueue.length === 0) return;
+      const job = uploadQueue.shift();
+      activeUploadJob = job;
+      failedUploadJob = null;
+
+      const remainingSuffix = () => (uploadQueue.length > 0 ? ` (+${uploadQueue.length} queued)` : '');
+      const updateJobProgress = (pct, customLabel) => {
+        job.optimistic.pct = pct;
+        job.optimistic.status = 'uploading';
+        renderUploadPill({
+          visible: true,
+          thumbUrl: job.previewUrl,
+          isVideo: job.isVideo,
+          title: (customLabel || (job.isVideo ? 'Uploading video...' : 'Uploading full-res photo...')) + remainingSuffix(),
+          pct,
+          showRetry: false,
+          showDismiss: false,
+          isDone: false
+        });
+        const badge = document.querySelector(`[data-photo-id="${CSS.escape(job.optimistic.id)}"] .photo-uploading-badge span:last-child`);
+        if (badge) badge.textContent = `${pct}%`;
+      };
+
+      updateJobProgress(2, 'Preparing original file...');
 
       try {
-        const prepared = await prepareMediaPayload(selectedCameraFile, uploaderName);
-        if (statusText) {
-          statusText.textContent = prepared.isVideo
-            ? 'Uploading video to Google Drive (may take a few seconds)...'
-            : 'Uploading straight to Google Drive...';
-        }
-
-        // text/plain avoids CORS OPTIONS preflight on Google Apps Script web apps
-        const resp = await fetch(DRIVE_UPLOAD_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          redirect: 'follow',
-          body: JSON.stringify({
-            base64: prepared.base64,
-            mimeType: prepared.mimeType,
-            filename: prepared.filename
-          })
-        });
-
-        const rawText = await resp.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error('Unexpected response from Drive uploader.');
-        }
-
-        if (!data || !data.ok || !data.fileId) {
-          throw new Error(data?.error || 'Google Drive upload failed.');
-        }
+        const prepared = await prepareFullResPayload(job.file, job.uploaderName);
+        const data = await postToDriveWithProgress(
+          { base64: prepared.base64, mimeType: prepared.mimeType, filename: prepared.filename },
+          (pct, label) => updateJobProgress(pct, label)
+        );
 
         const galleryEntry = {
           id: `drive_${data.fileId}`,
@@ -3684,18 +3942,19 @@
           isLive: true,
           isVideo: prepared.isVideo,
           mimeType: prepared.mimeType,
-          title: captionText || (prepared.isVideo ? `Video by ${uploaderName}` : `Captured by ${uploaderName}`),
-          caption: captionText
-            ? `Shared by ${uploaderName}${uploaderFamily ? ` · ${uploaderFamily}` : ''}`
-            : `Shared live${uploaderFamily ? ` · ${uploaderFamily}` : ''} · Thanksgiving 2026`,
+          title: job.caption || (prepared.isVideo ? `Video by ${job.uploaderName}` : `Captured by ${job.uploaderName}`),
+          caption: job.caption
+            ? `Shared by ${job.uploaderName}${job.uploaderFamily ? ` · ${job.uploaderFamily}` : ''}`
+            : `Shared live${job.uploaderFamily ? ` · ${job.uploaderFamily}` : ''} · Thanksgiving 2026`,
           url: data.url || `https://drive.google.com/thumbnail?id=${data.fileId}&sz=w1600`,
           viewUrl: data.viewUrl || `https://drive.google.com/file/d/${data.fileId}/view`,
-          uploadedBy: uploaderName,
-          uploadedFamily: uploaderFamily,
+          uploadedBy: job.uploaderName,
+          uploadedFamily: job.uploaderFamily,
           uploadedAtMs: Date.now()
         };
 
-        // Sync metadata to Firestore so all guests see the new upload in real time
+        job.optimistic.resolvedId = galleryEntry.id;
+
         try {
           await runTransaction(db, async (tx) => {
             const snap = await tx.get(LIVE_GALLERY_REF);
@@ -3711,24 +3970,136 @@
         } catch (fsErr) {
           console.warn('Live gallery Firestore sync warning:', fsErr);
           liveGalleryItems = [galleryEntry, ...liveGalleryItems.filter((i) => i.id !== galleryEntry.id)];
-          renderPhotos();
         }
 
-        cameraUploadInFlight = false;
-        closeCameraModal();
-        if (activePhotoYear !== 'All' && activePhotoYear !== '2026') {
-          setPhotoYearFilter('2026');
+        // Remove optimistic tile & revoke object URL
+        optimisticUploads = optimisticUploads.filter((o) => o.id !== job.optimistic.id);
+        if (job.previewUrl) URL.revokeObjectURL(job.previewUrl);
+        renderPhotos();
+
+        activeUploadJob = null;
+        if (uploadQueue.length > 0) {
+          processUploadQueue();
+        } else {
+          renderUploadPill({
+            visible: true,
+            thumbUrl: '',
+            isVideo: job.isVideo,
+            title: job.isVideo ? 'Video saved to Drive & Gallery!' : 'Full-res photo saved to Drive!',
+            pct: 100,
+            showRetry: false,
+            showDismiss: false,
+            isDone: true
+          });
         }
-        showToast(prepared.isVideo ? 'Video uploaded to Drive & Live Gallery!' : 'Photo uploaded to Drive & Live Gallery!', 3400);
       } catch (err) {
-        console.error('Camera upload error:', err);
-        showToast(err?.message || 'Upload failed — check your connection and try again.', 4000);
-        if (uploadBtn) uploadBtn.disabled = false;
-        if (uploadLabel) uploadLabel.textContent = 'Retry Upload';
-        if (progress) progress.style.display = 'none';
-      } finally {
-        cameraUploadInFlight = false;
+        console.error('Background upload error:', err);
+        job.optimistic.status = 'error';
+        renderPhotos();
+        activeUploadJob = null;
+        failedUploadJob = job;
+        renderUploadPill({
+          visible: true,
+          thumbUrl: job.previewUrl,
+          isVideo: job.isVideo,
+          title: err?.message || 'Upload paused — tap Retry',
+          pct: job.optimistic.pct || 15,
+          showRetry: true,
+          showDismiss: true,
+          isDone: false
+        });
       }
+    }
+
+    ['mobile-camera-btn', 'header-camera-btn', 'hero-camera-btn', 'gallery-camera-btn'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', openCameraModal);
+    });
+
+    document.getElementById('close-camera-modal-btn')?.addEventListener('click', () => closeCameraModal(false));
+    document.getElementById('camera-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'camera-modal') closeCameraModal(false);
+    });
+
+    document.getElementById('btn-take-photo')?.addEventListener('click', () => {
+      document.getElementById('camera-photo-input')?.click();
+    });
+    document.getElementById('btn-record-video')?.addEventListener('click', () => {
+      document.getElementById('camera-video-input')?.click();
+    });
+    document.getElementById('btn-pick-library')?.addEventListener('click', () => {
+      document.getElementById('camera-library-input')?.click();
+    });
+    document.getElementById('camera-retake-btn')?.addEventListener('click', () => resetCameraModalState(false));
+
+    ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleCameraFilePicked(file);
+      });
+    });
+
+    document.getElementById('camera-upload-btn')?.addEventListener('click', () => {
+      if (!selectedCameraFile) return;
+      const profile = loadGuestProfile();
+      const uploaderName = profile.name || 'Guest';
+      const uploaderFamily = profile.family || '';
+      const caption = (document.getElementById('camera-caption-input')?.value || '').trim();
+      const file = selectedCameraFile;
+      const previewUrl = cameraPreviewUrl;
+      const isVideo = (file.type || '').startsWith('video/');
+      const tempId = `opt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const optimisticEntry = {
+        id: tempId,
+        resolvedId: '',
+        year: '2026',
+        isLive: true,
+        isOptimistic: true,
+        isVideo,
+        status: 'uploading',
+        pct: 2,
+        title: caption || (isVideo ? `Video by ${uploaderName}` : `Captured by ${uploaderName}`),
+        caption: `Uploading by ${uploaderName}...`,
+        url: previewUrl,
+        uploadedBy: uploaderName,
+        uploadedFamily: uploaderFamily,
+        uploadedAtMs: Date.now()
+      };
+
+      optimisticUploads = [optimisticEntry, ...optimisticUploads];
+      uploadQueue.push({
+        file,
+        previewUrl,
+        isVideo,
+        caption,
+        uploaderName,
+        uploaderFamily,
+        optimistic: optimisticEntry
+      });
+
+      // Immediately close modal so guest never waits on a frozen screen!
+      closeCameraModal(true);
+      renderPhotos();
+      processUploadQueue();
+    });
+
+    document.getElementById('upload-pill-retry-btn')?.addEventListener('click', () => {
+      if (!failedUploadJob) return;
+      const retryJob = failedUploadJob;
+      failedUploadJob = null;
+      uploadQueue.unshift(retryJob);
+      processUploadQueue();
+    });
+
+    document.getElementById('upload-pill-dismiss-btn')?.addEventListener('click', () => {
+      if (failedUploadJob) {
+        optimisticUploads = optimisticUploads.filter((o) => o.id !== failedUploadJob.optimistic.id);
+        if (failedUploadJob.previewUrl) URL.revokeObjectURL(failedUploadJob.previewUrl);
+        failedUploadJob = null;
+        renderPhotos();
+      }
+      renderUploadPill({ visible: false });
+      if (uploadQueue.length > 0) processUploadQueue();
     });
 
     onSnapshot(
@@ -3738,10 +4109,13 @@
         liveGalleryItems = items
           .filter((item) => item && item.id && item.url)
           .sort((a, b) => (Number(b.uploadedAtMs) || 0) - (Number(a.uploadedAtMs) || 0));
+        liveGalleryLoaded = true;
         renderPhotos();
       },
       (err) => {
         console.warn('Live gallery listener warning:', err);
+        liveGalleryLoaded = true;
+        renderPhotos();
       }
     );
 

@@ -212,19 +212,23 @@
           </div>
         </div>
 
-        <!-- Mode Tabs: Program Games vs Scoreboard vs Lucky Drops -->
-        <div class="grid grid-cols-3 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
-          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-2 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[12px] shadow-sm transition-all flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">casino</span>
+        <!-- Mode Tabs: Program Games vs Scoreboard vs Lucky Drops vs Live Gallery -->
+        <div class="grid grid-cols-4 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
+          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-2 px-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[11.5px] shadow-sm transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">casino</span>
             <span>Games</span>
           </button>
-          <button type="button" data-games-tab="scores" class="games-mode-tab-btn py-2 px-2 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">leaderboard</span>
+          <button type="button" data-games-tab="scores" class="games-mode-tab-btn py-2 px-1.5 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11.5px] transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">leaderboard</span>
             <span>Scores</span>
           </button>
-          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-2 px-2 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">redeem</span>
+          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-2 px-1.5 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11.5px] transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">redeem</span>
             <span>Drops</span>
+          </button>
+          <button type="button" data-games-tab="gallery" class="games-mode-tab-btn py-2 px-1.5 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11.5px] transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">photo_library</span>
+            <span>Gallery</span>
           </button>
         </div>
 
@@ -417,6 +421,32 @@
             </div>
           </div>
         </div>
+
+        <!-- PANEL 4: LIVE GALLERY MANAGER -->
+        <div id="games-panel-gallery" class="hidden flex-col gap-space-md">
+          <div class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="font-title-md text-[16px] font-semibold text-primary">2026 Live Gallery</span>
+                <span id="admin-gallery-count" class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px]">0</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="prune-broken-gallery-btn" class="px-2.5 py-1 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider transition-colors">
+                  Remove Missing
+                </button>
+                <button type="button" id="clear-all-live-gallery-btn" class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant hover:text-error transition-colors">
+                  Clear All
+                </button>
+              </div>
+            </div>
+            <p class="font-body-md text-[12px] text-on-surface-variant leading-relaxed">
+              Manage photos &amp; videos shown in the <strong>2026 Live</strong> gallery on <code>main.html</code> and <code>gallery.html</code>. If you deleted test files in Google Drive, tap <strong>Remove Missing</strong> or <strong>Clear All</strong> to remove them here immediately.
+            </p>
+            <div id="admin-live-gallery-list" class="flex flex-col gap-2">
+              <p class="font-body-md text-[13px] text-on-surface-variant">Loading live uploads...</p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -468,6 +498,7 @@
     });
     const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
     const GUEST_CLAIMS_REF = doc(db, 'lucky_drops', 'guest_claims');
+    const LIVE_GALLERY_REF = doc(db, 'lucky_drops', 'live_gallery');
 
     const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     const ADMIN_GAMES_STORAGE_KEY = 'tg2026_admin_games_v1';
@@ -864,7 +895,8 @@
       const panels = {
         list: document.getElementById('games-panel-list'),
         scores: document.getElementById('games-panel-scores'),
-        drops: document.getElementById('games-panel-drops')
+        drops: document.getElementById('games-panel-drops'),
+        gallery: document.getElementById('games-panel-gallery')
       };
 
       Object.entries(panels).forEach(([key, el]) => {
@@ -1471,6 +1503,171 @@
       adminAllowTestUsers = typeof snapData?.allowTestUsers === 'boolean' ? snapData.allowTestUsers : true;
       renderTestUsersToggle();
       renderAdminGuestClaims(snapData?.claims || {});
+    }, () => {});
+
+    // ---------- 2026 Live Gallery Manager (Host Moderation & Cleanup) ----------
+    let adminLiveGalleryItems = [];
+    const adminBrokenGalleryIds = new Set();
+
+    function renderAdminLiveGallery(items) {
+      adminLiveGalleryItems = Array.isArray(items) ? items.filter((i) => i && i.id) : [];
+      const countEl = document.getElementById('admin-gallery-count');
+      const listEl = document.getElementById('admin-live-gallery-list');
+      if (countEl) countEl.textContent = String(adminLiveGalleryItems.length);
+      if (!listEl) return;
+
+      if (adminLiveGalleryItems.length === 0) {
+        listEl.innerHTML = `<p class="font-body-md text-[13px] text-on-surface-variant">No 2026 live photos or videos in Firestore right now.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = adminLiveGalleryItems.map((item) => {
+        const timeStr = item.uploadedAtMs
+          ? new Date(item.uploadedAtMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+          : '';
+        const missingTag = adminBrokenGalleryIds.has(item.id)
+          ? '<span class="px-1.5 py-0.5 rounded-[9999px] bg-error-container text-error font-label-sm text-[9px] uppercase tracking-wider">Missing in Drive</span>'
+          : (item.isVideo ? '<span class="px-1.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[9px] uppercase tracking-wider">Video</span>' : '');
+        return `
+          <div class="flex items-center justify-between gap-2.5 p-2 rounded-lg bg-surface-container-lowest border border-outline-variant/40">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-12 h-12 rounded-lg overflow-hidden bg-surface-container shrink-0 flex items-center justify-center relative">
+                <img src="${escapeHtml(item.url || '')}" alt="" referrerpolicy="no-referrer" data-admin-thumb-id="${escapeHtml(item.id)}" data-is-video="${item.isVideo ? '1' : '0'}" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="font-body-md text-[13px] font-semibold text-on-surface truncate">${escapeHtml(item.title || 'Untitled')}</p>
+                  ${missingTag}
+                </div>
+                <p class="font-body-md text-[11px] text-on-surface-variant truncate">${escapeHtml(item.uploadedBy || 'Guest')}${item.uploadedFamily ? ` · ${escapeHtml(item.uploadedFamily)}` : ''}${timeStr ? ` · ${timeStr}` : ''}</p>
+              </div>
+            </div>
+            <button type="button" data-delete-gallery-id="${escapeHtml(item.id)}" data-delete-gallery-title="${escapeHtml(item.title || 'this photo')}" class="px-2.5 py-1.5 rounded-[9999px] bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-error font-label-sm text-[10px] uppercase tracking-wider shrink-0 transition-colors">
+              Remove
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('img[data-admin-thumb-id]').forEach((img) => {
+        const id = img.getAttribute('data-admin-thumb-id');
+        const isVideo = img.getAttribute('data-is-video') === '1';
+        img.addEventListener('error', () => {
+          img.style.display = 'none';
+          const parent = img.parentElement;
+          if (parent && !parent.querySelector('.material-symbols-outlined')) {
+            parent.innerHTML = `<span class="material-symbols-outlined text-[20px] text-error">${isVideo ? 'videocam_off' : 'broken_image'}</span>`;
+          }
+          if (id && !adminBrokenGalleryIds.has(id)) {
+            adminBrokenGalleryIds.add(id);
+            const row = parent?.closest('.flex.items-center.justify-between');
+            const titleWrap = row?.querySelector('.flex.items-center.gap-1\\.5');
+            if (titleWrap && !titleWrap.textContent.includes('Missing in Drive')) {
+              const badge = document.createElement('span');
+              badge.className = 'px-1.5 py-0.5 rounded-[9999px] bg-error-container text-error font-label-sm text-[9px] uppercase tracking-wider';
+              badge.textContent = 'Missing in Drive';
+              titleWrap.appendChild(badge);
+            }
+          }
+        }, { once: true });
+      });
+    }
+
+    document.getElementById('admin-live-gallery-list')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-delete-gallery-id]');
+      if (!btn) return;
+      const targetId = btn.getAttribute('data-delete-gallery-id');
+      const title = btn.getAttribute('data-delete-gallery-title') || 'this photo';
+      if (!targetId) return;
+
+      const ok = await confirmAction({
+        title: 'Remove from Live Gallery?',
+        message: `Remove "${title}" from main.html and gallery.html?`,
+        confirmLabel: 'Remove',
+        variant: 'danger',
+        icon: 'delete'
+      });
+      if (!ok) return;
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(LIVE_GALLERY_REF);
+          const prev = (snap.exists() && Array.isArray(snap.data()?.items)) ? snap.data().items : [];
+          tx.set(LIVE_GALLERY_REF, {
+            items: prev.filter((item) => item && item.id !== targetId),
+            updatedAt: serverTimestamp()
+          });
+        });
+        adminBrokenGalleryIds.delete(targetId);
+        showToast('Removed from Live Gallery');
+      } catch (err) {
+        console.error('Delete gallery item error:', err);
+        showToast('Could not remove item');
+      }
+    });
+
+    document.getElementById('prune-broken-gallery-btn')?.addEventListener('click', async () => {
+      if (adminBrokenGalleryIds.size === 0) {
+        showToast('No missing Drive photos detected');
+        return;
+      }
+      const count = adminBrokenGalleryIds.size;
+      const ok = await confirmAction({
+        title: 'Remove Missing Drive Photos?',
+        message: `Remove ${count} photo${count === 1 ? '' : 's'} that appear deleted or missing from Google Drive?`,
+        confirmLabel: 'Remove Missing',
+        variant: 'danger',
+        icon: 'cleaning_services'
+      });
+      if (!ok) return;
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(LIVE_GALLERY_REF);
+          const prev = (snap.exists() && Array.isArray(snap.data()?.items)) ? snap.data().items : [];
+          tx.set(LIVE_GALLERY_REF, {
+            items: prev.filter((item) => item && !adminBrokenGalleryIds.has(item.id)),
+            updatedAt: serverTimestamp()
+          });
+        });
+        adminBrokenGalleryIds.clear();
+        showToast(`Removed ${count} missing photo${count === 1 ? '' : 's'}`);
+      } catch (err) {
+        console.error('Prune gallery error:', err);
+        showToast('Could not clean up missing photos');
+      }
+    });
+
+    document.getElementById('clear-all-live-gallery-btn')?.addEventListener('click', async () => {
+      if (adminLiveGalleryItems.length === 0) {
+        showToast('Live Gallery is already empty');
+        return;
+      }
+      const ok = await confirmAction({
+        title: 'Clear All 2026 Live Photos?',
+        message: `Remove all ${adminLiveGalleryItems.length} live gallery entries from main.html and gallery.html? (Files already in Google Drive are not deleted.)`,
+        confirmLabel: 'Clear All',
+        variant: 'danger',
+        icon: 'delete_sweep'
+      });
+      if (!ok) return;
+
+      try {
+        await setDoc(LIVE_GALLERY_REF, {
+          items: [],
+          updatedAt: serverTimestamp()
+        });
+        adminBrokenGalleryIds.clear();
+        showToast('All 2026 Live Gallery entries cleared');
+      } catch (err) {
+        console.error('Clear live gallery error:', err);
+        showToast('Could not clear Live Gallery');
+      }
+    });
+
+    onSnapshot(LIVE_GALLERY_REF, (snap) => {
+      const items = (snap.exists() && Array.isArray(snap.data()?.items)) ? snap.data().items : [];
+      renderAdminLiveGallery(items);
     }, () => {});
 
     renderTestUsersToggle();
