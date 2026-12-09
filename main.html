@@ -111,9 +111,10 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(251, 249, 245, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(251, 249, 245, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -1526,7 +1527,7 @@
       border-radius: 50%;
       background: linear-gradient(135deg, #800e13 0%, #5b0006 100%);
       color: #fff;
-      border: 4px solid var(--bg);
+      border: 4px solid var(--surface);
       box-shadow: 0 8px 20px rgba(91, 0, 6, 0.34);
       display: inline-flex;
       align-items: center;
@@ -2735,6 +2736,147 @@
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
       100% { transform: translateY(380px) rotate(520deg); opacity: 0; }
     }
+
+    /* ---------- App-Shell Tabbed Views & Compact Mobile Layout ---------- */
+    .app-shell-main {
+      min-height: calc(100dvh - 68px);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 900px) {
+      .app-shell-main {
+        padding-bottom: 48px;
+      }
+    }
+
+    .app-view {
+      display: none;
+    }
+
+    .app-view.is-active {
+      display: block;
+      animation: appViewIn 190ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes appViewIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-view .section {
+      padding: 26px 0 32px;
+      border-bottom: 0;
+    }
+
+    .app-view .section--tinted {
+      background: transparent;
+    }
+
+    .program-subblock {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .shell-app-footer {
+      margin-top: 26px;
+      padding: 20px 0 6px;
+      border-top: 1px solid var(--border);
+      background: transparent;
+    }
+
+    @media (max-width: 899px) {
+      .hero {
+        padding: 16px 0 18px;
+      }
+
+      .hero-grid {
+        gap: 14px;
+      }
+
+      .hero-kicker {
+        font-size: 10.5px;
+        margin-bottom: 5px;
+      }
+
+      .hero h1 {
+        font-size: 25px;
+        margin-bottom: 10px;
+      }
+
+      .hero-lead,
+      .hero-poster-wrap,
+      .hero-cta-row {
+        display: none;
+      }
+
+      .hero-meta-row {
+        margin-bottom: 12px;
+        padding: 10px 13px;
+        gap: 6px 14px;
+        border-radius: 13px;
+      }
+
+      .hero-meta-item {
+        font-size: 12.5px;
+      }
+
+      .countdown-strip {
+        padding: 12px 14px;
+        gap: 10px;
+        border-radius: 14px;
+      }
+
+      .countdown-caption {
+        font-size: 15px;
+      }
+
+      .countdown-digits {
+        width: 100%;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .count-num {
+        font-size: 18px;
+      }
+
+      .attendees-strip {
+        padding: 16px 0 18px;
+      }
+
+      .attendees-head {
+        margin-bottom: 12px;
+      }
+
+      .section-head {
+        margin-bottom: 18px;
+        gap: 10px;
+      }
+
+      .section-title {
+        font-size: 24px;
+      }
+
+      .section-desc {
+        font-size: 13.5px;
+      }
+
+      .info-tabs {
+        margin-bottom: 16px;
+      }
+
+      .info-tab-btn {
+        padding: 9px 14px;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .app-view .section {
+        padding: 40px 0 48px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2751,7 +2893,7 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#program" data-nav-link="program">Program</a>
+        <a href="#program" data-nav-link="program" class="is-current" aria-current="page">Program</a>
         <a href="#gallery" data-nav-link="gallery">Gallery</a>
         <a href="#ranking" data-nav-link="ranking">Ranking</a>
         <a href="#info" data-nav-link="info">Info</a>
@@ -2792,7 +2934,9 @@
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" class="app-shell-main">
+    <!-- APP VIEW 1: Program & Home -->
+    <div class="app-view is-active" data-app-view="program">
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
@@ -2885,11 +3029,24 @@
           <div>
             <p class="section-eyebrow">Order of the Evening</p>
             <h2 class="section-title">Program &amp; Games</h2>
-            <p class="section-desc">Seven highlights from early arrival to the after-party — plus the full lineup of Family Circle Games below.</p>
           </div>
           <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
         </div>
 
+        <div class="info-tabs" id="program-tabs" role="tablist" aria-label="Program sections">
+          <button type="button" class="info-tab-btn is-active" data-program-tab="schedule" role="tab" aria-selected="true">
+            <span class="material-symbols-outlined" style="font-size:18px">schedule</span>
+            <span>Schedule</span>
+          </button>
+          <button type="button" class="info-tab-btn" data-program-tab="games" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:18px">sports_esports</span>
+            <span>Games Lineup</span>
+            <span class="info-tab-count" id="program-games-tab-count">0/8</span>
+          </button>
+        </div>
+
+        <!-- Program Sub-Tab 1: Evening Schedule -->
+        <div id="program-panel-schedule" class="info-panel is-active" role="tabpanel">
         <div class="timeline-grid" id="program-timeline">
           <article class="timeline-card" data-start="15:00" data-end="16:00">
             <div class="timeline-time">
@@ -2919,7 +3076,7 @@
               <span class="timeline-step">Part 03</span>
             </div>
             <div class="timeline-body">
-              <h3>Family Circle Games <a href="#program-games" class="tag-chip tag-chip--crimson">Round 1</a></h3>
+              <h3>Family Circle Games <a href="#program-games" data-open-games-round="Round 1" class="tag-chip tag-chip--crimson">Round 1</a></h3>
               <p>The first 4 family circles take the floor to host their games — lighthearted challenges, laughs, and friendly competition.</p>
             </div>
           </article>
@@ -2941,7 +3098,7 @@
               <span class="timeline-step">Part 05</span>
             </div>
             <div class="timeline-body">
-              <h3>Family Circle Games <a href="#program-games" class="tag-chip tag-chip--crimson">Round 2</a></h3>
+              <h3>Family Circle Games <a href="#program-games" data-open-games-round="Round 2" class="tag-chip tag-chip--crimson">Round 2</a></h3>
               <p>The remaining 4 family circles bring the energy back up with the second wave of group games and surprises.</p>
             </div>
           </article>
@@ -2968,8 +3125,10 @@
             </div>
           </article>
         </div>
+        </div>
 
-        <!-- Games Lineup inside Program -->
+        <!-- Program Sub-Tab 2: Games Lineup -->
+        <div id="program-panel-games" class="info-panel" role="tabpanel">
         <div id="program-games" class="program-subblock">
           <div class="section-head">
             <div>
@@ -3006,10 +3165,13 @@
             <div id="hub-drop-winners-list" class="drop-winners-chips"></div>
           </div>
         </div>
+        </div>
       </div>
     </section>
+    </div>
 
-    <!-- Section 2: Gallery Highlights Preview (Full Gallery in gallery.html) -->
+    <!-- APP VIEW 2: Gallery Highlights Preview (Full Gallery in gallery.html) -->
+    <div class="app-view" data-app-view="gallery">
     <section id="gallery" class="section section--tinted">
       <div class="container">
         <div class="section-head">
@@ -3051,8 +3213,10 @@
         </div>
       </div>
     </section>
+    </div>
 
-    <!-- Section 3: Game Ranking & Family Circle Scores -->
+    <!-- APP VIEW 3: Game Ranking & Family Circle Scores -->
+    <div class="app-view" data-app-view="ranking">
     <section id="ranking" class="section">
       <div class="container">
         <div class="section-head">
@@ -3070,8 +3234,10 @@
         <div class="scoreboard-list" id="hub-scoreboard-list"></div>
       </div>
     </section>
+    </div>
 
-    <!-- Section 4: Info (Venue & Essentials + Potluck Feast + Attending Guests) -->
+    <!-- APP VIEW 4: Info (Venue & Essentials + Potluck Feast + Attending Guests) -->
+    <div class="app-view" data-app-view="info">
     <section id="info" class="section section--tinted">
       <div class="container">
         <div class="section-head">
@@ -3200,26 +3366,27 @@
             <div class="skeleton-box"></div>
           </div>
         </div>
+
+        <!-- Compact App Footer (Inside Info View · Preserves 10-tap Admin Unlock) -->
+        <footer class="shell-app-footer">
+          <div class="footer-inner">
+            <button type="button" id="footer-admin-trigger" class="footer-seal" aria-label="Odoño Family Thanksgiving 2026">
+              <img src="./favicon.svg" alt="" />
+              <span class="footer-copy">
+                <strong>Odoño Family Thanksgiving 2026</strong><br />
+                5th Annual Year-End Celebration · Dec 30, 2026
+              </span>
+            </button>
+            <div class="footer-links">
+              <a href="#top">Home</a>
+              <a href="./index.html">Invitation &amp; RSVP Archive</a>
+            </div>
+          </div>
+        </footer>
       </div>
     </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <button type="button" id="footer-admin-trigger" class="footer-seal" aria-label="Odoño Family Thanksgiving 2026">
-        <img src="./favicon.svg" alt="" />
-        <span class="footer-copy">
-          <strong>Odoño Family Thanksgiving 2026</strong><br />
-          5th Annual Year-End Celebration · Dec 30, 2026
-        </span>
-      </button>
-      <div class="footer-links">
-        <a href="#top">Back to Top</a>
-        <a href="./index.html">Invitation &amp; RSVP Archive</a>
-      </div>
     </div>
-  </footer>
+  </main>
 
   <!-- Mobile Bottom Action Bar: Program · Gallery · CAMERA · Ranking · Info -->
   <nav class="mobile-bar" aria-label="Mobile quick navigation">
@@ -3742,6 +3909,8 @@
       const doneCount = games.filter((g) => g.status === 'done').length;
       const progressEl = document.getElementById('hub-games-progress');
       if (progressEl) progressEl.textContent = `${doneCount} / ${games.length}`;
+      const tabCountEl = document.getElementById('program-games-tab-count');
+      if (tabCountEl) tabCountEl.textContent = `${doneCount}/${games.length}`;
 
       const listEl = document.getElementById('hub-games-list');
       if (listEl) {
@@ -4200,6 +4369,25 @@
       renderGuests();
     });
 
+    // ---------- Program Sub-Tabs (Schedule · Games Lineup) ----------
+    function setActiveProgramTab(tabName) {
+      const target = tabName === 'games' ? 'games' : 'schedule';
+      document.querySelectorAll('#program-tabs .info-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-program-tab') === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('#program .info-panel').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === `program-panel-${target}`);
+      });
+    }
+
+    document.getElementById('program-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.info-tab-btn');
+      if (!btn) return;
+      setActiveProgramTab(btn.getAttribute('data-program-tab') || 'schedule');
+    });
+
     // ---------- Info Section Tabs (Venue · Potluck Feast · Guests) ----------
     function setActiveInfoTab(tabName) {
       const target = tabName || 'venue';
@@ -4220,9 +4408,29 @@
     });
 
     document.addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-open-info-tab]');
-      if (!trigger) return;
-      setActiveInfoTab(trigger.getAttribute('data-open-info-tab') || 'venue');
+      const infoTrigger = e.target.closest('[data-open-info-tab]');
+      if (infoTrigger) {
+        e.preventDefault();
+        setActiveAppView('info');
+        setActiveInfoTab(infoTrigger.getAttribute('data-open-info-tab') || 'venue');
+        return;
+      }
+
+      const roundTrigger = e.target.closest('[data-open-games-round]');
+      if (roundTrigger) {
+        e.preventDefault();
+        const round = roundTrigger.getAttribute('data-open-games-round') || 'All';
+        setActiveAppView('program', { scrollTop: false });
+        setActiveProgramTab('games');
+        activeRound = round;
+        document.querySelectorAll('#hub-round-filters .pill-btn').forEach((b) => {
+          const sel = b.getAttribute('data-round') === round;
+          b.classList.toggle('is-selected', sel);
+          b.setAttribute('aria-selected', sel ? 'true' : 'false');
+        });
+        renderGamesAndScores();
+        document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
 
     // ---------- Live Event Gallery Preview (Skeleton Loading + 6 Highlights; Full Gallery in gallery.html) ----------
@@ -5327,13 +5535,81 @@
       }
     });
 
-    // ---------- Scroll to Top on Brand / Back-to-Top Tap ----------
+    // ---------- PWA App-View Router (Program · Gallery · Ranking · Info) ----------
+    const VALID_APP_VIEWS = new Set(['program', 'gallery', 'ranking', 'info']);
+    let activeAppView = 'program';
+
+    function setActiveAppView(viewName, { updateHash = true, scrollTop = true } = {}) {
+      const target = VALID_APP_VIEWS.has(viewName) ? viewName : 'program';
+      const changed = activeAppView !== target;
+      activeAppView = target;
+
+      document.querySelectorAll('.app-view[data-app-view]').forEach((panel) => {
+        const isTarget = panel.getAttribute('data-app-view') === target;
+        panel.classList.toggle('is-active', isTarget);
+      });
+
+      document.querySelectorAll('[data-nav-link]').forEach((a) => {
+        const isTarget = a.getAttribute('data-nav-link') === target;
+        a.classList.toggle('is-current', isTarget);
+        if (isTarget) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+
+      if (updateHash) {
+        const nextHash = `#${target}`;
+        if (window.location.hash !== nextHash) {
+          try {
+            history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+          } catch (_) {}
+        }
+      }
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: changed ? 'auto' : 'smooth' });
+      }
+
+      if (target === 'program') {
+        requestAnimationFrame(() => {
+          const track = document.getElementById('attendees-carousel');
+          if (track) {
+            carouselLoopWidth = measureCarouselLoopWidth(track);
+            carouselNeedsSync = true;
+          }
+        });
+      }
+    }
+
+    function syncViewFromHash() {
+      const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (rawHash === 'program-games') {
+        setActiveAppView('program', { updateHash: false, scrollTop: true });
+        setActiveProgramTab('games');
+        return;
+      }
+      if (VALID_APP_VIEWS.has(rawHash)) {
+        setActiveAppView(rawHash, { updateHash: false, scrollTop: true });
+      } else {
+        setActiveAppView('program', { updateHash: false, scrollTop: false });
+      }
+    }
+
+    document.querySelectorAll('[data-nav-link]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeProfilePopover();
+        const target = link.getAttribute('data-nav-link') || 'program';
+        setActiveAppView(target, { updateHash: true, scrollTop: true });
+      });
+    });
+
+    // Tapping Thanksgiving 2026 brand or Home/Back-to-Top returns to Home (Program) & top of page
     document.querySelectorAll('a[href="#top"]').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         closeProfilePopover();
+        setActiveAppView('program', { updateHash: false, scrollTop: false });
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        document.querySelectorAll('[data-nav-link]').forEach((a) => a.classList.remove('is-current'));
         if (window.location.hash) {
           try {
             history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -5342,25 +5618,23 @@
       });
     });
 
-    // ---------- Scrollspy for Desktop & Mobile Action Bar ----------
-    const observedSections = ['program', 'gallery', 'ranking', 'info']
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
+    // Route hero/inline hash links (#info, #program) cleanly through PWA views
+    document.querySelectorAll('a[href="#info"]:not([data-nav-link]):not([data-open-info-tab])').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        setActiveAppView('info', { updateHash: true, scrollTop: true });
+      });
+    });
 
-    if ('IntersectionObserver' in window && observedSections.length) {
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((en) => en.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        const id = visible.target.id;
-        document.querySelectorAll('[data-nav-link]').forEach((a) => {
-          a.classList.toggle('is-current', a.getAttribute('data-nav-link') === id);
-        });
-      }, { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35] });
+    document.querySelectorAll('a[href="#program"]:not([data-nav-link])').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        setActiveAppView('program', { updateHash: true, scrollTop: false });
+        document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
 
-      observedSections.forEach((sec) => observer.observe(sec));
-    }
+    window.addEventListener('hashchange', syncViewFromHash);
 
     // ---------- Real-Time Firestore Listeners ----------
     function toMillis(ts) {
@@ -6253,6 +6527,7 @@
     // ---------- Initial Boot ----------
     syncAdminLinks();
     renderHeaderProfile();
+    syncViewFromHash();
     initGuestGate();
     updateCountdownAndProgram();
     setInterval(updateCountdownAndProgram, 1000);
