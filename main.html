@@ -170,18 +170,42 @@
     }
 
     .desktop-nav a {
-      padding: 8px 13px;
-      border-radius: var(--radius-pill);
+      position: relative;
+      padding: 8px 14px 10px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
       color: var(--ink-muted);
-      transition: background-color 160ms ease, color 160ms ease;
+      transition: background-color 150ms ease, color 150ms ease;
     }
 
-    .desktop-nav a:hover,
+    .desktop-nav a::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--primary-accent);
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .desktop-nav a:hover {
+      color: var(--primary);
+      background: rgba(128, 14, 19, 0.06);
+    }
+
     .desktop-nav a.is-current {
-      background: var(--primary-soft);
+      background: rgba(128, 14, 19, 0.14);
       color: var(--primary-accent);
+      font-weight: 700;
+    }
+
+    .desktop-nav a.is-current::after {
+      opacity: 1;
     }
 
     .header-actions {
@@ -1473,17 +1497,18 @@
       color: var(--primary-accent);
     }
 
-    /* ---------- Mobile Bottom Action Bar (Program · Gallery · CAMERA · Ranking · Info) ---------- */
+    /* ---------- Mobile Bottom Action Bar (index.html Style: Solid Underline on Active Tab) ---------- */
     .mobile-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 45;
-      background: rgba(251, 249, 245, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      background: rgba(251, 249, 245, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(224, 191, 188, 0.45);
+      box-shadow: 0 -2px 12px rgba(74, 38, 23, 0.06);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1492,25 +1517,226 @@
     }
 
     .mobile-bar a {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 6px 4px;
-      border-radius: 10px;
+      min-height: 50px;
+      padding: 4px 4px 10px;
+      border-radius: 12px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
+      letter-spacing: -0.01em;
       color: var(--ink-muted);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .mobile-bar a::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--primary-accent);
+      opacity: 0;
+      transition: opacity 150ms ease;
     }
 
     .mobile-bar a .material-symbols-outlined {
-      font-size: 21px;
+      font-size: 22px;
+      margin-bottom: 2px;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
 
     .mobile-bar a.is-current {
+      background: rgba(128, 14, 19, 0.14);
+      color: var(--primary-accent);
+      font-weight: 700;
+    }
+
+    .mobile-bar a.is-current .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .mobile-bar a.is-current::after {
+      opacity: 1;
+    }
+
+    /* ---------- Year-Grouped Gallery Albums ---------- */
+    .year-albums-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .year-albums-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .year-album-card {
+      text-align: left;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 170ms ease, box-shadow 170ms ease, border-color 170ms ease;
+    }
+
+    .year-album-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-accent);
+    }
+
+    .year-album-cover {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      background: var(--surface-mid);
+      overflow: hidden;
+    }
+
+    .year-album-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .year-album-mosaic {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      width: 100%;
+      height: 100%;
+      background: var(--surface-lowest);
+    }
+
+    .year-album-mosaic img:first-child {
+      grid-row: 1 / -1;
+    }
+
+    .year-album-mosaic--two {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+    }
+
+    .year-album-mosaic--two img:first-child {
+      grid-row: auto;
+    }
+
+    .year-album-empty-cover {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #f7efe8 0%, #ede3da 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--primary-accent);
+      padding: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .year-album-pill {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(28, 25, 23, 0.76);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(6px);
+    }
+
+    .year-album-pill--live {
+      background: var(--primary-accent);
+    }
+
+    .year-album-body {
+      padding: 12px 13px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .year-album-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .year-album-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .year-album-count {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gallery-year-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gallery-year-bar.is-visible {
+      display: flex;
+    }
+
+    .gallery-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
       background: var(--primary-soft);
       color: var(--primary-accent);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .gallery-back-btn:hover {
+      background: var(--primary-accent);
+      color: #fff;
     }
 
     .mobile-cam-slot {
@@ -3170,15 +3396,15 @@
     </section>
     </div>
 
-    <!-- APP VIEW 2: Gallery Highlights Preview (Full Gallery in gallery.html) -->
+    <!-- APP VIEW 2: Gallery Grouped by Year (Full Gallery in gallery.html) -->
     <div class="app-view" data-app-view="gallery">
     <section id="gallery" class="section section--tinted">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-eyebrow">Live Moments &amp; Archive</p>
+            <p class="section-eyebrow">Albums by Year</p>
             <h2 class="section-title">Photo &amp; Video Gallery</h2>
-            <p class="section-desc">Latest 2026 live uploads and highlights from our past celebrations. Open the full gallery to browse every photo &amp; video.</p>
+            <p class="section-desc">Tap any year album to browse photos and videos — including live 2026 uploads from tonight.</p>
           </div>
           <div class="games-summary-bar">
             <button type="button" id="gallery-camera-btn" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
@@ -3192,14 +3418,34 @@
           </div>
         </div>
 
-        <div class="photo-grid" id="hub-photo-grid">
+        <!-- Drill-Down Bar (Shown when viewing a specific Year Album) -->
+        <div id="gallery-year-bar" class="gallery-year-bar">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <button type="button" id="gallery-back-years-btn" class="gallery-back-btn">
+              <span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>
+              <span>All Years</span>
+            </button>
+            <div style="min-width:0">
+              <div id="gallery-active-year-title" style="font-family:var(--font-serif);font-size:18px;font-weight:700;color:var(--primary);line-height:1.15">2026</div>
+              <div id="gallery-active-year-sub" style="font-size:11.5px;color:var(--ink-muted)">5th Annual · Live Uploads</div>
+            </div>
+          </div>
+          <a id="gallery-year-full-link" href="./gallery.html?year=2026" class="btn btn-secondary" style="padding:7px 13px;font-size:12px">
+            <span>Open Full Year</span>
+            <span class="material-symbols-outlined" style="font-size:15px">open_in_new</span>
+          </a>
+        </div>
+
+        <!-- Top-Level Year Album Folders -->
+        <div class="year-albums-grid" id="hub-year-albums">
           <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:42%"></div><div class="photo-skeleton-line" style="width:76%"></div></div></div>
           <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:38%"></div><div class="photo-skeleton-line" style="width:68%"></div></div></div>
           <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:45%"></div><div class="photo-skeleton-line" style="width:72%"></div></div></div>
           <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:40%"></div><div class="photo-skeleton-line" style="width:65%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:48%"></div><div class="photo-skeleton-line" style="width:74%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:36%"></div><div class="photo-skeleton-line" style="width:70%"></div></div></div>
         </div>
+
+        <!-- Year Photos Grid (Shown when a Year Album is opened) -->
+        <div class="photo-grid" id="hub-photo-grid" style="display:none"></div>
 
         <div class="gallery-view-all-row">
           <a href="./gallery.html" id="hub-view-all-gallery-btn" class="btn btn-primary">
@@ -4433,11 +4679,21 @@
       }
     });
 
-    // ---------- Live Event Gallery Preview (Skeleton Loading + 6 Highlights; Full Gallery in gallery.html) ----------
+    // ---------- Live Event Gallery Grouped by Year Albums (Full Gallery in gallery.html) ----------
+    const GALLERY_YEAR_ORDER = ['2026', '2025', '2024', '2023', '2022'];
+    const GALLERY_YEAR_META = {
+      '2026': { label: '5th Annual · Live Uploads', isLive: true },
+      '2025': { label: '4th Annual Celebration', isLive: false },
+      '2024': { label: '3rd Annual Celebration', isLive: false },
+      '2023': { label: '2nd Annual Celebration', isLive: false },
+      '2022': { label: '1st Annual Gathering', isLive: false }
+    };
+
     let liveGalleryItems = [];
     let liveGalleryLoaded = false;
     let optimisticUploads = []; // local instant previews while uploading in background
     let brokenDriveIds = new Set();
+    let activeGalleryYear = ''; // '' = Year Albums overview; '2026'..'2022' = opened year album
     let lightboxPool = [];
     let lightboxIdx = 0;
 
@@ -4451,7 +4707,7 @@
       return [...pending, ...realLive, ...GALLERY_PHOTOS];
     }
 
-    function renderPhotoSkeletons(count = 6) {
+    function renderPhotoSkeletons(count = 4) {
       return Array.from({ length: count }, (_, idx) => `
         <div class="photo-skeleton-card">
           <div class="photo-skeleton-media"></div>
@@ -4463,13 +4719,58 @@
       `).join('');
     }
 
+    function renderYearAlbumCover(year, items) {
+      const fallbackThumb = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E";
+      const previewImgs = items
+        .filter((it) => it && it.url && !(it.isOptimistic && it.isVideo))
+        .slice(0, 3);
+
+      if (previewImgs.length === 0) {
+        return `
+          <div class="year-album-empty-cover">
+            <span class="material-symbols-outlined" style="font-size:30px">add_a_photo</span>
+            <span>Be the first to share a ${escapeHtml(year)} moment</span>
+          </div>
+        `;
+      }
+
+      if (previewImgs.length === 1) {
+        return `<img src="${escapeHtml(previewImgs[0].url)}" alt="${escapeHtml(year)} album cover" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />`;
+      }
+
+      if (previewImgs.length === 2) {
+        return `
+          <div class="year-album-mosaic year-album-mosaic--two">
+            <img src="${escapeHtml(previewImgs[0].url)}" alt="${escapeHtml(year)} highlight 1" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+            <img src="${escapeHtml(previewImgs[1].url)}" alt="${escapeHtml(year)} highlight 2" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="year-album-mosaic">
+          <img src="${escapeHtml(previewImgs[0].url)}" alt="${escapeHtml(year)} highlight 1" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+          <img src="${escapeHtml(previewImgs[1].url)}" alt="${escapeHtml(year)} highlight 2" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+          <img src="${escapeHtml(previewImgs[2].url)}" alt="${escapeHtml(year)} highlight 3" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+        </div>
+      `;
+    }
+
     function renderPhotos() {
+      const albumsEl = document.getElementById('hub-year-albums');
       const grid = document.getElementById('hub-photo-grid');
+      const yearBar = document.getElementById('gallery-year-bar');
+      const yearTitleEl = document.getElementById('gallery-active-year-title');
+      const yearSubEl = document.getElementById('gallery-active-year-sub');
+      const yearFullLink = document.getElementById('gallery-year-full-link');
       const viewAllLabel = document.getElementById('hub-view-all-gallery-label');
-      if (!grid) return;
+      if (!albumsEl || !grid) return;
 
       if (!liveGalleryLoaded && optimisticUploads.length === 0) {
-        grid.innerHTML = renderPhotoSkeletons(6);
+        albumsEl.style.display = 'grid';
+        albumsEl.innerHTML = renderPhotoSkeletons(4);
+        grid.style.display = 'none';
+        if (yearBar) yearBar.classList.remove('is-visible');
         return;
       }
 
@@ -4481,14 +4782,82 @@
           : `View All ${allItems.length} Photos`;
       }
 
-      const previewItems = allItems.slice(0, 6);
-      grid.innerHTML = previewItems.map((photo) => {
+      // Group items by year
+      const byYear = new Map();
+      GALLERY_YEAR_ORDER.forEach((yr) => byYear.set(yr, []));
+      allItems.forEach((item) => {
+        const yr = String(item.year || '2026');
+        if (!byYear.has(yr)) byYear.set(yr, []);
+        byYear.get(yr).push(item);
+      });
+
+      // Mode A: Top-Level Year Album Folders
+      if (!activeGalleryYear) {
+        if (yearBar) yearBar.classList.remove('is-visible');
+        grid.style.display = 'none';
+        albumsEl.style.display = 'grid';
+
+        const years = Array.from(byYear.keys()).sort((a, b) => Number(b) - Number(a));
+        albumsEl.innerHTML = years.map((yr) => {
+          const items = byYear.get(yr) || [];
+          const meta = GALLERY_YEAR_META[yr] || { label: 'Thanksgiving Archive', isLive: false };
+          const isLiveYear = Boolean(meta.isLive);
+          const hasUploading = isLiveYear && items.some((it) => it.isOptimistic);
+          const countLabel = items.length === 0
+            ? 'Empty'
+            : `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+          return `
+            <button type="button" class="year-album-card" data-album-year="${escapeHtml(yr)}">
+              <div class="year-album-cover">
+                ${renderYearAlbumCover(yr, items)}
+                <span class="year-album-pill ${isLiveYear ? 'year-album-pill--live' : ''}">${isLiveYear ? (hasUploading ? '2026 · Uploading...' : '2026 Live') : escapeHtml(yr)}</span>
+              </div>
+              <div class="year-album-body">
+                <div style="min-width:0">
+                  <div class="year-album-title">${escapeHtml(yr)}</div>
+                  <div class="year-album-sub">${escapeHtml(meta.label)}</div>
+                </div>
+                <span class="year-album-count">${escapeHtml(countLabel)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
+      // Mode B: Opened Year Album Drill-Down
+      const yearItems = byYear.get(activeGalleryYear) || [];
+      const meta = GALLERY_YEAR_META[activeGalleryYear] || { label: 'Thanksgiving Archive', isLive: false };
+      albumsEl.style.display = 'none';
+      grid.style.display = 'grid';
+      if (yearBar) yearBar.classList.add('is-visible');
+      if (yearTitleEl) yearTitleEl.textContent = `${activeGalleryYear} Album`;
+      if (yearSubEl) yearSubEl.textContent = `${meta.label} · ${yearItems.length} ${yearItems.length === 1 ? 'item' : 'items'}`;
+      if (yearFullLink) yearFullLink.href = `./gallery.html?year=${encodeURIComponent(activeGalleryYear)}`;
+
+      if (yearItems.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:12px">
+            <span>No ${escapeHtml(activeGalleryYear)} photos or videos yet — tap below to share the first moment!</span>
+            <button type="button" id="empty-year-camera-btn" class="btn btn-primary" style="padding:9px 18px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
+              <span>Share First Moment</span>
+            </button>
+          </div>
+        `;
+        document.getElementById('empty-year-camera-btn')?.addEventListener('click', openCameraModal);
+        return;
+      }
+
+      const fallbackThumb = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E";
+
+      grid.innerHTML = yearItems.map((photo) => {
         const isLive = Boolean(photo.isLive);
         const isVideo = Boolean(photo.isVideo);
         const isOptimistic = Boolean(photo.isOptimistic);
         const ageMs = photo.uploadedAtMs ? (Date.now() - Number(photo.uploadedAtMs)) : 0;
         const canHideIfBroken = isLive && !isVideo && !isOptimistic && ageMs > 60000;
-        const fallbackThumb = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E";
 
         return `
           <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}" ${isOptimistic ? 'data-optimistic="1"' : ''}>
@@ -4531,6 +4900,20 @@
         }
       });
     }
+
+    document.getElementById('hub-year-albums')?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-album-year]');
+      if (!card) return;
+      activeGalleryYear = card.getAttribute('data-album-year') || '';
+      renderPhotos();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('gallery-back-years-btn')?.addEventListener('click', () => {
+      activeGalleryYear = '';
+      renderPhotos();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     function renderLightbox() {
       const p = lightboxPool[lightboxIdx];
@@ -4586,7 +4969,10 @@
     }
 
     function openLightbox(photoId) {
-      lightboxPool = getAllGalleryItems().filter((p) => !p.isOptimistic);
+      const pool = getAllGalleryItems().filter((p) => !p.isOptimistic);
+      lightboxPool = activeGalleryYear
+        ? pool.filter((p) => String(p.year || '2026') === activeGalleryYear)
+        : pool;
       const idx = lightboxPool.findIndex((p) => p.id === photoId);
       if (idx < 0) return;
       lightboxIdx = idx;

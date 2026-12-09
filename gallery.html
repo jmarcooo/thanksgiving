@@ -418,17 +418,18 @@
       font-size: 14px;
     }
 
-    /* ---------- Mobile Bottom Action Bar ---------- */
+    /* ---------- Mobile Bottom Action Bar (index.html Style: Solid Underline on Active Tab) ---------- */
     .mobile-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 45;
-      background: rgba(251, 249, 245, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      background: rgba(251, 249, 245, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(224, 191, 188, 0.45);
+      box-shadow: 0 -2px 12px rgba(74, 38, 23, 0.06);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -436,19 +437,73 @@
       gap: 4px;
     }
     .mobile-bar a {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 6px 4px;
-      border-radius: 10px;
+      min-height: 50px;
+      padding: 4px 4px 10px;
+      border-radius: 12px;
       font-size: 11px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-muted);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .mobile-bar a::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--primary-accent);
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+    .mobile-bar a .material-symbols-outlined {
+      font-size: 22px;
+      margin-bottom: 2px;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .mobile-bar a.is-current {
+      background: rgba(128, 14, 19, 0.14);
+      color: var(--primary-accent);
+      font-weight: 700;
+    }
+    .mobile-bar a.is-current .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .mobile-bar a.is-current::after { opacity: 1; }
+
+    .year-group-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 2px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 4px;
+    }
+    .year-group-header:first-child { margin-top: 0; padding-top: 2px; }
+    .year-group-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .year-group-meta {
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink-muted);
     }
-    .mobile-bar a .material-symbols-outlined { font-size: 21px; }
-    .mobile-bar a.is-current { background: var(--primary-soft); color: var(--primary-accent); }
 
     .mobile-cam-slot { display: flex; align-items: center; justify-content: center; }
     .mobile-cam-btn {
@@ -1214,7 +1269,15 @@
       }
     }
 
-    // ---------- Full Gallery State & Rendering ----------
+    // ---------- Full Gallery State & Rendering (Grouped by Year) ----------
+    const GALLERY_YEAR_LABELS = {
+      '2026': '5th Annual · Live Uploads',
+      '2025': '4th Annual Celebration',
+      '2024': '3rd Annual Celebration',
+      '2023': '2nd Annual Celebration',
+      '2022': '1st Annual Gathering'
+    };
+
     let liveGalleryItems = [];
     let liveGalleryLoaded = false;
     let optimisticUploads = [];
@@ -1223,6 +1286,19 @@
     let activeType = 'all';
     let lightboxPool = [];
     let lightboxIdx = 0;
+
+    // Support deep-linking from main.html Year Albums (e.g. gallery.html?year=2026)
+    try {
+      const initialYear = new URLSearchParams(window.location.search).get('year');
+      if (initialYear && ['2026', '2025', '2024', '2023', '2022'].includes(initialYear)) {
+        activeYear = initialYear;
+        document.querySelectorAll('#gallery-year-filters .pill-btn').forEach((b) => {
+          const sel = b.getAttribute('data-year') === initialYear;
+          b.classList.toggle('is-selected', sel);
+          b.setAttribute('aria-selected', sel ? 'true' : 'false');
+        });
+      }
+    } catch (_) {}
 
     function getVisibleLiveItems() {
       return liveGalleryItems.filter((item) => item && !brokenDriveIds.has(item.id));
@@ -1255,6 +1331,32 @@
       `).join('');
     }
 
+    function renderPhotoTileHtml(photo, videoFallback) {
+      const isLive = Boolean(photo.isLive);
+      const isVideo = Boolean(photo.isVideo);
+      const isOptimistic = Boolean(photo.isOptimistic);
+      const ageMs = photo.uploadedAtMs ? (Date.now() - Number(photo.uploadedAtMs)) : 0;
+      const canHideIfBroken = isLive && !isVideo && !isOptimistic && ageMs > 60000;
+
+      return `
+        <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}" ${isOptimistic ? 'data-optimistic="1"' : ''}>
+          <div class="photo-media-wrap ${isOptimistic ? '' : 'is-loading'}">
+            ${isOptimistic && isVideo
+              ? `<video src="${escapeHtml(photo.url)}" muted playsinline style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"></video>`
+              : `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" data-can-hide="${canHideIfBroken ? '1' : '0'}" data-fallback="${videoFallback}" />`
+            }
+            ${isLive && !isOptimistic ? '<span class="photo-live-badge">2026 Live</span>' : ''}
+            ${isVideo ? '<span class="photo-video-badge"><span class="material-symbols-outlined" style="font-size:14px">play_circle</span>Video</span>' : ''}
+            ${isOptimistic ? `<span class="photo-uploading-badge"><span>${photo.status === 'error' ? 'Upload failed' : 'Uploading...'}</span><span>${photo.status === 'error' ? '!' : `${photo.pct || 0}%`}</span></span>` : ''}
+          </div>
+          <div class="photo-caption-bar">
+            <div class="photo-year">${isLive ? escapeHtml(photo.uploadedBy ? `2026 · ${photo.uploadedBy}` : '2026 Live') : escapeHtml(photo.year)}</div>
+            <div class="photo-title">${escapeHtml(photo.title)}</div>
+          </div>
+        </button>
+      `;
+    }
+
     function renderFullGallery() {
       const grid = document.getElementById('full-photo-grid');
       const countAllEl = document.getElementById('count-all');
@@ -1282,31 +1384,31 @@
 
       const videoFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23282422'/%3E%3Ccircle cx='200' cy='150' r='36' fill='%23800e13'/%3E%3Cpolygon points='190,134 190,166 218,150' fill='%23ffffff'/%3E%3C/svg%3E";
 
-      grid.innerHTML = filtered.map((photo) => {
-        const isLive = Boolean(photo.isLive);
-        const isVideo = Boolean(photo.isVideo);
-        const isOptimistic = Boolean(photo.isOptimistic);
-        const ageMs = photo.uploadedAtMs ? (Date.now() - Number(photo.uploadedAtMs)) : 0;
-        const canHideIfBroken = isLive && !isVideo && !isOptimistic && ageMs > 60000;
-
-        return `
-          <button type="button" class="photo-tile" data-photo-id="${escapeHtml(photo.id)}" ${isOptimistic ? 'data-optimistic="1"' : ''}>
-            <div class="photo-media-wrap ${isOptimistic ? '' : 'is-loading'}">
-              ${isOptimistic && isVideo
-                ? `<video src="${escapeHtml(photo.url)}" muted playsinline style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"></video>`
-                : `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.title)}" loading="lazy" referrerpolicy="no-referrer" data-can-hide="${canHideIfBroken ? '1' : '0'}" data-fallback="${videoFallback}" />`
-              }
-              ${isLive && !isOptimistic ? '<span class="photo-live-badge">2026 Live</span>' : ''}
-              ${isVideo ? '<span class="photo-video-badge"><span class="material-symbols-outlined" style="font-size:14px">play_circle</span>Video</span>' : ''}
-              ${isOptimistic ? `<span class="photo-uploading-badge"><span>${photo.status === 'error' ? 'Upload failed' : 'Uploading...'}</span><span>${photo.status === 'error' ? '!' : `${photo.pct || 0}%`}</span></span>` : ''}
+      if (activeYear === 'All') {
+        const grouped = new Map();
+        filtered.forEach((item) => {
+          const yr = String(item.year || '2026');
+          if (!grouped.has(yr)) grouped.set(yr, []);
+          grouped.get(yr).push(item);
+        });
+        const sortedYears = Array.from(grouped.keys()).sort((a, b) => Number(b) - Number(a));
+        grid.innerHTML = sortedYears.map((yr) => {
+          const items = grouped.get(yr) || [];
+          const subtitle = GALLERY_YEAR_LABELS[yr] || 'Archive';
+          return `
+            <div class="year-group-header">
+              <div class="year-group-title">
+                <span>${escapeHtml(yr)}</span>
+                ${yr === '2026' ? '<span class="tag-chip" style="background:var(--primary-accent);color:#fff;font-size:10px">Live</span>' : ''}
+              </div>
+              <span class="year-group-meta">${escapeHtml(subtitle)} · ${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
             </div>
-            <div class="photo-caption-bar">
-              <div class="photo-year">${isLive ? escapeHtml(photo.uploadedBy ? `2026 · ${photo.uploadedBy}` : '2026 Live') : escapeHtml(photo.year)}</div>
-              <div class="photo-title">${escapeHtml(photo.title)}</div>
-            </div>
-          </button>
-        `;
-      }).join('');
+            ${items.map((p) => renderPhotoTileHtml(p, videoFallback)).join('')}
+          `;
+        }).join('');
+      } else {
+        grid.innerHTML = filtered.map((photo) => renderPhotoTileHtml(photo, videoFallback)).join('');
+      }
 
       grid.querySelectorAll('.photo-media-wrap img').forEach((img) => {
         const wrap = img.closest('.photo-media-wrap');
