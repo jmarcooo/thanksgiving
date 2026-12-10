@@ -283,6 +283,17 @@
       position: relative;
     }
 
+    .profile-avatar-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 50%;
+      display: block;
+    }
+
     .profile-avatar-dot {
       position: absolute;
       right: -1px;
@@ -292,6 +303,7 @@
       border-radius: 50%;
       border: 1.5px solid #fff;
       background: #efeeea;
+      z-index: 2;
     }
 
     .profile-avatar-name {
@@ -377,6 +389,17 @@
     .profile-pop-action:hover {
       background: var(--primary-accent);
       color: #fff;
+    }
+
+    .profile-pop-action--secondary {
+      background: var(--surface-low);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .profile-pop-action--secondary:hover {
+      background: var(--surface-mid);
+      color: var(--primary);
     }
 
     /* ---------- Scrolling Attendees Portrait Carousel (3x4 Card · 2x3 Portrait Image) ---------- */
@@ -532,28 +555,69 @@
 
     .attendee-card-nameplate {
       position: absolute;
-      left: 14%;
-      right: 14%;
-      top: 75%;
-      height: 10.6%;
+      left: 13%;
+      right: 13%;
+      top: 74.2%;
+      height: 11.8%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 1.5px;
       text-align: center;
       padding: 0 4px;
     }
 
     .attendee-card-name {
       font-family: var(--font-serif);
-      font-size: clamp(12px, 7.6cqi, 16px);
+      font-size: clamp(11px, 6.8cqi, 14.5px);
       font-weight: 700;
       color: var(--primary);
-      line-height: 1.12;
+      line-height: 1.08;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 1;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      text-overflow: ellipsis;
       word-break: break-word;
+      max-width: 100%;
+    }
+
+    .attendee-card-years {
+      font-family: var(--font-sans);
+      font-size: clamp(7.5px, 4.3cqi, 9.6px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+
+    .card-photo-preview-wrap {
+      width: 196px;
+      margin: 0 auto 14px;
+    }
+
+    .card-photo-preview-wrap .attendee-card {
+      width: 100%;
+      flex: none;
+      pointer-events: none;
+    }
+
+    .card-photo-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-photo-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      margin: 0 0 10px;
+      min-height: 18px;
     }
 
     .attendee-skeleton-media {
@@ -3118,6 +3182,7 @@
           <button type="button" id="header-profile-btn" class="profile-avatar-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Guest profile menu">
             <span class="profile-avatar-circle" id="header-avatar-circle">
               <span id="header-avatar-initials">?</span>
+              <img id="header-avatar-img" class="profile-avatar-img" style="display:none" alt="" referrerpolicy="no-referrer" />
               <span class="profile-avatar-dot" id="header-avatar-dot"></span>
             </span>
             <span class="profile-avatar-name" id="header-avatar-name">Guest</span>
@@ -3128,6 +3193,7 @@
             <div class="profile-pop-head">
               <span class="profile-avatar-circle" style="width:40px;height:40px;font-size:15px">
                 <span id="pop-avatar-initials">?</span>
+                <img id="pop-avatar-img" class="profile-avatar-img" style="display:none" alt="" referrerpolicy="no-referrer" />
                 <span class="profile-avatar-dot" id="pop-avatar-dot"></span>
               </span>
               <div style="min-width:0">
@@ -3138,7 +3204,11 @@
                 </div>
               </div>
             </div>
-            <button type="button" id="switch-user-btn" class="profile-pop-action" role="menuitem">
+            <button type="button" id="edit-my-card-photo-btn" class="profile-pop-action" role="menuitem">
+              <span class="material-symbols-outlined" style="font-size:18px">add_a_photo</span>
+              <span id="edit-my-card-photo-label">Set My Card Photo</span>
+            </button>
+            <button type="button" id="switch-user-btn" class="profile-pop-action profile-pop-action--secondary" role="menuitem">
               <span class="material-symbols-outlined" style="font-size:18px">switch_account</span>
               <span>Switch / Change User</span>
             </button>
@@ -3790,6 +3860,46 @@
     </div>
   </div>
 
+  <!-- Guest Self-Photo Card Modal -->
+  <div id="card-photo-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="card-photo-title">
+    <div class="drop-card guest-select-card" style="max-width:400px">
+      <button type="button" id="close-card-photo-btn" class="drop-close-btn" aria-label="Close card photo editor">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+      <p class="section-eyebrow" style="margin-bottom:4px">Your Attendee Card</p>
+      <h2 id="card-photo-title" style="font-family:var(--font-serif);font-size:23px;color:var(--primary);margin:0 0 6px">Set Your Card Photo</h2>
+      <p style="font-size:12.5px;color:var(--ink-muted);margin:0 0 14px;line-height:1.45">Snap a selfie or choose a photo to appear inside your holiday team medallion.</p>
+
+      <input id="card-selfie-input" type="file" accept="image/*" capture="user" style="display:none" />
+      <input id="card-library-input" type="file" accept="image/*" style="display:none" />
+
+      <div id="card-photo-preview-stage" class="card-photo-preview-wrap"></div>
+
+      <p id="card-photo-status" class="card-photo-status"></p>
+
+      <div class="card-photo-actions-row">
+        <button type="button" id="card-take-selfie-btn" class="btn btn-outline" style="width:100%;padding:10px 10px;font-size:12.5px">
+          <span class="material-symbols-outlined" style="font-size:18px">photo_camera</span>
+          <span>Take Selfie</span>
+        </button>
+        <button type="button" id="card-choose-photo-btn" class="btn btn-outline" style="width:100%;padding:10px 10px;font-size:12.5px">
+          <span class="material-symbols-outlined" style="font-size:18px">photo_library</span>
+          <span>Choose Photo</span>
+        </button>
+      </div>
+
+      <button type="button" id="card-photo-save-btn" class="btn btn-primary" style="width:100%" disabled>
+        <span class="material-symbols-outlined" style="font-size:19px">check_circle</span>
+        <span id="card-photo-save-label">Save to My Card</span>
+      </button>
+
+      <button type="button" id="card-photo-remove-btn" class="btn btn-outline" style="width:100%;margin-top:8px;display:none;color:var(--primary-accent);border-color:rgba(128,14,19,0.28);font-size:12.5px;padding:9px 12px">
+        <span class="material-symbols-outlined" style="font-size:17px">delete</span>
+        <span>Remove Current Photo</span>
+      </button>
+    </div>
+  </div>
+
   <!-- First-Visit RSVP Guest Selection Modal (One-Time Device Lock) -->
   <div id="guest-select-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guest-select-title">
     <div class="drop-card guest-select-card">
@@ -3924,6 +4034,10 @@
     const LIVE_GALLERY_QUERY = query(
       collection(db, 'lucky_drops'),
       where('type', '==', 'gallery_media')
+    );
+    const ATTENDEE_PROFILES_QUERY = query(
+      collection(db, 'lucky_drops'),
+      where('type', '==', 'attendee_profile')
     );
     const DRIVE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw42_t9CINYiTHB5Nurl_EO_HCoeeblP6EtNdqUj6m8cvOaIsbr7sS0TKBMRsqOMyvJ/exec';
 
@@ -4393,6 +4507,84 @@
       'Janis': { text: '#147441' }
     };
 
+    let liveAttendeeProfiles = {};
+
+    function makeProfileDocId(guestKey) {
+      const slug = String(guestKey || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '_')
+        .replace(/_+/g, '_')
+        .slice(0, 100);
+      return `profile_${slug || 'guest'}`;
+    }
+
+    function formatYearsAttended(years) {
+      const n = Math.max(1, Math.min(5, Math.round(Number(years) || 1)));
+      const ordinals = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th' };
+      const label = `${ordinals[n] || `${n}th`} Year`;
+      return n === 5 ? `★ ${label}` : label;
+    }
+
+    function getAttendeeCardMeta(g) {
+      const key = g?.guestKey || makeGuestKey(g?.name, g?.familyMember);
+      const prof = key ? liveAttendeeProfiles[key] : null;
+      const displayName = (prof && typeof prof.displayName === 'string' && prof.displayName.trim())
+        ? prof.displayName.trim()
+        : String(g?.name || 'Guest').trim();
+      const lowerName = String(g?.name || '').toLowerCase();
+      const photoUrl = (prof && typeof prof.photoUrl === 'string' && prof.photoUrl.trim())
+        ? prof.photoUrl.trim()
+        : (g?.photoUrl || ATTENDEE_PHOTO_MAP[lowerName] || '');
+      const rawYears = Number(prof?.yearsAttended);
+      const yearsAttended = (Number.isFinite(rawYears) && rawYears >= 1 && rawYears <= 5)
+        ? Math.round(rawYears)
+        : (g?.isFamily ? 5 : 1);
+      return { displayName, photoUrl, yearsAttended };
+    }
+
+    function compressPortraitToSquareBase64(file, size = 720, quality = 0.88) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            const side = Math.min(w, h);
+            const sx = Math.round((w - side) / 2);
+            const sy = h > w ? Math.round((h - side) * 0.35) : Math.round((h - side) / 2);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fbf8f0';
+            ctx.fillRect(0, 0, size, size);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1] || '';
+            URL.revokeObjectURL(objectUrl);
+            if (!base64) {
+              reject(new Error('Could not encode portrait image.'));
+              return;
+            }
+            resolve({ base64, dataUrl, mimeType: 'image/jpeg' });
+          } catch (err) {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Could not read selected image. Please try another photo.'));
+        };
+        img.src = objectUrl;
+      });
+    }
+
     function getInitials(name) {
       const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
       if (parts.length === 0) return '?';
@@ -4400,31 +4592,35 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    function renderAttendeeCardHtml(g, { setIdx = null, isGrid = false } = {}) {
-      const lowerName = g.name.toLowerCase();
-      const photoUrl = g.photoUrl || ATTENDEE_PHOTO_MAP[lowerName] || '';
+    function renderAttendeeCardHtml(g, { setIdx = null, isGrid = false, previewPhotoOverride = null } = {}) {
+      const meta = getAttendeeCardMeta(g);
+      const displayName = meta.displayName;
+      const photoUrl = previewPhotoOverride !== null ? previewPhotoOverride : meta.photoUrl;
+      const yearsLabel = formatYearsAttended(meta.yearsAttended);
       const frameSrc = TEAM_CARD_FRAMES[g.familyMember] || './cards/wally-joji.jpg';
       const theme = TEAM_TEMPLATE_THEMES[g.familyMember] || { text: '#5b0006' };
-      const initials = getInitials(g.name);
+      const initials = getInitials(displayName);
       const setAttrs = setIdx !== null
         ? `data-carousel-set="${setIdx}" ${setIdx > 0 ? 'aria-hidden="true"' : ''}`
         : '';
 
+      const fallbackMonogram = `
+        <span class="attendee-card-monogram" style="color:${theme.text}">${escapeHtml(initials)}</span>
+        <span class="attendee-card-role" style="color:${theme.text}">${g.isFamily ? 'Odoño Family' : 'Guest'}</span>
+      `;
       const medallionContent = photoUrl
-        ? `<img class="attendee-card-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(g.name)}" loading="lazy" referrerpolicy="no-referrer" />`
-        : `
-          <span class="attendee-card-monogram" style="color:${theme.text}">${escapeHtml(initials)}</span>
-          <span class="attendee-card-role" style="color:${theme.text}">${g.isFamily ? 'Odoño Family' : 'Guest'}</span>
-        `;
+        ? `${fallbackMonogram}<img class="attendee-card-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(displayName)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+        : fallbackMonogram;
 
       return `
-        <article class="attendee-card ${isGrid ? 'attendee-card--grid' : ''}" ${setAttrs} title="${escapeHtml(g.name)} · Team ${escapeHtml(g.familyMember)}">
+        <article class="attendee-card ${isGrid ? 'attendee-card--grid' : ''}" ${setAttrs} title="${escapeHtml(displayName)} · ${escapeHtml(yearsLabel)} · Team ${escapeHtml(g.familyMember)}">
           <img class="attendee-card-frame" src="${escapeHtml(frameSrc)}" alt="" loading="lazy" />
           <div class="attendee-card-medallion">
             ${medallionContent}
           </div>
           <div class="attendee-card-nameplate">
-            <div class="attendee-card-name">${escapeHtml(g.name)}</div>
+            <div class="attendee-card-name">${escapeHtml(displayName)}</div>
+            <div class="attendee-card-years" style="color:${theme.text}">${escapeHtml(yearsLabel)}</div>
           </div>
         </article>
       `;
@@ -6130,26 +6326,60 @@
     function renderHeaderProfile() {
       const profile = loadGuestProfile();
       const hasProfile = Boolean(profile.guestKey && profile.name);
-      const initials = hasProfile ? getInitials(profile.name) : '?';
+      const profDoc = hasProfile ? liveAttendeeProfiles[profile.guestKey] : null;
+      const displayName = (profDoc && typeof profDoc.displayName === 'string' && profDoc.displayName.trim())
+        ? profDoc.displayName.trim()
+        : profile.name;
+      const photoUrl = (profDoc && typeof profDoc.photoUrl === 'string' && profDoc.photoUrl.trim())
+        ? profDoc.photoUrl.trim()
+        : '';
+      const initials = hasProfile ? getInitials(displayName) : '?';
       const familyColor = FAMILY_COLORS[profile.family];
       const dotBg = familyColor ? familyColor.bg : '#efeeea';
       const dotBorder = familyColor ? familyColor.border : '#cfc9be';
 
       const headerInitialsEl = document.getElementById('header-avatar-initials');
+      const headerImgEl = document.getElementById('header-avatar-img');
       const headerNameEl = document.getElementById('header-avatar-name');
       const headerDotEl = document.getElementById('header-avatar-dot');
       const popInitialsEl = document.getElementById('pop-avatar-initials');
+      const popImgEl = document.getElementById('pop-avatar-img');
       const popDotEl = document.getElementById('pop-avatar-dot');
       const popNameEl = document.getElementById('pop-profile-name');
       const popSwatchEl = document.getElementById('pop-profile-swatch');
       const popTeamEl = document.getElementById('pop-profile-team');
+      const editPhotoBtn = document.getElementById('edit-my-card-photo-btn');
+      const editPhotoLabel = document.getElementById('edit-my-card-photo-label');
 
       if (headerInitialsEl) headerInitialsEl.textContent = initials;
-      if (headerNameEl) headerNameEl.textContent = hasProfile ? profile.name : 'Select Name';
+      if (headerNameEl) headerNameEl.textContent = hasProfile ? displayName : 'Select Name';
       if (headerDotEl) headerDotEl.style.background = dotBg;
       if (popInitialsEl) popInitialsEl.textContent = initials;
       if (popDotEl) popDotEl.style.background = dotBg;
-      if (popNameEl) popNameEl.textContent = hasProfile ? profile.name : 'Not Checked In';
+      if (popNameEl) popNameEl.textContent = hasProfile ? displayName : 'Not Checked In';
+
+      [headerImgEl, popImgEl].forEach((imgEl) => {
+        if (!imgEl) return;
+        if (photoUrl) {
+          if (imgEl.getAttribute('src') !== photoUrl) {
+            imgEl.src = photoUrl;
+          }
+          imgEl.style.display = 'block';
+          imgEl.onerror = () => { imgEl.style.display = 'none'; };
+        } else {
+          imgEl.style.display = 'none';
+          imgEl.removeAttribute('src');
+        }
+      });
+
+      if (editPhotoBtn) {
+        const canEditPhoto = hasProfile && profile.family !== 'Test Mode';
+        editPhotoBtn.style.display = canEditPhoto ? 'inline-flex' : 'none';
+      }
+      if (editPhotoLabel) {
+        editPhotoLabel.textContent = photoUrl ? 'Change My Card Photo' : 'Set My Card Photo';
+      }
+
       if (popSwatchEl) {
         popSwatchEl.style.background = dotBg;
         popSwatchEl.style.border = `1px solid ${dotBorder}`;
@@ -6195,9 +6425,237 @@
       }
     });
 
+    // ---------- Guest Self-Photo Card Modal ----------
+    let cardPhotoPending = null; // { base64, dataUrl, mimeType }
+    let cardPhotoSaving = false;
+
+    function getActiveGuestRecordForCard() {
+      const profile = loadGuestProfile();
+      if (!profile.guestKey || !profile.name) return null;
+      const found = getCombinedGuestList().find((g) => g.guestKey === profile.guestKey);
+      if (found) return found;
+      return {
+        guestKey: profile.guestKey,
+        name: profile.name,
+        familyMember: profile.family || 'Wally & Joji',
+        isFamily: DEFAULT_FAMILY_GUESTS.some((f) => makeGuestKey(f.name, f.familyMember) === profile.guestKey)
+      };
+    }
+
+    function renderCardPhotoModalPreview() {
+      const stage = document.getElementById('card-photo-preview-stage');
+      const saveBtn = document.getElementById('card-photo-save-btn');
+      const removeBtn = document.getElementById('card-photo-remove-btn');
+      const titleEl = document.getElementById('card-photo-title');
+      if (!stage) return;
+
+      const guest = getActiveGuestRecordForCard();
+      if (!guest) return;
+      const meta = getAttendeeCardMeta(guest);
+      const previewUrl = cardPhotoPending ? cardPhotoPending.dataUrl : meta.photoUrl;
+
+      stage.innerHTML = renderAttendeeCardHtml(guest, {
+        isGrid: true,
+        previewPhotoOverride: previewUrl
+      });
+
+      if (titleEl) {
+        titleEl.textContent = meta.photoUrl ? 'Update Your Card Photo' : 'Set Your Card Photo';
+      }
+      if (saveBtn) {
+        saveBtn.disabled = !cardPhotoPending || cardPhotoSaving;
+      }
+      if (removeBtn) {
+        removeBtn.style.display = meta.photoUrl && !cardPhotoSaving ? 'inline-flex' : 'none';
+      }
+    }
+
+    function openCardPhotoModal() {
+      const profile = loadGuestProfile();
+      if (!profile.guestKey || !profile.name) {
+        openGuestSelectModal({ switchMode: false });
+        return;
+      }
+      if (profile.family === 'Test Mode') {
+        showToast('Card photos are only for guests & family members.');
+        return;
+      }
+      closeProfilePopover();
+      cardPhotoPending = null;
+      const statusEl = document.getElementById('card-photo-status');
+      const saveLabelEl = document.getElementById('card-photo-save-label');
+      if (statusEl) statusEl.textContent = '';
+      if (saveLabelEl) saveLabelEl.textContent = 'Save to My Card';
+      renderCardPhotoModalPreview();
+      const modal = document.getElementById('card-photo-modal');
+      if (modal) modal.classList.add('is-open');
+    }
+
+    function closeCardPhotoModal() {
+      if (cardPhotoSaving) return;
+      cardPhotoPending = null;
+      const modal = document.getElementById('card-photo-modal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    async function handleCardPhotoFilePicked(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select a photo image.');
+        return;
+      }
+      const statusEl = document.getElementById('card-photo-status');
+      if (statusEl) statusEl.textContent = 'Preparing portrait preview...';
+      try {
+        cardPhotoPending = await compressPortraitToSquareBase64(file, 720, 0.88);
+        if (statusEl) statusEl.textContent = 'Looks great! Tap “Save to My Card” below.';
+        renderCardPhotoModalPreview();
+      } catch (err) {
+        console.error('Portrait preview error:', err);
+        cardPhotoPending = null;
+        if (statusEl) statusEl.textContent = err?.message || 'Could not load that image.';
+        renderCardPhotoModalPreview();
+      }
+    }
+
+    document.getElementById('edit-my-card-photo-btn')?.addEventListener('click', openCardPhotoModal);
+    document.getElementById('close-card-photo-btn')?.addEventListener('click', closeCardPhotoModal);
+    document.getElementById('card-photo-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeCardPhotoModal();
+    });
+
+    document.getElementById('card-take-selfie-btn')?.addEventListener('click', () => {
+      const inp = document.getElementById('card-selfie-input');
+      if (inp) { inp.value = ''; inp.click(); }
+    });
+
+    document.getElementById('card-choose-photo-btn')?.addEventListener('click', () => {
+      const inp = document.getElementById('card-library-input');
+      if (inp) { inp.value = ''; inp.click(); }
+    });
+
+    document.getElementById('card-selfie-input')?.addEventListener('change', (e) => {
+      handleCardPhotoFilePicked(e.target.files?.[0]);
+    });
+
+    document.getElementById('card-library-input')?.addEventListener('change', (e) => {
+      handleCardPhotoFilePicked(e.target.files?.[0]);
+    });
+
+    document.getElementById('card-photo-save-btn')?.addEventListener('click', async () => {
+      const profile = loadGuestProfile();
+      if (!profile.guestKey || !cardPhotoPending || cardPhotoSaving) return;
+
+      const statusEl = document.getElementById('card-photo-status');
+      const saveBtn = document.getElementById('card-photo-save-btn');
+      const saveLabelEl = document.getElementById('card-photo-save-label');
+      const removeBtn = document.getElementById('card-photo-remove-btn');
+
+      cardPhotoSaving = true;
+      if (saveBtn) saveBtn.disabled = true;
+      if (removeBtn) removeBtn.style.display = 'none';
+      if (saveLabelEl) saveLabelEl.textContent = 'Uploading Photo...';
+      if (statusEl) statusEl.textContent = 'Uploading to your attendee card...';
+
+      try {
+        const safeName = String(profile.name || 'Guest').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32) || 'Guest';
+        const filename = `TG2026_Card_${safeName}_${Date.now()}.jpg`;
+        const data = await postToDriveWithRetry(
+          {
+            base64: cardPhotoPending.base64,
+            mimeType: 'image/jpeg',
+            filename
+          },
+          (_pct, msg) => {
+            if (msg && statusEl) statusEl.textContent = msg;
+          }
+        );
+
+        await setDoc(doc(db, 'lucky_drops', makeProfileDocId(profile.guestKey)), {
+          type: 'attendee_profile',
+          guestKey: profile.guestKey,
+          name: profile.name,
+          familyMember: profile.family || '',
+          photoUrl: data.url,
+          photoFileId: data.fileId || '',
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        cardPhotoSaving = false;
+        cardPhotoPending = null;
+        closeCardPhotoModal();
+        showToast('Your attendee card photo is live!');
+      } catch (err) {
+        console.error('Card photo upload error:', err);
+        cardPhotoSaving = false;
+        if (saveLabelEl) saveLabelEl.textContent = 'Retry Save to My Card';
+        if (statusEl) statusEl.textContent = err?.message || 'Upload failed — please try again.';
+        renderCardPhotoModalPreview();
+      }
+    });
+
+    document.getElementById('card-photo-remove-btn')?.addEventListener('click', async () => {
+      const profile = loadGuestProfile();
+      if (!profile.guestKey || cardPhotoSaving) return;
+
+      const statusEl = document.getElementById('card-photo-status');
+      const removeBtn = document.getElementById('card-photo-remove-btn');
+      cardPhotoSaving = true;
+      if (removeBtn) removeBtn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Removing card photo...';
+
+      try {
+        await setDoc(doc(db, 'lucky_drops', makeProfileDocId(profile.guestKey)), {
+          type: 'attendee_profile',
+          guestKey: profile.guestKey,
+          photoUrl: '',
+          photoFileId: '',
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        cardPhotoSaving = false;
+        cardPhotoPending = null;
+        if (removeBtn) removeBtn.disabled = false;
+        closeCardPhotoModal();
+        showToast('Card photo removed.');
+      } catch (err) {
+        console.error('Card photo remove error:', err);
+        cardPhotoSaving = false;
+        if (removeBtn) removeBtn.disabled = false;
+        if (statusEl) statusEl.textContent = 'Could not remove photo. Please try again.';
+      }
+    });
+
+    onSnapshot(
+      ATTENDEE_PROFILES_QUERY,
+      (snap) => {
+        const nextMap = {};
+        snap.forEach((docSnap) => {
+          const data = docSnap.data() || {};
+          if (data.guestKey) {
+            nextMap[data.guestKey] = data;
+          }
+        });
+        liveAttendeeProfiles = nextMap;
+        renderHeaderProfile();
+        renderGuests();
+        const modal = document.getElementById('card-photo-modal');
+        if (modal?.classList.contains('is-open') && !cardPhotoPending && !cardPhotoSaving) {
+          renderCardPhotoModalPreview();
+        }
+      },
+      (err) => {
+        console.error('Attendee profiles listener error:', err);
+      }
+    );
+
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       closeProfilePopover();
+      const cardPhotoModal = document.getElementById('card-photo-modal');
+      if (cardPhotoModal?.classList.contains('is-open') && !cardPhotoSaving) {
+        closeCardPhotoModal();
+      }
       const guestModal = document.getElementById('guest-select-modal');
       if (guestModal?.classList.contains('is-open') && guestPickerSwitchMode && !guestClaimSubmitting) {
         closeGuestSelectModal();
