@@ -2074,6 +2074,80 @@
       border-top: 1px dashed var(--border-strong);
     }
 
+    /* ---------- Event Info Illustrated Santa Banner ---------- */
+    .info-santa-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-lg);
+      background: #fbf8f0;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .info-santa-copy {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .info-santa-copy .section-title {
+      margin-bottom: 4px;
+    }
+
+    .info-santa-copy .section-desc {
+      margin-bottom: 10px;
+    }
+
+    .info-santa-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary-accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .info-santa-art {
+      width: 116px;
+      height: 116px;
+      flex: 0 0 116px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fbf8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-santa-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+
+    @media (min-width: 640px) {
+      .info-santa-banner {
+        padding: 20px 26px;
+        gap: 24px;
+      }
+
+      .info-santa-art {
+        width: 156px;
+        height: 156px;
+        flex: 0 0 156px;
+      }
+    }
+
     /* ---------- Info Segmented Tabs (Venue · Feast · Guests) ---------- */
     .info-tabs {
       display: flex;
@@ -3798,11 +3872,18 @@
     <div class="app-view" data-app-view="info">
     <section id="info" class="section section--tinted">
       <div class="container">
-        <div class="section-head">
-          <div>
+        <div class="info-santa-banner">
+          <div class="info-santa-copy">
             <p class="section-eyebrow">Event Essentials</p>
             <h2 class="section-title">Event Info</h2>
             <p class="section-desc">Venue directions, gate &amp; parking notes, and tonight’s potluck feast menu.</p>
+            <span class="info-santa-chip">
+              <span class="material-symbols-outlined" style="font-size:14px">celebration</span>
+              <span>Dec 30, 2026 · 3:00 PM Onwards</span>
+            </span>
+          </div>
+          <div class="info-santa-art">
+            <img src="./santa-info.jpg" alt="Festive Thanksgiving Santa illustration" loading="lazy" />
           </div>
         </div>
 
