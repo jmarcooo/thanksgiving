@@ -748,14 +748,91 @@
       color: #fff;
     }
 
+    .attendee-card.is-frame-loading {
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .attendee-card-frame {
+      transition: opacity 240ms ease;
+    }
+
+    .attendee-card.is-frame-loading .attendee-card-frame {
+      opacity: 0;
+    }
+
+    .attendee-card-photo {
+      transition: opacity 240ms ease;
+    }
+
+    .attendee-card-medallion.is-photo-loading {
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .attendee-card-medallion.is-photo-loading .attendee-card-photo,
+    .attendee-card-medallion.is-photo-loading .attendee-card-monogram,
+    .attendee-card-medallion.is-photo-loading .attendee-card-role {
+      opacity: 0;
+    }
+
+    .attendee-skeleton-card {
+      pointer-events: none;
+      background: var(--surface-low);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
     .attendee-skeleton-media {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      background: linear-gradient(135deg, #f6f2eb 0%, #ede8df 100%);
+    }
+
+    .attendee-skeleton-ring {
+      position: absolute;
+      left: 50%;
+      top: 48.2%;
+      transform: translate(-50%, -50%);
+      width: 48.5%;
+      height: 34%;
+      border-radius: 50%;
       background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
       background-size: 200% 100%;
       animation: shimmer 1.35s infinite;
+      border: 3px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .attendee-skeleton-bar {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .attendee-skeleton-bar--top {
+      top: 10%;
+      width: 46%;
+      height: 8px;
+    }
+
+    .attendee-skeleton-bar--name {
+      top: 75.5%;
+      width: 58%;
+      height: 11px;
+    }
+
+    .attendee-skeleton-bar--years {
+      top: 82%;
+      width: 36%;
+      height: 7px;
     }
 
     /* ---------- Hero ---------- */
@@ -1791,6 +1868,25 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: opacity 240ms ease;
+    }
+
+    .year-album-img-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--surface-mid);
+    }
+
+    .year-album-img-slot.is-loading {
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .year-album-img-slot.is-loading img {
+      opacity: 0;
     }
 
     .year-album-mosaic {
@@ -1803,7 +1899,7 @@
       background: var(--surface-lowest);
     }
 
-    .year-album-mosaic img:first-child {
+    .year-album-mosaic > :first-child {
       grid-row: 1 / -1;
     }
 
@@ -1812,7 +1908,7 @@
       grid-template-rows: 1fr;
     }
 
-    .year-album-mosaic--two img:first-child {
+    .year-album-mosaic--two > :first-child {
       grid-row: auto;
     }
 
@@ -3615,11 +3711,12 @@
         </div>
 
         <!-- Top-Level Year Album Folders -->
-        <div class="year-albums-grid" id="hub-year-albums">
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:42%"></div><div class="photo-skeleton-line" style="width:76%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:38%"></div><div class="photo-skeleton-line" style="width:68%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:45%"></div><div class="photo-skeleton-line" style="width:72%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:40%"></div><div class="photo-skeleton-line" style="width:65%"></div></div></div>
+        <div class="year-albums-grid" id="hub-year-albums" aria-busy="true">
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:36%;height:14px"></div><div class="photo-skeleton-line" style="width:74%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:34%;height:14px"></div><div class="photo-skeleton-line" style="width:68%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:38%;height:14px"></div><div class="photo-skeleton-line" style="width:72%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:35%;height:14px"></div><div class="photo-skeleton-line" style="width:64%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:37%;height:14px"></div><div class="photo-skeleton-line" style="width:70%"></div></div></div>
         </div>
 
         <!-- Year Photos Grid (Shown when a Year Album is opened) -->
@@ -3661,12 +3758,12 @@
           </div>
         </div>
 
-        <div id="attendees-carousel" class="attendees-carousel">
-          <div class="attendee-card"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card"><div class="attendee-skeleton-media"></div></div>
+        <div id="attendees-carousel" class="attendees-carousel" aria-busy="true">
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
         </div>
       </div>
 
@@ -3685,11 +3782,13 @@
 
         <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
 
-        <div class="guest-grid" id="hub-guest-list">
-          <div class="attendee-card attendee-card--grid"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card attendee-card--grid"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card attendee-card--grid"><div class="attendee-skeleton-media"></div></div>
-          <div class="attendee-card attendee-card--grid"><div class="attendee-skeleton-media"></div></div>
+        <div class="guest-grid" id="hub-guest-list" aria-busy="true">
+          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
         </div>
       </div>
     </section>
@@ -4653,6 +4752,49 @@
     };
 
     let liveAttendeeProfiles = {};
+    let attendeeProfilesLoaded = false;
+
+    function renderAttendeeSkeletons(count = 5, isGrid = false) {
+      return Array.from({ length: count }, () => `
+        <div class="attendee-card ${isGrid ? 'attendee-card--grid' : ''} attendee-skeleton-card" aria-hidden="true">
+          <div class="attendee-skeleton-media"></div>
+          <div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div>
+          <div class="attendee-skeleton-ring"></div>
+          <div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div>
+          <div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div>
+        </div>
+      `).join('');
+    }
+
+    function bindAttendeeCardMediaLoaders(container) {
+      if (!container) return;
+      container.querySelectorAll('.attendee-card-frame').forEach((img) => {
+        const card = img.closest('.attendee-card');
+        if (!card) return;
+        const done = () => card.classList.remove('is-frame-loading');
+        if (img.complete && img.naturalWidth > 0) {
+          done();
+        } else {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        }
+      });
+
+      container.querySelectorAll('.attendee-card-photo').forEach((img) => {
+        const medallion = img.closest('.attendee-card-medallion');
+        if (!medallion) return;
+        const done = () => medallion.classList.remove('is-photo-loading');
+        if (img.complete && img.naturalWidth > 0) {
+          done();
+        } else {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', () => {
+            img.style.display = 'none';
+            done();
+          }, { once: true });
+        }
+      });
+    }
 
     function makeProfileDocId(guestKey) {
       const slug = String(guestKey || '')
@@ -4754,6 +4896,7 @@
       const displayName = meta.displayName;
       const cardName = meta.cardName;
       const photoUrl = previewPhotoOverride !== null ? previewPhotoOverride : meta.photoUrl;
+      const isDataPreview = Boolean(photoUrl && photoUrl.startsWith('data:'));
       const yearsLabel = formatYearsAttended(meta.yearsAttended);
       const frameSrc = TEAM_CARD_FRAMES[g.familyMember] || './cards/wally-joji.jpg';
       const theme = TEAM_TEMPLATE_THEMES[g.familyMember] || { text: '#5b0006' };
@@ -4771,13 +4914,13 @@
         <span class="attendee-card-role" style="color:${theme.text}">${g.isFamily ? 'Odoño Family' : 'Guest'}</span>
       `;
       const medallionContent = photoUrl
-        ? `${fallbackMonogram}<img class="attendee-card-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(displayName)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+        ? `${fallbackMonogram}<img class="attendee-card-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(displayName)}" loading="lazy" referrerpolicy="no-referrer" />`
         : fallbackMonogram;
 
       return `
-        <article class="attendee-card ${isGrid ? 'attendee-card--grid' : ''} ${clickable ? 'attendee-card--clickable' : ''}" ${setAttrs} ${clickAttrs} title="${escapeHtml(displayName)} · ${escapeHtml(yearsLabel)} · Team ${escapeHtml(g.familyMember)}">
+        <article class="attendee-card is-frame-loading ${isGrid ? 'attendee-card--grid' : ''} ${clickable ? 'attendee-card--clickable' : ''}" ${setAttrs} ${clickAttrs} title="${escapeHtml(displayName)} · ${escapeHtml(yearsLabel)} · Team ${escapeHtml(g.familyMember)}">
           <img class="attendee-card-frame" src="${escapeHtml(frameSrc)}" alt="" loading="lazy" />
-          <div class="attendee-card-medallion">
+          <div class="attendee-card-medallion ${photoUrl && !isDataPreview ? 'is-photo-loading' : ''}">
             ${medallionContent}
           </div>
           <div class="attendee-card-nameplate">
@@ -4950,8 +5093,17 @@
     function renderAttendeeCarousel() {
       const track = document.getElementById('attendees-carousel');
       const countEl = document.getElementById('carousel-attendee-count');
-      if (!rsvpsLoaded || !track) return;
+      if (!track) return;
 
+      if (!rsvpsLoaded || !attendeeProfilesLoaded) {
+        track.setAttribute('aria-busy', 'true');
+        if (!track.querySelector('.attendee-skeleton-card')) {
+          track.innerHTML = renderAttendeeSkeletons(5, false);
+        }
+        return;
+      }
+
+      track.setAttribute('aria-busy', 'false');
       const combined = getCombinedGuestList();
       if (countEl) countEl.textContent = String(combined.length);
 
@@ -4968,6 +5120,7 @@
       // Duplicate sets when >= 2 attendees for seamless infinite marquee wrap on any viewport width
       const copyCount = combined.length < 2 ? 1 : (combined.length < 8 ? 3 : 2);
       track.innerHTML = Array.from({ length: copyCount }, (_, idx) => renderSet(idx)).join('');
+      bindAttendeeCardMediaLoaders(track);
 
       carouselLoopWidth = measureCarouselLoopWidth(track);
       carouselNeedsSync = true;
@@ -4999,14 +5152,24 @@
     function renderGuests() {
       const listEl = document.getElementById('hub-guest-list');
       const countEl = document.getElementById('hub-guest-count');
-      if (!rsvpsLoaded) return;
 
       renderAttendeeCarousel();
+
+      if (!rsvpsLoaded || !attendeeProfilesLoaded) {
+        if (listEl) {
+          listEl.setAttribute('aria-busy', 'true');
+          if (!listEl.querySelector('.attendee-skeleton-card')) {
+            listEl.innerHTML = renderAttendeeSkeletons(6, true);
+          }
+        }
+        return;
+      }
 
       const combined = getCombinedGuestList();
 
       if (countEl) countEl.textContent = String(combined.length);
       if (!listEl) return;
+      listEl.setAttribute('aria-busy', 'false');
 
       const filtered = activeGuestCircle === 'All'
         ? combined
@@ -5020,6 +5183,7 @@
       listEl.innerHTML = filtered
         .map((g) => renderAttendeeCardHtml(g, { setIdx: null, isGrid: true }))
         .join('');
+      bindAttendeeCardMediaLoaders(listEl);
 
       if (activeAttendeeDetailKey) {
         renderAttendeeDetailModal(activeAttendeeDetailKey);
@@ -5106,6 +5270,7 @@
         : `${formatYearsAttended(years)} (${years} of 5 Thanksgivings)`;
 
       previewEl.innerHTML = renderAttendeeCardHtml(guest, { isGrid: true, clickable: false });
+      bindAttendeeCardMediaLoaders(previewEl);
       nameEl.textContent = meta.displayName;
 
       badgesEl.innerHTML = `
@@ -5334,13 +5499,13 @@
       return [...pending, ...realLive, ...GALLERY_PHOTOS];
     }
 
-    function renderPhotoSkeletons(count = 4) {
+    function renderPhotoSkeletons(count = 5) {
       return Array.from({ length: count }, (_, idx) => `
-        <div class="photo-skeleton-card">
+        <div class="photo-skeleton-card" aria-hidden="true">
           <div class="photo-skeleton-media"></div>
           <div class="photo-skeleton-meta">
-            <div class="photo-skeleton-line" style="width:${36 + (idx % 3) * 8}%"></div>
-            <div class="photo-skeleton-line" style="width:${66 + (idx % 2) * 10}%"></div>
+            <div class="photo-skeleton-line" style="width:${34 + (idx % 3) * 6}%;height:13px"></div>
+            <div class="photo-skeleton-line" style="width:${64 + (idx % 2) * 10}%"></div>
           </div>
         </div>
       `).join('');
@@ -5361,26 +5526,50 @@
         `;
       }
 
+      const slotHtml = (item, altText) => `
+        <div class="year-album-img-slot ${item.isOptimistic ? '' : 'is-loading'}">
+          <img src="${escapeHtml(item.url)}" alt="${escapeHtml(altText)}" loading="lazy" referrerpolicy="no-referrer" data-fallback="${fallbackThumb}" />
+        </div>
+      `;
+
       if (previewImgs.length === 1) {
-        return `<img src="${escapeHtml(previewImgs[0].url)}" alt="${escapeHtml(year)} album cover" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />`;
+        return slotHtml(previewImgs[0], `${year} album cover`);
       }
 
       if (previewImgs.length === 2) {
         return `
           <div class="year-album-mosaic year-album-mosaic--two">
-            <img src="${escapeHtml(previewImgs[0].url)}" alt="${escapeHtml(year)} highlight 1" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
-            <img src="${escapeHtml(previewImgs[1].url)}" alt="${escapeHtml(year)} highlight 2" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+            ${slotHtml(previewImgs[0], `${year} highlight 1`)}
+            ${slotHtml(previewImgs[1], `${year} highlight 2`)}
           </div>
         `;
       }
 
       return `
         <div class="year-album-mosaic">
-          <img src="${escapeHtml(previewImgs[0].url)}" alt="${escapeHtml(year)} highlight 1" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
-          <img src="${escapeHtml(previewImgs[1].url)}" alt="${escapeHtml(year)} highlight 2" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
-          <img src="${escapeHtml(previewImgs[2].url)}" alt="${escapeHtml(year)} highlight 3" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${fallbackThumb}'" />
+          ${slotHtml(previewImgs[0], `${year} highlight 1`)}
+          ${slotHtml(previewImgs[1], `${year} highlight 2`)}
+          ${slotHtml(previewImgs[2], `${year} highlight 3`)}
         </div>
       `;
+    }
+
+    function bindGalleryAlbumCoverLoaders(container) {
+      if (!container) return;
+      container.querySelectorAll('.year-album-img-slot img').forEach((img) => {
+        const slot = img.closest('.year-album-img-slot');
+        const finish = () => slot?.classList.remove('is-loading');
+        if (img.complete && img.naturalWidth > 0) {
+          finish();
+        } else {
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', () => {
+            const fb = img.getAttribute('data-fallback');
+            if (fb && img.src !== fb) img.src = fb;
+            finish();
+          }, { once: true });
+        }
+      });
     }
 
     function renderPhotos() {
@@ -5394,12 +5583,25 @@
       if (!albumsEl || !grid) return;
 
       if (!liveGalleryLoaded && optimisticUploads.length === 0) {
-        albumsEl.style.display = 'grid';
-        albumsEl.innerHTML = renderPhotoSkeletons(4);
-        grid.style.display = 'none';
-        if (yearBar) yearBar.classList.remove('is-visible');
+        if (activeGalleryYear) {
+          albumsEl.style.display = 'none';
+          grid.style.display = 'grid';
+          grid.setAttribute('aria-busy', 'true');
+          grid.innerHTML = renderPhotoSkeletons(6);
+        } else {
+          albumsEl.style.display = 'grid';
+          albumsEl.setAttribute('aria-busy', 'true');
+          if (!albumsEl.querySelector('.photo-skeleton-card')) {
+            albumsEl.innerHTML = renderPhotoSkeletons(5);
+          }
+          grid.style.display = 'none';
+          if (yearBar) yearBar.classList.remove('is-visible');
+        }
         return;
       }
+
+      albumsEl.setAttribute('aria-busy', 'false');
+      grid.setAttribute('aria-busy', 'false');
 
       const allItems = getAllGalleryItems();
       if (viewAllLabel) {
@@ -5450,6 +5652,7 @@
             </button>
           `;
         }).join('');
+        bindGalleryAlbumCoverLoaders(albumsEl);
         return;
       }
 
@@ -6498,9 +6701,17 @@
       });
       liveGalleryItems = Array.from(byId.values())
         .sort((a, b) => (Number(b.uploadedAtMs) || 0) - (Number(a.uploadedAtMs) || 0));
-      liveGalleryLoaded = mediaDocsLoaded || legacyGalleryLoaded;
+      liveGalleryLoaded = mediaDocsLoaded && legacyGalleryLoaded;
       renderPhotos();
     }
+
+    setTimeout(() => {
+      if (!liveGalleryLoaded) {
+        mediaDocsLoaded = true;
+        legacyGalleryLoaded = true;
+        syncMergedLiveGallery();
+      }
+    }, 2500);
 
     onSnapshot(
       LIVE_GALLERY_QUERY,
@@ -6889,6 +7100,7 @@
         previewPhotoOverride: previewUrl,
         clickable: false
       });
+      bindAttendeeCardMediaLoaders(stage);
 
       if (titleEl) {
         titleEl.textContent = meta.photoUrl ? 'Update Your Card Photo' : 'Set Your Card Photo';
@@ -7057,6 +7269,13 @@
       }
     });
 
+    setTimeout(() => {
+      if (!attendeeProfilesLoaded) {
+        attendeeProfilesLoaded = true;
+        renderGuests();
+      }
+    }, 2000);
+
     onSnapshot(
       ATTENDEE_PROFILES_QUERY,
       (snap) => {
@@ -7068,6 +7287,7 @@
           }
         });
         liveAttendeeProfiles = nextMap;
+        attendeeProfilesLoaded = true;
         renderHeaderProfile();
         renderGuests();
         const modal = document.getElementById('card-photo-modal');
@@ -7077,6 +7297,8 @@
       },
       (err) => {
         console.error('Attendee profiles listener error:', err);
+        attendeeProfilesLoaded = true;
+        renderGuests();
       }
     );
 
