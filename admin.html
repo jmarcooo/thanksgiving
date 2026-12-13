@@ -195,7 +195,7 @@
           <div>
             <h1 class="font-headline-md text-headline-md text-primary font-serif leading-tight">Admin Hub</h1>
             <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
-              Manage games, family circle scores, surprise drops, and checked-in guest devices.
+              Manage games &amp; Top 3 winners, surprise drops, live gallery, and attendee cards.
             </p>
           </div>
         </div>
@@ -207,36 +207,32 @@
             <span id="games-progress-stat" class="font-headline-sm text-[22px] text-primary font-serif leading-tight">0 / 0</span>
           </div>
           <div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-sm flex flex-col gap-0.5 shadow-sm">
-            <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Current Leader</span>
-            <span id="games-leader-stat" class="font-headline-sm text-[18px] text-primary font-serif leading-tight truncate">—</span>
+            <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Podiums Announced</span>
+            <span id="games-leader-stat" class="font-headline-sm text-[22px] text-primary font-serif leading-tight truncate">0 / 0</span>
           </div>
         </div>
 
-        <!-- Mode Tabs: Program Games vs Scoreboard vs Lucky Drops vs Live Gallery vs Attendee Cards -->
-        <div class="grid grid-cols-5 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
-          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[10.5px] sm:text-[11.5px] shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+        <!-- Mode Tabs: Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards -->
+        <div class="grid grid-cols-4 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
+          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[11px] sm:text-[11.5px] shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">casino</span>
             <span>Games</span>
           </button>
-          <button type="button" data-games-tab="scores" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-            <span class="material-symbols-outlined text-[15px]">leaderboard</span>
-            <span>Scores</span>
-          </button>
-          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">redeem</span>
             <span>Drops</span>
           </button>
-          <button type="button" data-games-tab="gallery" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <button type="button" data-games-tab="gallery" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">photo_library</span>
             <span>Gallery</span>
           </button>
-          <button type="button" data-games-tab="attendees" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <button type="button" data-games-tab="attendees" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">badge</span>
             <span>Cards</span>
           </button>
         </div>
 
-        <!-- PANEL 1: PROGRAM GAMES -->
+        <!-- PANEL 1: PROGRAM GAMES & TOP 3 WINNERS -->
         <div id="games-panel-list" class="flex flex-col gap-space-md">
           <!-- Add Game Card (Collapsible) -->
           <div id="add-game-card" class="faq-item bg-surface-container-low rounded-full shadow-sm border border-outline-variant/40 overflow-hidden" data-open="false">
@@ -300,20 +296,14 @@
             <button type="button" data-round="Bonus" aria-selected="false" class="games-round-btn px-3.5 py-1.5 rounded-[9999px] font-label-sm text-[12px] bg-surface-container text-on-surface-variant hover:bg-surface-container-high shrink-0 transition-colors">Bonus</button>
           </div>
 
+          <!-- Attendee Name Suggestions for Top 3 Winners -->
+          <datalist id="admin-attendees-datalist"></datalist>
+
           <!-- Games List -->
           <div id="admin-games-list" class="flex flex-col gap-space-sm"></div>
 
           <button type="button" id="reset-games-lineup-btn" class="self-center py-1.5 px-3 rounded-lg text-on-surface-variant hover:text-error font-label-sm text-[11px] uppercase tracking-wider transition-colors">
             Reset Default 8-Circle Lineup
-          </button>
-        </div>
-
-        <!-- PANEL 2: LIVE SCOREBOARD -->
-        <div id="games-panel-scores" class="hidden flex-col gap-space-sm">
-          <div id="admin-scoreboard-list" class="flex flex-col gap-2"></div>
-          <button type="button" id="reset-scores-btn" class="mt-1 w-full py-2.5 px-3 rounded-lg bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[13px] transition-colors flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">restart_alt</span>
-            <span>Reset All Scores</span>
           </button>
         </div>
 
@@ -530,6 +520,7 @@
       experimentalAutoDetectLongPolling: true
     });
     const LUCKY_DROP_REF = doc(db, 'lucky_drops', 'current');
+    const GAMES_STATE_REF = doc(db, 'lucky_drops', 'games_state');
     const GUEST_CLAIMS_REF = doc(db, 'lucky_drops', 'guest_claims');
     const LIVE_GALLERY_REF = doc(db, 'lucky_drops', 'live_gallery');
     const LIVE_GALLERY_QUERY = query(
@@ -710,32 +701,50 @@
       });
     }
 
-    function createDefaultScores() {
-      const scores = {};
-      FAMILY_MEMBERS.forEach((member) => {
-        scores[member] = 0;
-      });
-      return scores;
+    function normalizeGameWinners(game) {
+      const w = game && typeof game.winners === 'object' && game.winners ? game.winners : {};
+      const legacyFirst = typeof game?.winner === 'string' && !FAMILY_MEMBERS.includes(game.winner) && game.winner !== 'Tie / Everyone'
+        ? game.winner.trim()
+        : '';
+      return {
+        first: typeof w.first === 'string' ? w.first.trim() : legacyFirst,
+        second: typeof w.second === 'string' ? w.second.trim() : '',
+        third: typeof w.third === 'string' ? w.third.trim() : ''
+      };
+    }
+
+    function hasAnyWinner(game) {
+      const w = normalizeGameWinners(game);
+      return Boolean(w.first || w.second || w.third);
+    }
+
+    function normalizeGameItem(g, idx = 0) {
+      return {
+        id: typeof g?.id === 'string' && g.id ? g.id : `g-loaded-${idx}`,
+        title: typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : `Game ${idx + 1}`,
+        host: typeof g?.host === 'string' && g.host ? g.host : 'All / Hosts',
+        round: ROUND_LABELS[g?.round] ? g.round : 'Round 1',
+        notes: typeof g?.notes === 'string' ? g.notes.trim() : '',
+        status: GAME_STATUS_META[g?.status] ? g.status : 'upcoming',
+        winners: normalizeGameWinners(g)
+      };
     }
 
     function createDefaultGamesList() {
       return [
-        { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r1-2', title: 'Round 1 — Game 2', host: 'James & Hazel', round: 'Round 1', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r2-3', title: 'Round 2 — Game 7', host: 'Joanna & Ced', round: 'Round 2', notes: '', status: 'upcoming', winner: '' },
-        { id: 'g-r2-4', title: 'Round 2 — Game 8', host: 'Janis', round: 'Round 2', notes: '', status: 'upcoming', winner: '' }
+        { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-2', title: 'Round 1 — Game 2', host: 'James & Hazel', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-3', title: 'Round 2 — Game 7', host: 'Joanna & Ced', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-4', title: 'Round 2 — Game 8', host: 'Janis', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } }
       ];
     }
 
     function createDefaultAdminGamesState() {
-      return {
-        games: createDefaultGamesList(),
-        scores: createDefaultScores()
-      };
+      return { games: createDefaultGamesList() };
     }
 
     function loadAdminGamesState() {
@@ -744,34 +753,31 @@
         const raw = localStorage.getItem(ADMIN_GAMES_STORAGE_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
-        const games = Array.isArray(parsed?.games)
-          ? parsed.games.map((g, idx) => ({
-              id: typeof g?.id === 'string' && g.id ? g.id : `g-loaded-${idx}`,
-              title: typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : `Game ${idx + 1}`,
-              host: typeof g?.host === 'string' && g.host ? g.host : 'All / Hosts',
-              round: ROUND_LABELS[g?.round] ? g.round : 'Round 1',
-              notes: typeof g?.notes === 'string' ? g.notes.trim() : '',
-              status: GAME_STATUS_META[g?.status] ? g.status : 'upcoming',
-              winner: typeof g?.winner === 'string' ? g.winner : ''
-            }))
+        const games = Array.isArray(parsed?.games) && parsed.games.length
+          ? parsed.games.map((g, idx) => normalizeGameItem(g, idx))
           : fallback.games;
-        const scores = createDefaultScores();
-        if (parsed?.scores && typeof parsed.scores === 'object') {
-          FAMILY_MEMBERS.forEach((member) => {
-            const val = Number(parsed.scores[member]);
-            scores[member] = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
-          });
-        }
-        return { games, scores };
+        return { games };
       } catch (_) {
         return fallback;
       }
     }
 
-    function saveAdminGamesState() {
+    async function saveAdminGamesState() {
+      const cleanGames = adminGamesState.games.map((g, idx) => normalizeGameItem(g, idx));
+      adminGamesState.games = cleanGames;
       try {
-        localStorage.setItem(ADMIN_GAMES_STORAGE_KEY, JSON.stringify(adminGamesState));
+        localStorage.setItem(ADMIN_GAMES_STORAGE_KEY, JSON.stringify({ games: cleanGames }));
       } catch (_) {}
+      try {
+        await setDoc(GAMES_STATE_REF, {
+          type: 'games_state',
+          games: cleanGames,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Save games state to Firestore error:', err);
+        showToast('Saved locally — cloud sync will retry');
+      }
     }
 
     let adminGamesState = loadAdminGamesState();
@@ -780,29 +786,14 @@
     function renderAdminGamesSummary() {
       const progressEl = document.getElementById('games-progress-stat');
       const leaderEl = document.getElementById('games-leader-stat');
+      const total = adminGamesState.games.length;
       if (progressEl) {
-        const total = adminGamesState.games.length;
         const done = adminGamesState.games.filter((g) => g.status === 'done').length;
         progressEl.textContent = `${done} / ${total}`;
       }
       if (leaderEl) {
-        const entries = FAMILY_MEMBERS.map((member) => ({
-          member,
-          score: adminGamesState.scores[member] || 0
-        }));
-        const topScore = Math.max(0, ...entries.map((e) => e.score));
-        if (topScore <= 0) {
-          leaderEl.textContent = '—';
-        } else {
-          const leaders = entries.filter((e) => e.score === topScore).map((e) => e.member);
-          if (leaders.length === 1) {
-            leaderEl.textContent = `${leaders[0]} (${topScore})`;
-          } else if (leaders.length === 2) {
-            leaderEl.textContent = `Tie · ${topScore} pts`;
-          } else {
-            leaderEl.textContent = `${leaders.length}-Way Tie (${topScore})`;
-          }
-        }
+        const awarded = adminGamesState.games.filter((g) => hasAnyWinner(g)).length;
+        leaderEl.textContent = `${awarded} / ${total}`;
       }
     }
 
@@ -840,12 +831,6 @@
         return;
       }
 
-      const winnerOptionsBase = [
-        '<option value="">No winner yet</option>',
-        ...FAMILY_MEMBERS.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`),
-        '<option value="Tie / Everyone">Tie / Everyone</option>'
-      ];
-
       listEl.innerHTML = filtered.map((game) => {
         const statusMeta = GAME_STATUS_META[game.status] || GAME_STATUS_META.upcoming;
         const hostColor = FAMILY_COLORS[game.host];
@@ -853,12 +838,8 @@
           ? `<span class="w-2.5 h-2.5 rounded-[9999px] shrink-0 ${hostColor.swatchClass}"></span>`
           : `<span class="material-symbols-outlined text-[13px] text-primary-container">groups</span>`;
         const roundLabel = ROUND_LABELS[game.round] || game.round;
-        const winnerOptionsHtml = winnerOptionsBase.map((opt) => {
-          const valMatch = opt.match(/value="([^"]*)"/);
-          const optVal = valMatch ? valMatch[1] : '';
-          const isSelected = optVal === escapeHtml(game.winner || '');
-          return isSelected ? opt.replace('<option ', '<option selected ') : opt;
-        }).join('');
+        const w = normalizeGameWinners(game);
+        const hasWinners = hasAnyWinner(game);
 
         return `
           <div class="bg-surface-container-low rounded-xl p-space-sm border border-outline-variant/40 shadow-sm flex flex-col gap-2.5">
@@ -878,64 +859,50 @@
                 <span class="material-symbols-outlined text-[18px]">delete</span>
               </button>
             </div>
+
             <div class="pt-2 border-t border-outline-variant/35 flex flex-wrap items-center justify-between gap-2">
               <button type="button" data-cycle-status="${escapeHtml(game.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[9999px] font-label-sm text-[11px] uppercase tracking-wider transition-colors ${statusMeta.pillClass}" title="Tap to cycle status">
                 <span class="material-symbols-outlined text-[14px]">${statusMeta.icon}</span>
                 <span>${statusMeta.label}</span>
               </button>
-              <label class="inline-flex items-center gap-1.5 text-on-surface-variant font-label-sm text-[11px] min-w-0">
-                <span class="material-symbols-outlined text-[15px] text-primary-container shrink-0">emoji_events</span>
-                <select data-game-winner="${escapeHtml(game.id)}" aria-label="Winner for ${escapeHtml(game.title)}" class="h-8 max-w-[155px] px-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface font-body-md text-[12px] focus:outline-none focus:border-primary-container">
-                  ${winnerOptionsHtml}
-                </select>
-              </label>
+              <span class="font-label-sm text-[10.5px] uppercase tracking-wider ${hasWinners ? 'text-secondary font-semibold' : 'text-on-surface-variant'}">
+                ${hasWinners ? 'Top 3 Announced' : 'No Winners Yet'}
+              </span>
             </div>
-          </div>
-        `;
-      }).join('');
-    }
 
-    function renderAdminScoreboard() {
-      renderAdminGamesSummary();
-      const boardEl = document.getElementById('admin-scoreboard-list');
-      if (!boardEl) return;
-
-      const ranked = FAMILY_MEMBERS.map((member, index) => ({
-        member,
-        index,
-        score: adminGamesState.scores[member] || 0
-      })).sort((a, b) => (b.score - a.score) || (a.index - b.index));
-
-      const topScore = ranked[0]?.score || 0;
-
-      boardEl.innerHTML = ranked.map((entry, rankIdx) => {
-        const color = FAMILY_COLORS[entry.member];
-        const isLeading = topScore > 0 && entry.score === topScore;
-        const rankBadgeClass = isLeading
-          ? 'bg-primary-container text-on-primary'
-          : 'bg-surface-container text-on-surface-variant';
-        return `
-          <div class="bg-surface-container-low rounded-xl px-3 py-2.5 border ${isLeading ? 'border-primary-container/40' : 'border-outline-variant/40'} shadow-sm flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-[9999px] ${rankBadgeClass} font-label-sm text-[11px] font-bold flex items-center justify-center shrink-0">${rankIdx + 1}</span>
-              <span class="w-3.5 h-3.5 rounded-[9999px] shrink-0 ${color ? color.swatchClass : 'bg-surface-container'}"></span>
-              <div class="min-w-0">
-                <span class="font-title-md text-[14px] font-semibold text-on-surface block truncate">${escapeHtml(entry.member)}</span>
-                <span class="font-label-sm text-[11px] text-on-surface-variant">${color ? escapeHtml(color.label) : ''}</span>
+            <form data-winners-form="${escapeHtml(game.id)}" class="pt-2 border-t border-outline-variant/25 flex flex-col gap-1.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                <label class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2 py-1 focus-within:border-primary-container">
+                  <span class="text-[13px] shrink-0" title="1st Place">🥇</span>
+                  <input type="text" name="first" list="admin-attendees-datalist" value="${escapeHtml(w.first)}" placeholder="1st place..." class="w-full min-w-0 bg-transparent text-[12.5px] text-on-surface focus:outline-none" />
+                </label>
+                <label class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2 py-1 focus-within:border-primary-container">
+                  <span class="text-[13px] shrink-0" title="2nd Place">🥈</span>
+                  <input type="text" name="second" list="admin-attendees-datalist" value="${escapeHtml(w.second)}" placeholder="2nd place..." class="w-full min-w-0 bg-transparent text-[12.5px] text-on-surface focus:outline-none" />
+                </label>
+                <label class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2 py-1 focus-within:border-primary-container">
+                  <span class="text-[13px] shrink-0" title="3rd Place">🥉</span>
+                  <input type="text" name="third" list="admin-attendees-datalist" value="${escapeHtml(w.third)}" placeholder="3rd place..." class="w-full min-w-0 bg-transparent text-[12.5px] text-on-surface focus:outline-none" />
+                </label>
               </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-score-family="${escapeHtml(entry.member)}" data-score-delta="-1" aria-label="Subtract 1 point from ${escapeHtml(entry.member)}" class="w-7 h-7 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-sm text-[12px] font-bold flex items-center justify-center transition-colors">-1</button>
-              <span class="w-9 text-center font-headline-sm text-[18px] text-primary font-serif tabular-nums">${entry.score}</span>
-              <button type="button" data-score-family="${escapeHtml(entry.member)}" data-score-delta="1" aria-label="Add 1 point to ${escapeHtml(entry.member)}" class="w-7 h-7 rounded-lg bg-secondary-container hover:bg-secondary/25 text-secondary font-label-sm text-[12px] font-bold flex items-center justify-center transition-colors">+1</button>
-              <button type="button" data-score-family="${escapeHtml(entry.member)}" data-score-delta="5" aria-label="Add 5 points to ${escapeHtml(entry.member)}" class="px-1.5 h-7 rounded-lg bg-primary-container/15 hover:bg-primary-container/25 text-primary-container font-label-sm text-[11px] font-bold flex items-center justify-center transition-colors">+5</button>
-            </div>
+              <div class="flex items-center justify-end gap-1.5">
+                ${hasWinners ? `
+                  <button type="button" data-clear-winners="${escapeHtml(game.id)}" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-sm text-[11px] transition-colors">
+                    Clear
+                  </button>
+                ` : ''}
+                <button type="submit" class="px-3 py-1 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-sm text-[11px] font-semibold transition-colors inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">emoji_events</span>
+                  <span>Save Top 3</span>
+                </button>
+              </div>
+            </form>
           </div>
         `;
       }).join('');
     }
 
-    // Lock Admin Mode & return to Event Details
+    // Lock Admin Mode & return to Event Hub
     document.getElementById('lock-admin-btn')?.addEventListener('click', () => {
       try {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
@@ -943,14 +910,13 @@
       window.location.replace('./index.html');
     });
 
-    // Mode tabs (Program Games vs Scoreboard vs Lucky Drops)
+    // Mode tabs (Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards)
     document.getElementById('games-mode-tabs')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.games-mode-tab-btn');
       if (!btn) return;
       const tab = btn.getAttribute('data-games-tab');
       const panels = {
         list: document.getElementById('games-panel-list'),
-        scores: document.getElementById('games-panel-scores'),
         drops: document.getElementById('games-panel-drops'),
         gallery: document.getElementById('games-panel-gallery'),
         attendees: document.getElementById('games-panel-attendees')
@@ -983,7 +949,7 @@
       addGameToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
     });
 
-    document.getElementById('admin-add-game-form')?.addEventListener('submit', (e) => {
+    document.getElementById('admin-add-game-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const titleInput = document.getElementById('game-title-input');
       const hostSelect = document.getElementById('game-host-select');
@@ -1006,9 +972,9 @@
         round,
         notes,
         status: 'upcoming',
-        winner: ''
+        winners: { first: '', second: '', third: '' }
       });
-      saveAdminGamesState();
+      await saveAdminGamesState();
 
       e.target.reset();
       if (addGameCard && addGameToggle) {
@@ -1038,8 +1004,20 @@
         if (!game) return;
         const nextIdx = (GAME_STATUS_ORDER.indexOf(game.status) + 1) % GAME_STATUS_ORDER.length;
         game.status = GAME_STATUS_ORDER[nextIdx];
-        saveAdminGamesState();
+        await saveAdminGamesState();
         renderAdminGames();
+        return;
+      }
+
+      const clearBtn = e.target.closest('[data-clear-winners]');
+      if (clearBtn) {
+        const gameId = clearBtn.getAttribute('data-clear-winners');
+        const game = adminGamesState.games.find((g) => g.id === gameId);
+        if (!game) return;
+        game.winners = { first: '', second: '', third: '' };
+        await saveAdminGamesState();
+        renderAdminGames();
+        showToast(`Cleared winners for "${game.title}"`);
         return;
       }
 
@@ -1061,66 +1039,66 @@
         });
         if (!ok) return;
         adminGamesState.games = adminGamesState.games.filter((g) => g.id !== gameId);
-        saveAdminGamesState();
+        await saveAdminGamesState();
         renderAdminGames();
         showToast(`Removed "${game.title}"`);
       }
     });
 
-    document.getElementById('admin-games-list')?.addEventListener('change', (e) => {
-      const winnerSelect = e.target.closest('[data-game-winner]');
-      if (!winnerSelect) return;
-      const gameId = winnerSelect.getAttribute('data-game-winner');
+    document.getElementById('admin-games-list')?.addEventListener('submit', async (e) => {
+      const form = e.target.closest('[data-winners-form]');
+      if (!form) return;
+      e.preventDefault();
+      const gameId = form.getAttribute('data-winners-form');
       const game = adminGamesState.games.find((g) => g.id === gameId);
       if (!game) return;
-      game.winner = winnerSelect.value;
-      saveAdminGamesState();
-      if (game.winner) {
-        showToast(`Winner recorded: ${game.winner}`);
-      }
-    });
 
-    document.getElementById('admin-scoreboard-list')?.addEventListener('click', (e) => {
-      const scoreBtn = e.target.closest('[data-score-family]');
-      if (!scoreBtn) return;
-      const family = scoreBtn.getAttribute('data-score-family');
-      const delta = Number(scoreBtn.getAttribute('data-score-delta'));
-      if (!family || !Number.isFinite(delta)) return;
-      const current = adminGamesState.scores[family] || 0;
-      adminGamesState.scores[family] = Math.max(0, current + delta);
-      saveAdminGamesState();
-      renderAdminScoreboard();
+      const first = (form.querySelector('input[name="first"]')?.value || '').trim();
+      const second = (form.querySelector('input[name="second"]')?.value || '').trim();
+      const third = (form.querySelector('input[name="third"]')?.value || '').trim();
+
+      game.winners = { first, second, third };
+      if ((first || second || third) && game.status === 'upcoming') {
+        game.status = 'done';
+      }
+      await saveAdminGamesState();
+      renderAdminGames();
+      showToast(first || second || third
+        ? `Top 3 winners saved for "${game.title}"`
+        : `Cleared winners for "${game.title}"`
+      );
     });
 
     document.getElementById('reset-games-lineup-btn')?.addEventListener('click', async () => {
       const ok = await confirmAction({
         title: 'Reset Default Lineup?',
-        message: 'Replace the current games list with the default 8-circle Round 1 & Round 2 slots? Scoreboard points will stay intact.',
+        message: 'Replace the current games list with the default 8-circle Round 1 & Round 2 slots? Existing winners will be cleared.',
         confirmLabel: 'Reset Lineup',
         variant: 'danger',
         icon: 'restart_alt'
       });
       if (!ok) return;
       adminGamesState.games = createDefaultGamesList();
-      saveAdminGamesState();
+      await saveAdminGamesState();
       setGamesRoundFilter('All');
       showToast('Default 8-circle lineup restored');
     });
 
-    document.getElementById('reset-scores-btn')?.addEventListener('click', async () => {
-      const ok = await confirmAction({
-        title: 'Reset All Scores?',
-        message: 'Set every family circle back to 0 points on the scoreboard?',
-        confirmLabel: 'Reset Scores',
-        variant: 'danger',
-        icon: 'restart_alt'
-      });
-      if (!ok) return;
-      adminGamesState.scores = createDefaultScores();
-      saveAdminGamesState();
-      renderAdminScoreboard();
-      showToast('All family scores reset to 0');
-    });
+    onSnapshot(GAMES_STATE_REF, (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data() || {};
+      if (!Array.isArray(data.games) || data.games.length === 0) return;
+      adminGamesState.games = data.games.map((g, idx) => normalizeGameItem(g, idx));
+      try {
+        localStorage.setItem(ADMIN_GAMES_STORAGE_KEY, JSON.stringify({ games: adminGamesState.games }));
+      } catch (_) {}
+      const listEl = document.getElementById('admin-games-list');
+      const isTypingWinner = Boolean(listEl && document.activeElement && listEl.contains(document.activeElement));
+      renderAdminGamesSummary();
+      if (!isTypingWinner) {
+        renderAdminGames();
+      }
+    }, () => {});
 
     // ---------- Surprise Lucky Drops Controller (Host) ----------
     const DROP_DURATION_SEC = 10;
@@ -1952,6 +1930,16 @@
       if (!listEl) return;
 
       const allAttendees = getAdminCombinedAttendees();
+      const datalistEl = document.getElementById('admin-attendees-datalist');
+      if (datalistEl) {
+        const names = Array.from(new Set(allAttendees.map((g) => {
+          const prof = adminAttendeeProfiles[g.guestKey];
+          return (prof && typeof prof.displayName === 'string' && prof.displayName.trim())
+            ? prof.displayName.trim()
+            : g.name;
+        }).filter(Boolean)));
+        datalistEl.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+      }
       const totalWithPhoto = allAttendees.filter((g) => {
         const prof = adminAttendeeProfiles[g.guestKey];
         return Boolean(prof && typeof prof.photoUrl === 'string' && prof.photoUrl.trim());
@@ -2232,7 +2220,6 @@
     renderAdminAttendees();
     renderTestUsersToggle();
     renderAdminGames();
-    renderAdminScoreboard();
   </script>
 </body>
 </html>
