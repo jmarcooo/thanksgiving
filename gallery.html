@@ -156,6 +156,16 @@
     }
     .header-cam-btn:hover { background: var(--primary); }
     .header-cam-btn:active { transform: scale(0.97); }
+    .header-cam-btn.is-locked {
+      background: var(--surface-mid);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+    .header-cam-btn.is-locked:hover { background: var(--surface-mid); }
+    .header-cam-btn.is-locked:active { transform: none; }
 
     .btn {
       display: inline-flex;
@@ -522,6 +532,14 @@
     }
     .mobile-cam-btn .material-symbols-outlined { font-size: 26px; }
     .mobile-cam-btn:active { transform: scale(0.93); }
+    .mobile-cam-btn.is-locked {
+      background: linear-gradient(135deg, #c9c3b8 0%, #aba498 100%);
+      color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 4px 10px rgba(28, 25, 23, 0.12);
+      cursor: not-allowed;
+      opacity: 0.82;
+    }
+    .mobile-cam-btn.is-locked:active { transform: none; }
 
     /* ---------- Modals, Lightbox, Upload Pill & Toast ---------- */
     .lightbox {
@@ -1821,7 +1839,53 @@
       });
     }
 
+    const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
+    const EVENT_DAY_OPEN_MS = new Date('December 30, 2026 00:00:00 GMT+0800').getTime();
+
+    function isAdminModeUnlocked() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isCameraAvailable() {
+      return Date.now() >= EVENT_DAY_OPEN_MS || isAdminModeUnlocked();
+    }
+
+    function syncCameraAvailability() {
+      const available = isCameraAvailable();
+      const mobileCamBtn = document.getElementById('mobile-camera-btn');
+      if (mobileCamBtn) {
+        mobileCamBtn.classList.toggle('is-locked', !available);
+        mobileCamBtn.setAttribute('aria-disabled', available ? 'false' : 'true');
+        mobileCamBtn.title = available
+          ? 'Take a photo or video to share'
+          : 'Camera unlocks on Event Day (Dec 30, 2026)';
+        const iconEl = mobileCamBtn.querySelector('.material-symbols-outlined');
+        if (iconEl) iconEl.textContent = available ? 'photo_camera' : 'no_photography';
+      }
+
+      const headerCamBtn = document.getElementById('header-camera-btn');
+      if (headerCamBtn) {
+        headerCamBtn.classList.toggle('is-locked', !available);
+        headerCamBtn.setAttribute('aria-disabled', available ? 'false' : 'true');
+        headerCamBtn.title = available
+          ? 'Share a photo or video'
+          : 'Camera unlocks on Event Day (Dec 30, 2026)';
+        const iconEl = headerCamBtn.querySelector('.material-symbols-outlined');
+        const labelEl = headerCamBtn.querySelector('span:last-child');
+        if (iconEl) iconEl.textContent = available ? 'photo_camera' : 'lock';
+        if (labelEl) labelEl.textContent = available ? 'Share Moment' : 'Opens Dec 30';
+      }
+    }
+
     function openCameraModal() {
+      if (!isCameraAvailable()) {
+        showToast('Camera unlocks on Event Day — Dec 30, 2026!');
+        return;
+      }
       resetCameraModalState(false);
       const profile = loadGuestProfile();
       const uploaderLabel = document.getElementById('camera-uploader-label');
@@ -2340,6 +2404,9 @@
         syncMergedLiveGallery();
       }
     );
+
+    syncCameraAvailability();
+    setInterval(syncCameraAvailability, 60000);
   </script>
 </body>
 </html>

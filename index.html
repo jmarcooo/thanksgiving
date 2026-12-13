@@ -2233,6 +2233,18 @@
       transform: scale(0.93);
     }
 
+    .mobile-cam-btn.is-locked {
+      background: linear-gradient(135deg, #c9c3b8 0%, #aba498 100%);
+      color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 4px 10px rgba(28, 25, 23, 0.12);
+      cursor: not-allowed;
+      opacity: 0.82;
+    }
+
+    .mobile-cam-btn.is-locked:active {
+      transform: none;
+    }
+
     .header-cam-btn {
       display: inline-flex;
       align-items: center;
@@ -2253,6 +2265,16 @@
 
     .header-cam-btn:active {
       transform: scale(0.97);
+    }
+
+    .header-cam-btn.is-locked,
+    .cam-btn-locked {
+      background: var(--surface-high) !important;
+      color: var(--ink-subtle) !important;
+      border-color: var(--border) !important;
+      box-shadow: none !important;
+      cursor: not-allowed !important;
+      opacity: 0.78;
     }
 
     /* ---------- Program Sub-Block (Games inside Program) ---------- */
@@ -4590,16 +4612,51 @@
     }
 
     // ---------- Admin Unlock Sync (10 taps on Info tab or footer seal; temporary sessionStorage) ----------
+    const EVENT_DAY_OPEN_MS = new Date('December 30, 2026 00:00:00 GMT+0800').getTime();
     let adminTapCount = 0;
     let adminLastTap = 0;
 
-    function syncAdminLinks() {
-      let unlocked = false;
+    function isAdminModeUnlocked() {
       try {
-        unlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
-      } catch (_) {}
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isCameraAvailable() {
+      return Date.now() >= EVENT_DAY_OPEN_MS || isAdminModeUnlocked();
+    }
+
+    function syncCameraAvailability() {
+      const available = isCameraAvailable();
+      const mobileCamBtn = document.getElementById('mobile-camera-btn');
+      if (mobileCamBtn) {
+        mobileCamBtn.classList.toggle('is-locked', !available);
+        mobileCamBtn.setAttribute('aria-disabled', available ? 'false' : 'true');
+        mobileCamBtn.title = available
+          ? 'Take a photo or video to share'
+          : 'Camera unlocks on Event Day (Dec 30, 2026)';
+        const iconEl = mobileCamBtn.querySelector('.material-symbols-outlined');
+        if (iconEl) iconEl.textContent = available ? 'photo_camera' : 'no_photography';
+      }
+
+      const emptyCamBtn = document.getElementById('empty-year-camera-btn');
+      if (emptyCamBtn) {
+        emptyCamBtn.classList.toggle('cam-btn-locked', !available);
+        emptyCamBtn.setAttribute('aria-disabled', available ? 'false' : 'true');
+        const labelSpan = emptyCamBtn.querySelector('span:last-child');
+        const iconEl = emptyCamBtn.querySelector('.material-symbols-outlined');
+        if (iconEl) iconEl.textContent = available ? 'add_a_photo' : 'lock';
+        if (labelSpan) labelSpan.textContent = available ? 'Share First Moment' : 'Camera Opens Dec 30';
+      }
+    }
+
+    function syncAdminLinks() {
+      const unlocked = isAdminModeUnlocked();
       document.getElementById('section-admin-games-link')?.classList.toggle('is-visible', unlocked);
       document.getElementById('info-admin-card')?.classList.toggle('is-visible', unlocked);
+      syncCameraAvailability();
     }
 
     function handleAdminSecretTap({ scrollToCard = false } = {}) {
@@ -4615,7 +4672,7 @@
           else sessionStorage.removeItem(ADMIN_SESSION_KEY);
         } catch (_) {}
         syncAdminLinks();
-        showToast(next ? 'Admin Mode unlocked temporarily for this session' : 'Admin Mode locked', 3200);
+        showToast(next ? 'Admin Mode unlocked — Admin Hub & Camera available' : 'Admin Mode locked', 3200);
         if (next && scrollToCard) {
           requestAnimationFrame(() => {
             document.getElementById('info-admin-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4642,6 +4699,7 @@
     const EVENT_END_MS = new Date('December 30, 2026 23:59:59 GMT+0800').getTime();
 
     function updateCountdownAndProgram() {
+      syncCameraAvailability();
       const now = Date.now();
       const diff = EVENT_START_MS - now;
       const eyebrow = document.getElementById('countdown-eyebrow');
@@ -6053,6 +6111,7 @@
           </div>
         `;
         document.getElementById('empty-year-camera-btn')?.addEventListener('click', openCameraModal);
+        syncCameraAvailability();
         return;
       }
 
@@ -6527,6 +6586,10 @@
     }
 
     function openCameraModal() {
+      if (!isCameraAvailable()) {
+        showToast('Camera unlocks on Event Day — Dec 30, 2026!', 3000);
+        return;
+      }
       if (!hasLockedGuestIdentity()) {
         openGuestSelectModal();
         showToast('Please select your name first');
