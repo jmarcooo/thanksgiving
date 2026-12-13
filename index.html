@@ -5549,6 +5549,7 @@
         makeGuestKey(r.name || '', r.familyMember || 'Guest') === targetKey
       );
       if (exact) return exact;
+      if (!g.isFamily) return null;
       const lowerName = String(g.name || '').trim().toLowerCase();
       return liveRsvps.find((r) => {
         if (r.attending === false || r.status === 'declined') return false;
@@ -5567,14 +5568,47 @@
         seen.add(dName.toLowerCase());
         dishes.push(`${dName}${cat}`);
       }
+
       const gNameLower = String(g?.name || '').trim().toLowerCase();
-      const firstWord = gNameLower.split(/\s+/)[0] || '';
+      const gFamilyLower = String(g?.familyMember || '').trim().toLowerCase();
+      const meta = getAttendeeCardMeta(g);
+      const displayLower = String(meta?.displayName || '').trim().toLowerCase();
+      const ownRsvpPotluckId = rsvp?.id ? `rsvp_${rsvp.id}` : '';
+
       potluckItems.forEach((item) => {
-        const itemGuest = String(item.guest || '').trim().toLowerCase();
         const itemDish = String(item.dish || '').trim();
-        if (!itemDish || !itemGuest) return;
-        const matches = itemGuest === gNameLower
-          || (firstWord.length >= 3 && (itemGuest === firstWord || itemGuest.startsWith(`${firstWord} `)));
+        if (!itemDish) return;
+
+        // Direct link to this exact RSVP's synced potluck doc
+        const itemId = String(item.id || '');
+        let matches = false;
+        if (ownRsvpPotluckId && itemId === ownRsvpPotluckId) {
+          matches = true;
+        } else if (itemId.startsWith('rsvp_')) {
+          // Belongs to another RSVP document — never leak to a different guest
+          matches = false;
+        } else {
+          const rawGuest = String(item.guest || '').trim();
+          const guestBeforeSlash = rawGuest.split(/\s*\/\s*/)[0] || '';
+          const potluckName = String(item.guestName || guestBeforeSlash).trim().toLowerCase();
+          if (!potluckName) return;
+
+          const itemTeam = String(item.team || '')
+            .replace(/^team\s+/i, '')
+            .trim()
+            .toLowerCase();
+          const teamCompatible = !itemTeam || !gFamilyLower || itemTeam === gFamilyLower;
+
+          const exactNameMatch = potluckName === gNameLower
+            || (displayLower && potluckName === displayLower);
+          const familyFirstNameMatch = Boolean(
+            g?.isFamily && !gNameLower.includes(' ') && itemTeam && itemTeam === gFamilyLower
+            && potluckName.startsWith(`${gNameLower} `)
+          );
+
+          matches = teamCompatible && (exactNameMatch || familyFirstNameMatch);
+        }
+
         if (matches && !seen.has(itemDish.toLowerCase())) {
           seen.add(itemDish.toLowerCase());
           const cat = item.category ? ` (${String(item.category).trim()})` : '';
