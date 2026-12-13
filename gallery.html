@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#fbf9f5" />
   <meta name="description" content="Odoño Family 5th Annual Thanksgiving 2026 — Full Photo & Video Gallery" />
   <title>Photo &amp; Video Gallery — Thanksgiving 2026</title>
@@ -40,19 +40,25 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: var(--font-sans);
       color: var(--ink);
       background: var(--bg);
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
       line-height: 1.55;
       min-height: 100dvh;
     }
     img { max-width: 100%; display: block; }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; touch-action: manipulation; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; touch-action: manipulation; }
+    @media (max-width: 859px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
 
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -515,22 +521,22 @@
       color: var(--ink-muted);
     }
 
-    .mobile-cam-slot { display: flex; align-items: center; justify-content: center; }
+    .mobile-cam-slot { display: flex; align-items: center; justify-content: center; overflow: visible; }
     .mobile-cam-btn {
-      width: 54px;
-      height: 54px;
-      margin-top: -22px;
+      width: 68px;
+      height: 68px;
+      margin-top: -30px;
       border-radius: 50%;
       background: linear-gradient(135deg, #800e13 0%, #5b0006 100%);
       color: #fff;
       border: 4px solid var(--bg);
-      box-shadow: 0 8px 20px rgba(91, 0, 6, 0.34);
+      box-shadow: 0 10px 26px rgba(91, 0, 6, 0.38);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: transform 140ms ease;
     }
-    .mobile-cam-btn .material-symbols-outlined { font-size: 26px; }
+    .mobile-cam-btn .material-symbols-outlined { font-size: 36px; }
     .mobile-cam-btn:active { transform: scale(0.93); }
     .mobile-cam-btn.is-locked {
       background: linear-gradient(135deg, #c9c3b8 0%, #aba498 100%);
@@ -2404,6 +2410,13 @@
         syncMergedLiveGallery();
       }
     );
+
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
 
     syncCameraAvailability();
     setInterval(syncCameraAvailability, 60000);

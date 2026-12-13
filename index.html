@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="Official event day &amp; games hub for the Odoño Family's 5th Annual Year-End Thanksgiving — program schedule, family circle games, live scoreboard, potluck menu, and venue guide." />
   <meta name="theme-color" content="#fbf9f5" />
   <meta property="og:type" content="website" />
@@ -68,6 +68,8 @@
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 84px;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -79,6 +81,7 @@
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+      touch-action: manipulation;
     }
 
     img {
@@ -89,6 +92,7 @@
     a {
       color: inherit;
       text-decoration: none;
+      touch-action: manipulation;
     }
 
     button {
@@ -97,6 +101,13 @@
       border: 0;
       background: none;
       color: inherit;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 859px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
     }
 
     .container {
@@ -2208,17 +2219,18 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      overflow: visible;
     }
 
     .mobile-cam-btn {
-      width: 54px;
-      height: 54px;
-      margin-top: -22px;
+      width: 68px;
+      height: 68px;
+      margin-top: -30px;
       border-radius: 50%;
       background: linear-gradient(135deg, #800e13 0%, #5b0006 100%);
       color: #fff;
       border: 4px solid var(--surface);
-      box-shadow: 0 8px 20px rgba(91, 0, 6, 0.34);
+      box-shadow: 0 10px 26px rgba(91, 0, 6, 0.38);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2226,7 +2238,7 @@
     }
 
     .mobile-cam-btn .material-symbols-outlined {
-      font-size: 26px;
+      font-size: 36px;
     }
 
     .mobile-cam-btn:active {
@@ -8481,6 +8493,14 @@
         console.error('Lucky drop listener error:', err);
       }
     );
+
+    // ---------- Prevent Mobile Pinch-Zoom (App-Like Feel) ----------
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
 
     // ---------- Initial Boot ----------
     syncAdminLinks();
