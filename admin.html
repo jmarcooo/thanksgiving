@@ -10,10 +10,10 @@
     (function () {
       try {
         if (sessionStorage.getItem('tg2026_admin_unlocked') !== '1') {
-          window.location.replace('./index.html#event-details');
+          window.location.replace('./index.html');
         }
       } catch (_) {
-        window.location.replace('./index.html#event-details');
+        window.location.replace('./index.html');
       }
     })();
   </script>
@@ -177,9 +177,9 @@
       <section id="view-games-and-activities" class="flex flex-col w-full px-margin-mobile pt-space-lg pb-8 gap-space-lg">
         <div class="flex flex-col items-start gap-space-sm">
           <div class="w-full flex items-center justify-between gap-2">
-            <a href="./index.html#event-details" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors">
+            <a href="./index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors">
               <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-              <span>Back to Details</span>
+              <span>Back to Hub</span>
             </a>
             <div class="flex items-center gap-1.5">
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[9999px] bg-error-container text-on-error-container font-label-sm text-[10px] uppercase tracking-wider">
@@ -940,7 +940,7 @@
       try {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
       } catch (_) {}
-      window.location.replace('./index.html#event-details');
+      window.location.replace('./index.html');
     });
 
     // Mode tabs (Program Games vs Scoreboard vs Lucky Drops)
