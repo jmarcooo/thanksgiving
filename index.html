@@ -238,6 +238,44 @@
       transform: translateY(-1px);
     }
 
+    .info-admin-card {
+      display: none;
+      margin-top: 24px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-lowest);
+      border: 1.5px dashed rgba(128, 14, 19, 0.36);
+      box-shadow: var(--shadow-sm);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-admin-card.is-visible {
+      display: flex;
+    }
+
+    .info-admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .info-admin-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-accent);
+    }
+
+    .info-admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     /* ---------- Header Profile Avatar & Switch-User Popover ---------- */
     .header-profile-wrap {
       position: relative;
@@ -4058,6 +4096,29 @@
           </div>
         </div>
 
+        <!-- Temporary Admin Mode Card (Unlocked via 10 taps on Info tab) -->
+        <div id="info-admin-card" class="info-admin-card" aria-live="polite">
+          <div class="info-admin-head">
+            <span class="info-admin-title">
+              <span class="material-symbols-outlined" style="font-size:19px">admin_panel_settings</span>
+              <span>Admin Mode (Temporary)</span>
+            </span>
+            <button type="button" id="info-lock-admin-btn" class="btn btn-secondary" style="padding:5px 11px;font-size:11px">
+              <span class="material-symbols-outlined" style="font-size:14px">lock</span>
+              <span>Lock Admin</span>
+            </button>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.45">
+            Unlocked for this browser session. Manage games &amp; Top 3 winners, surprise drops, live gallery, and attendee cards.
+          </p>
+          <div class="info-admin-actions">
+            <a href="./admin.html" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">tune</span>
+              <span>Open Admin Hub</span>
+            </a>
+          </div>
+        </div>
+
         <!-- Compact App Footer (Inside Info View · Preserves 10-tap Admin Unlock) -->
         <footer class="shell-app-footer">
           <div class="footer-inner">
@@ -4528,7 +4589,7 @@
       toastTimer = setTimeout(() => el.classList.remove('is-visible'), duration);
     }
 
-    // ---------- Admin Unlock Sync (10 taps on footer seal or existing session) ----------
+    // ---------- Admin Unlock Sync (10 taps on Info tab or footer seal; temporary sessionStorage) ----------
     let adminTapCount = 0;
     let adminLastTap = 0;
 
@@ -4538,9 +4599,10 @@
         unlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
       } catch (_) {}
       document.getElementById('section-admin-games-link')?.classList.toggle('is-visible', unlocked);
+      document.getElementById('info-admin-card')?.classList.toggle('is-visible', unlocked);
     }
 
-    document.getElementById('footer-admin-trigger')?.addEventListener('click', () => {
+    function handleAdminSecretTap({ scrollToCard = false } = {}) {
       const now = Date.now();
       adminTapCount = (now - adminLastTap <= 2500) ? adminTapCount + 1 : 1;
       adminLastTap = now;
@@ -4553,8 +4615,26 @@
           else sessionStorage.removeItem(ADMIN_SESSION_KEY);
         } catch (_) {}
         syncAdminLinks();
-        showToast(next ? 'Admin Mode unlocked — Manage Games link visible' : 'Admin Mode locked', 3200);
+        showToast(next ? 'Admin Mode unlocked temporarily for this session' : 'Admin Mode locked', 3200);
+        if (next && scrollToCard) {
+          requestAnimationFrame(() => {
+            document.getElementById('info-admin-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
       }
+    }
+
+    document.getElementById('footer-admin-trigger')?.addEventListener('click', () => {
+      handleAdminSecretTap({ scrollToCard: false });
+    });
+
+    document.getElementById('info-lock-admin-btn')?.addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (_) {}
+      adminTapCount = 0;
+      syncAdminLinks();
+      showToast('Admin Mode locked', 2600);
     });
 
     // ---------- Countdown & Live Program Highlight ----------
@@ -7095,7 +7175,13 @@
         e.preventDefault();
         closeProfilePopover();
         const target = link.getAttribute('data-nav-link') || 'program';
-        setActiveAppView(target, { updateHash: true, scrollTop: true });
+        const alreadyOnInfo = target === 'info' && activeAppView === 'info';
+        setActiveAppView(target, { updateHash: true, scrollTop: !alreadyOnInfo });
+        if (target === 'info') {
+          handleAdminSecretTap({ scrollToCard: true });
+        } else {
+          adminTapCount = 0;
+        }
       });
     });
 
