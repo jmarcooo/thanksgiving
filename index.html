@@ -1920,20 +1920,6 @@
       transform: scale(0.99);
     }
 
-    .guest-list-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-    }
-
     .guest-list-info {
       min-width: 0;
       flex: 1;
@@ -6119,10 +6105,7 @@
       const meta = getAttendeeCardMeta(g);
       const displayName = meta.displayName;
       const yearsLabel = formatYearsAttended(meta.yearsAttended);
-      const initials = getInitials(displayName);
       const familyColor = FAMILY_COLORS[g.familyMember] || { bg: '#efeeea', border: '#cfc9be' };
-      const isDarkBadge = g.familyMember === 'Joanna & Ced';
-      const badgeText = isDarkBadge ? '#fdfcf9' : (TEAM_TEMPLATE_THEMES[g.familyMember]?.text || '#2c2420');
       const guestKey = g.guestKey || makeGuestKey(g.name, g.familyMember);
       const teamLabel = g.familyMember ? `Team ${g.familyMember}` : 'Guest';
 
@@ -6133,11 +6116,6 @@
           data-guest-key="${escapeHtml(guestKey)}"
           aria-label="View details for ${escapeHtml(displayName)}"
         >
-          <span
-            class="guest-list-badge"
-            style="background:${familyColor.bg};color:${badgeText};border:1px solid ${familyColor.border}"
-            aria-hidden="true"
-          >${escapeHtml(initials)}</span>
           <span class="guest-list-info">
             <span class="guest-list-name">${escapeHtml(displayName)}</span>
             <span class="guest-list-meta">
