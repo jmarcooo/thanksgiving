@@ -3880,21 +3880,20 @@
         <div class="section-head">
           <div>
             <p class="section-eyebrow">Order of the Evening</p>
-            <h2 class="section-title">Program, Games &amp; Rankings</h2>
+            <h2 class="section-title">Program, Foods &amp; Games</h2>
           </div>
-          <div class="program-head-actions">
-            <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
-            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:7px 14px;font-size:12px">
-              <span class="material-symbols-outlined" style="font-size:16px">restaurant_menu</span>
-              <span>Add Dish</span>
-            </button>
-          </div>
+          <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
         </div>
 
         <div class="info-tabs" id="program-tabs" role="tablist" aria-label="Program sections">
           <button type="button" class="info-tab-btn is-active" data-program-tab="schedule" role="tab" aria-selected="true">
             <span class="material-symbols-outlined" style="font-size:18px">schedule</span>
             <span>Schedule</span>
+          </button>
+          <button type="button" class="info-tab-btn" data-program-tab="feast" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:18px">restaurant_menu</span>
+            <span>Foods</span>
+            <span class="info-tab-count" id="feast-dish-count">0</span>
           </button>
           <button type="button" class="info-tab-btn" data-program-tab="games" role="tab" aria-selected="false">
             <span class="material-symbols-outlined" style="font-size:18px">sports_esports</span>
@@ -3951,7 +3950,7 @@
             <div class="timeline-body">
               <h3>
                 The Potluck Feast
-                <a href="#info" data-open-info-tab="feast" class="tag-chip tag-chip--olive">Menu</a>
+                <a href="#feast" data-open-program-tab="feast" class="tag-chip tag-chip--olive">Menu</a>
                 <button type="button" class="tag-chip tag-chip--crimson tag-chip-btn" data-open-add-dish>+ Add Dish</button>
               </h3>
               <p>Gather for a Thanksgiving blessing and dig into everyone's home-cooked favorites, sides, salads, and sweet treats.</p>
@@ -3990,6 +3989,40 @@
               <p>The main program wraps up, and anyone who wants to keep the drinks flowing is welcome at our home at 31 St. Anthony Street.</p>
             </div>
           </article>
+        </div>
+        </div>
+
+        <!-- Program Sub-Tab 2: Foods & Dishes (Potluck Feast) -->
+        <div id="program-panel-feast" class="info-panel" role="tabpanel">
+        <div id="program-feast" class="program-subblock">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Potluck Feast</p>
+              <h3 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Foods &amp; Dishes</h3>
+              <p class="section-desc">See what everyone is bringing to tonight’s table, or add your own dish live.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:9px 16px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:18px">add</span>
+              <span>Add Dish</span>
+            </button>
+          </div>
+
+          <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
+            <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
+            <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
+            <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
+            <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
+            <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
+            <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
+            <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
+          </div>
+
+          <div class="cards-grid" id="feast-list">
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+          </div>
         </div>
         </div>
 
@@ -4179,7 +4212,7 @@
     </section>
     </div>
 
-    <!-- APP VIEW 4: Info (Venue & Essentials + Potluck Feast) -->
+    <!-- APP VIEW 4: Info (Venue & Essentials) -->
     <div class="app-view" data-app-view="info">
     <section id="info" class="section section--tinted">
       <div class="container">
@@ -4187,23 +4220,11 @@
           <div>
             <p class="section-eyebrow">Event Essentials</p>
             <h2 class="section-title">Event Info</h2>
-            <p class="section-desc">Venue directions, gate &amp; parking notes, and tonight’s potluck feast menu.</p>
+            <p class="section-desc">Venue directions, gate pass, parking guide, and house notes.</p>
           </div>
         </div>
 
-        <div class="info-tabs" id="info-tabs" role="tablist" aria-label="Event info sections">
-          <button type="button" class="info-tab-btn is-active" data-info-tab="venue" role="tab" aria-selected="true">
-            <span class="material-symbols-outlined" style="font-size:18px">pin_drop</span>
-            <span>Venue &amp; Notes</span>
-          </button>
-          <button type="button" class="info-tab-btn" data-info-tab="feast" role="tab" aria-selected="false">
-            <span class="material-symbols-outlined" style="font-size:18px">restaurant_menu</span>
-            <span>Potluck Feast</span>
-            <span class="info-tab-count" id="feast-dish-count">0</span>
-          </button>
-        </div>
-
-        <!-- Info Tab 1: Venue & Essentials -->
+        <!-- Venue & Essentials -->
         <div id="info-panel-venue" class="info-panel is-active" role="tabpanel">
           <div class="venue-grid">
             <div class="venue-map-card">
@@ -4270,32 +4291,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Info Tab 2: Potluck Feast -->
-        <div id="info-panel-feast" class="info-panel" role="tabpanel">
-          <div class="feast-toolbar">
-            <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
-              <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
-              <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
-              <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
-              <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
-              <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
-              <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
-              <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
-            </div>
-            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:8px 14px;font-size:12.5px">
-              <span class="material-symbols-outlined" style="font-size:17px">add</span>
-              <span>Add Dish</span>
-            </button>
-          </div>
-
-          <div class="cards-grid" id="feast-list">
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
           </div>
         </div>
 
@@ -5411,8 +5406,8 @@
 
     document.getElementById('add-dish-view-menu-btn')?.addEventListener('click', () => {
       closeAddDishModal();
-      setActiveAppView('info');
-      setActiveInfoTab('feast');
+      setActiveAppView('program');
+      setActiveProgramTab('feast');
     });
 
     document.getElementById('add-dish-form')?.addEventListener('submit', async (e) => {
@@ -5454,7 +5449,9 @@
         });
         addDishSaving = false;
         closeAddDishModal();
-        showToast(`Added "${dish}" to the Potluck Feast!`);
+        setActiveAppView('program', { scrollTop: false });
+        setActiveProgramTab('feast');
+        showToast(`Added "${dish}" to Foods & Dishes!`);
       } catch (err) {
         console.error('Add dish error:', err);
         addDishSaving = false;
@@ -6247,9 +6244,9 @@
       });
     });
 
-    // ---------- Program Sub-Tabs (Schedule · Games · Rankings) ----------
+    // ---------- Program Sub-Tabs (Schedule · Foods · Games · Winners) ----------
     function setActiveProgramTab(tabName) {
-      const target = (tabName === 'games' || tabName === 'rankings') ? tabName : 'schedule';
+      const target = (tabName === 'feast' || tabName === 'games' || tabName === 'rankings') ? tabName : 'schedule';
       document.querySelectorAll('#program-tabs .info-tab-btn').forEach((btn) => {
         const active = btn.getAttribute('data-program-tab') === target;
         btn.classList.toggle('is-active', active);
@@ -6266,8 +6263,13 @@
       setActiveProgramTab(btn.getAttribute('data-program-tab') || 'schedule');
     });
 
-    // ---------- Info Section Tabs (Venue · Potluck Feast · Guests) ----------
+    // ---------- Info Section Tabs (Backwards-Compatible Redirect for Feast) ----------
     function setActiveInfoTab(tabName) {
+      if (tabName === 'feast') {
+        setActiveAppView('program');
+        setActiveProgramTab('feast');
+        return;
+      }
       const target = tabName || 'venue';
       document.querySelectorAll('#info-tabs .info-tab-btn').forEach((btn) => {
         const active = btn.getAttribute('data-info-tab') === target;
@@ -6286,11 +6288,28 @@
     });
 
     document.addEventListener('click', (e) => {
+      const programTabTrigger = e.target.closest('[data-open-program-tab]');
+      if (programTabTrigger) {
+        e.preventDefault();
+        const targetTab = programTabTrigger.getAttribute('data-open-program-tab') || 'schedule';
+        setActiveAppView('program', { scrollTop: false });
+        setActiveProgramTab(targetTab);
+        document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
       const infoTrigger = e.target.closest('[data-open-info-tab]');
       if (infoTrigger) {
         e.preventDefault();
-        setActiveAppView('info');
-        setActiveInfoTab(infoTrigger.getAttribute('data-open-info-tab') || 'venue');
+        const targetInfo = infoTrigger.getAttribute('data-open-info-tab') || 'venue';
+        if (targetInfo === 'feast') {
+          setActiveAppView('program', { scrollTop: false });
+          setActiveProgramTab('feast');
+          document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          setActiveAppView('info');
+          setActiveInfoTab(targetInfo);
+        }
         return;
       }
 
@@ -7656,6 +7675,11 @@
 
     function syncViewFromHash() {
       const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (rawHash === 'feast' || rawHash === 'foods' || rawHash === 'program-feast') {
+        setActiveAppView('program', { updateHash: false, scrollTop: true });
+        setActiveProgramTab('feast');
+        return;
+      }
       if (rawHash === 'program-games') {
         setActiveAppView('program', { updateHash: false, scrollTop: true });
         setActiveProgramTab('games');
