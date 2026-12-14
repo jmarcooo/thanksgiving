@@ -1881,6 +1881,127 @@
       line-height: 1.2;
     }
 
+    .guest-directory-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 680px) {
+      .guest-directory-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .guest-list-row {
+      width: 100%;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .guest-list-row:hover {
+      border-color: rgba(128, 14, 19, 0.28);
+      background: #fffdfb;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(91, 0, 6, 0.08);
+    }
+
+    .guest-list-row:active {
+      transform: scale(0.99);
+    }
+
+    .guest-list-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .guest-list-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .guest-list-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guest-list-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .guest-list-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .guest-list-years {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--secondary-ink);
+      background: var(--secondary-soft);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .guest-list-chevron {
+      color: var(--ink-subtle);
+      font-size: 19px;
+      flex-shrink: 0;
+      opacity: 0.72;
+      transition: transform 140ms ease, color 140ms ease;
+    }
+
+    .guest-list-row:hover .guest-list-chevron {
+      color: var(--primary-accent);
+      transform: translateX(2px);
+      opacity: 1;
+    }
+
+    .guest-list-skeleton {
+      height: 62px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
     .empty-state {
       grid-column: 1 / -1;
       padding: 32px 20px;
@@ -4198,13 +4319,13 @@
 
         <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
 
-        <div class="guest-grid" id="hub-guest-list" aria-busy="true">
-          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-card--grid attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+        <div class="guest-directory-list" id="hub-guest-list" aria-busy="true">
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
         </div>
       </div>
     </section>
@@ -5994,6 +6115,42 @@
       track.scrollBy({ left: 240, behavior: 'smooth' });
     });
 
+    function renderAttendeeListRowHtml(g) {
+      const meta = getAttendeeCardMeta(g);
+      const displayName = meta.displayName;
+      const yearsLabel = formatYearsAttended(meta.yearsAttended);
+      const initials = getInitials(displayName);
+      const familyColor = FAMILY_COLORS[g.familyMember] || { bg: '#efeeea', border: '#cfc9be' };
+      const isDarkBadge = g.familyMember === 'Joanna & Ced';
+      const badgeText = isDarkBadge ? '#fdfcf9' : (TEAM_TEMPLATE_THEMES[g.familyMember]?.text || '#2c2420');
+      const guestKey = g.guestKey || makeGuestKey(g.name, g.familyMember);
+      const teamLabel = g.familyMember ? `Team ${g.familyMember}` : 'Guest';
+
+      return `
+        <button
+          type="button"
+          class="guest-list-row"
+          data-guest-key="${escapeHtml(guestKey)}"
+          aria-label="View details for ${escapeHtml(displayName)}"
+        >
+          <span
+            class="guest-list-badge"
+            style="background:${familyColor.bg};color:${badgeText};border:1px solid ${familyColor.border}"
+            aria-hidden="true"
+          >${escapeHtml(initials)}</span>
+          <span class="guest-list-info">
+            <span class="guest-list-name">${escapeHtml(displayName)}</span>
+            <span class="guest-list-meta">
+              <span class="guest-list-dot" style="background:${familyColor.bg};border:1px solid ${familyColor.border}" aria-hidden="true"></span>
+              <span>${escapeHtml(teamLabel)}</span>
+              <span class="guest-list-years">${escapeHtml(yearsLabel)}</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined guest-list-chevron" aria-hidden="true">chevron_right</span>
+        </button>
+      `;
+    }
+
     function renderGuests() {
       const listEl = document.getElementById('hub-guest-list');
       const countEl = document.getElementById('hub-guest-count');
@@ -6003,8 +6160,8 @@
       if (!rsvpsLoaded || !attendeeProfilesLoaded) {
         if (listEl) {
           listEl.setAttribute('aria-busy', 'true');
-          if (!listEl.querySelector('.attendee-skeleton-card')) {
-            listEl.innerHTML = renderAttendeeSkeletons(6, true);
+          if (!listEl.querySelector('.guest-list-skeleton')) {
+            listEl.innerHTML = Array.from({ length: 6 }, () => '<div class="guest-list-skeleton"></div>').join('');
           }
         }
         return;
@@ -6026,9 +6183,8 @@
       }
 
       listEl.innerHTML = filtered
-        .map((g) => renderAttendeeCardHtml(g, { setIdx: null, isGrid: true }))
+        .map((g) => renderAttendeeListRowHtml(g))
         .join('');
-      bindAttendeeCardMediaLoaders(listEl);
 
       if (activeAttendeeDetailKey) {
         renderAttendeeDetailModal(activeAttendeeDetailKey);
@@ -6271,19 +6427,17 @@
     });
 
     document.getElementById('hub-guest-list')?.addEventListener('click', (e) => {
-      const card = e.target.closest('.attendee-card[data-guest-key]');
-      if (!card) return;
-      openAttendeeDetailModal(card.getAttribute('data-guest-key'));
+      const item = e.target.closest('[data-guest-key]');
+      if (!item) return;
+      openAttendeeDetailModal(item.getAttribute('data-guest-key'));
     });
 
-    ['attendees-carousel', 'hub-guest-list'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        const card = e.target.closest('.attendee-card[data-guest-key]');
-        if (!card) return;
-        e.preventDefault();
-        openAttendeeDetailModal(card.getAttribute('data-guest-key'));
-      });
+    document.getElementById('attendees-carousel')?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.attendee-card[data-guest-key]');
+      if (!card) return;
+      e.preventDefault();
+      openAttendeeDetailModal(card.getAttribute('data-guest-key'));
     });
 
     // ---------- Program Sub-Tabs (Schedule · Foods · Games · Winners) ----------
