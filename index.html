@@ -1277,6 +1277,95 @@
       color: var(--ink-muted);
     }
 
+    .tag-chip-btn {
+      cursor: pointer;
+      border: 1px solid rgba(128, 14, 19, 0.22);
+      transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+    }
+
+    .tag-chip-btn:hover {
+      background: var(--primary-accent);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .program-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feast-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .feast-toolbar .filter-row {
+      margin-bottom: 0;
+    }
+
+    .add-dish-card {
+      max-width: 440px;
+      text-align: left;
+    }
+
+    .add-dish-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .add-dish-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .add-dish-field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .add-dish-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .add-dish-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .add-dish-footer-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--secondary-ink);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .add-dish-footer-link:hover {
+      text-decoration: underline;
+    }
+
     /* ---------- Games Grid ---------- */
     .games-summary-bar {
       display: flex;
@@ -3793,7 +3882,13 @@
             <p class="section-eyebrow">Order of the Evening</p>
             <h2 class="section-title">Program, Games &amp; Rankings</h2>
           </div>
-          <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
+          <div class="program-head-actions">
+            <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
+            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:7px 14px;font-size:12px">
+              <span class="material-symbols-outlined" style="font-size:16px">restaurant_menu</span>
+              <span>Add Dish</span>
+            </button>
+          </div>
         </div>
 
         <div class="info-tabs" id="program-tabs" role="tablist" aria-label="Program sections">
@@ -3854,7 +3949,11 @@
               <span class="timeline-step">Part 04</span>
             </div>
             <div class="timeline-body">
-              <h3>The Potluck Feast <a href="#info" data-open-info-tab="feast" class="tag-chip tag-chip--olive">Menu</a></h3>
+              <h3>
+                The Potluck Feast
+                <a href="#info" data-open-info-tab="feast" class="tag-chip tag-chip--olive">Menu</a>
+                <button type="button" class="tag-chip tag-chip--crimson tag-chip-btn" data-open-add-dish>+ Add Dish</button>
+              </h3>
               <p>Gather for a Thanksgiving blessing and dig into everyone's home-cooked favorites, sides, salads, and sweet treats.</p>
             </div>
           </article>
@@ -4176,14 +4275,20 @@
 
         <!-- Info Tab 2: Potluck Feast -->
         <div id="info-panel-feast" class="info-panel" role="tabpanel">
-          <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
-            <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
-            <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
-            <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
-            <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
-            <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
-            <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
-            <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
+          <div class="feast-toolbar">
+            <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
+              <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
+              <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
+              <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
+              <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
+              <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
+              <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
+              <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:8px 14px;font-size:12.5px">
+              <span class="material-symbols-outlined" style="font-size:17px">add</span>
+              <span>Add Dish</span>
+            </button>
           </div>
 
           <div class="cards-grid" id="feast-list">
@@ -4453,6 +4558,73 @@
     </div>
   </div>
 
+  <!-- Add Potluck Dish Modal -->
+  <div id="add-dish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-dish-title">
+    <div class="drop-card add-dish-card">
+      <button type="button" id="close-add-dish-btn" class="drop-close-btn" aria-label="Close add dish modal">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+      <p class="section-eyebrow" style="margin-bottom:4px">Potluck Feast</p>
+      <h2 id="add-dish-title" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 4px">Add a Dish</h2>
+      <p style="font-size:13px;color:var(--ink-muted);margin:0;line-height:1.5">Share what you’re bringing to tonight’s table — it’ll appear live on the Potluck Feast menu right away.</p>
+
+      <form id="add-dish-form" class="add-dish-form">
+        <div class="add-dish-field">
+          <label for="add-dish-name">Dish or Drink Name</label>
+          <input id="add-dish-name" type="text" class="hub-input" required maxlength="80" placeholder="e.g. Baked Sushi, Leche Flan, Roast Chicken" />
+        </div>
+
+        <div class="add-dish-row">
+          <div class="add-dish-field">
+            <label for="add-dish-category">Category</label>
+            <select id="add-dish-category" class="hub-select" required>
+              <option value="Main Dish">Main Dish</option>
+              <option value="Side Dish">Side Dish</option>
+              <option value="Salad">Salad</option>
+              <option value="Appetizer">Appetizer</option>
+              <option value="Dessert">Dessert</option>
+              <option value="Drinks">Drinks</option>
+            </select>
+          </div>
+          <div class="add-dish-field">
+            <label for="add-dish-team">Family Circle / Team</label>
+            <select id="add-dish-team" class="hub-select" required>
+              <option value="Wally & Joji">Team Wally &amp; Joji</option>
+              <option value="James & Hazel">Team James &amp; Hazel</option>
+              <option value="Jamie">Team Jamie</option>
+              <option value="Marco & Chai">Team Marco &amp; Chai</option>
+              <option value="Jeanne">Team Jeanne</option>
+              <option value="Jan Marie">Team Jan Marie</option>
+              <option value="Joanna & Ced">Team Joanna &amp; Ced</option>
+              <option value="Janis">Team Janis</option>
+              <option value="Guest / Other">Guest / Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="add-dish-field">
+          <label for="add-dish-guest-name">Brought By</label>
+          <input id="add-dish-guest-name" type="text" class="hub-input" required maxlength="60" placeholder="Your full name" />
+        </div>
+
+        <div class="add-dish-field">
+          <label for="add-dish-notes">Notes (Optional)</label>
+          <input id="add-dish-notes" type="text" class="hub-input" maxlength="100" placeholder="e.g. Good for 10, spicy, nut-free" />
+        </div>
+
+        <button type="submit" id="add-dish-submit-btn" class="btn btn-primary" style="width:100%;margin-top:4px">
+          <span class="material-symbols-outlined" style="font-size:18px">check_circle</span>
+          <span>Add to Feast Menu</span>
+        </button>
+
+        <button type="button" id="add-dish-view-menu-btn" class="add-dish-footer-link">
+          <span class="material-symbols-outlined" style="font-size:16px">restaurant_menu</span>
+          <span>View Full Potluck Menu</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- First-Visit RSVP Guest Selection Modal (One-Time Device Lock) -->
   <div id="guest-select-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guest-select-title">
     <div class="drop-card guest-select-card">
@@ -4565,7 +4737,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, collection, doc, setDoc, onSnapshot, query, where, runTransaction, serverTimestamp
+      initializeFirestore, collection, doc, addDoc, setDoc, onSnapshot, query, where, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -5183,6 +5355,117 @@
         b.setAttribute('aria-selected', selected ? 'true' : 'false');
       });
       renderFeast();
+    });
+
+    // ---------- Add Potluck Dish Modal ----------
+    let addDishSaving = false;
+
+    function openAddDishModal() {
+      const modal = document.getElementById('add-dish-modal');
+      const form = document.getElementById('add-dish-form');
+      const nameInput = document.getElementById('add-dish-name');
+      const guestInput = document.getElementById('add-dish-guest-name');
+      const teamSelect = document.getElementById('add-dish-team');
+      const notesInput = document.getElementById('add-dish-notes');
+      if (!modal || !form) return;
+
+      form.reset();
+      try {
+        const profile = typeof loadGuestProfile === 'function' ? loadGuestProfile() : null;
+        if (profile && profile.name && guestInput) {
+          guestInput.value = profile.name;
+        }
+        if (profile && profile.family && teamSelect) {
+          const matchedOption = [...teamSelect.options].find((opt) => opt.value === profile.family);
+          teamSelect.value = matchedOption ? profile.family : 'Guest / Other';
+        }
+      } catch (_) {}
+      if (notesInput) notesInput.value = '';
+
+      modal.classList.add('is-open');
+      setTimeout(() => nameInput?.focus(), 60);
+    }
+
+    function closeAddDishModal() {
+      if (addDishSaving) return;
+      const modal = document.getElementById('add-dish-modal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-open-add-dish]');
+      if (!trigger) return;
+      e.preventDefault();
+      openAddDishModal();
+    });
+
+    document.getElementById('close-add-dish-btn')?.addEventListener('click', closeAddDishModal);
+    document.getElementById('add-dish-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeAddDishModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('add-dish-modal')?.classList.contains('is-open')) {
+        closeAddDishModal();
+      }
+    });
+
+    document.getElementById('add-dish-view-menu-btn')?.addEventListener('click', () => {
+      closeAddDishModal();
+      setActiveAppView('info');
+      setActiveInfoTab('feast');
+    });
+
+    document.getElementById('add-dish-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (addDishSaving) return;
+
+      const dish = document.getElementById('add-dish-name')?.value.trim() || '';
+      const category = document.getElementById('add-dish-category')?.value || 'Main Dish';
+      const guestName = document.getElementById('add-dish-guest-name')?.value.trim() || '';
+      const teamRaw = document.getElementById('add-dish-team')?.value || 'Guest / Other';
+      const notes = document.getElementById('add-dish-notes')?.value.trim() || '';
+      const submitBtn = document.getElementById('add-dish-submit-btn');
+
+      if (!dish || !guestName) {
+        showToast('Please enter both the dish name and your name.');
+        return;
+      }
+
+      const teamLabel = teamRaw === 'Guest / Other' ? 'Guest' : `Team ${teamRaw}`;
+      const guest = `${guestName} / ${teamLabel}`;
+
+      addDishSaving = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px">hourglass_top</span><span>Adding Dish...</span>';
+      }
+
+      try {
+        await addDoc(collection(db, 'potluck'), {
+          dish,
+          guest,
+          guestName,
+          team: teamLabel,
+          category,
+          notes,
+          open: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        addDishSaving = false;
+        closeAddDishModal();
+        showToast(`Added "${dish}" to the Potluck Feast!`);
+      } catch (err) {
+        console.error('Add dish error:', err);
+        addDishSaving = false;
+        showToast('Could not save dish. Please try again.');
+      } finally {
+        addDishSaving = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px">check_circle</span><span>Add to Feast Menu</span>';
+        }
+      }
     });
 
     // ---------- Guests List (Live Read-Only Firestore) ----------
