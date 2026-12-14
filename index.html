@@ -1312,12 +1312,76 @@
       background: var(--surface-lowest);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 18px 20px;
+      padding: 16px 18px 18px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+    }
+
+    .game-card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .game-card-media.is-loading {
+      background: linear-gradient(90deg, var(--surface-mid) 25%, var(--surface-high) 50%, var(--surface-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+    }
+
+    .game-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 240ms ease;
+    }
+
+    .game-card-media.is-loading img {
+      opacity: 0;
+    }
+
+    .game-card-media-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px;
+      text-align: center;
+      background: linear-gradient(145deg, #fbf8f0 0%, #f1ebe1 100%);
+      color: var(--ink-muted);
+    }
+
+    .game-card-media-placeholder .material-symbols-outlined {
+      font-size: 38px;
+      color: var(--primary-accent);
+      opacity: 0.72;
+    }
+
+    .game-card-media-placeholder strong {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .game-card-media-placeholder span {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.78;
     }
 
     .game-card-top {
@@ -4791,13 +4855,24 @@
       return Boolean(w.first || w.second || w.third);
     }
 
+    const DEFAULT_GAME_IMAGES = {
+      'g-r2-3': './games/find-the-number.jpg'
+    };
+
     function normalizeGameItem(g, idx = 0) {
+      const id = typeof g?.id === 'string' && g.id ? g.id : `g-loaded-${idx}`;
+      const rawTitle = typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : `Game ${idx + 1}`;
+      const title = (id === 'g-r2-3' && rawTitle === 'Round 2 — Game 7') ? 'Find the Number' : rawTitle;
+      const imageUrl = typeof g?.imageUrl === 'string'
+        ? g.imageUrl.trim()
+        : (DEFAULT_GAME_IMAGES[id] || '');
       return {
-        id: typeof g?.id === 'string' && g.id ? g.id : `g-loaded-${idx}`,
-        title: typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : `Game ${idx + 1}`,
+        id,
+        title,
         host: typeof g?.host === 'string' && g.host ? g.host : 'All / Hosts',
         round: ROUND_LABELS[g?.round] ? g.round : 'Round 1',
         notes: typeof g?.notes === 'string' ? g.notes.trim() : '',
+        imageUrl,
         status: STATUS_META[g?.status] ? g.status : 'upcoming',
         winners: normalizeGameWinners(g)
       };
@@ -4805,14 +4880,14 @@
 
     function createDefaultGames() {
       return [
-        { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r1-2', title: 'Round 1 — Game 2', host: 'James & Hazel', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-3', title: 'Round 2 — Game 7', host: 'Joanna & Ced', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-4', title: 'Round 2 — Game 8', host: 'Janis', round: 'Round 2', notes: '', status: 'upcoming', winners: { first: '', second: '', third: '' } }
+        { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-2', title: 'Round 1 — Game 2', host: 'James & Hazel', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-3', title: 'Find the Number', host: 'Joanna & Ced', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-4', title: 'Round 2 — Game 8', host: 'Janis', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } }
       ];
     }
 
@@ -4884,6 +4959,27 @@
               { rank: 3, medal: '🥉', label: '3rd', name: w.third }
             ].filter((p) => p.name);
 
+            const placeholderHtml = `
+              <div class="game-card-media-placeholder">
+                <span class="material-symbols-outlined">sports_esports</span>
+                <strong>${escapeHtml(game.title)}</strong>
+                <span>Team ${escapeHtml(game.host)}</span>
+              </div>
+            `;
+
+            const mediaHtml = game.imageUrl
+              ? `
+                <div class="game-card-media is-loading">
+                  ${placeholderHtml}
+                  <img src="${escapeHtml(game.imageUrl)}" alt="${escapeHtml(game.title)}" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0" />
+                </div>
+              `
+              : `
+                <div class="game-card-media">
+                  ${placeholderHtml}
+                </div>
+              `;
+
             const winnersHtml = places.length > 0 ? `
               <div class="game-podium-list" aria-label="Top 3 winners">
                 ${places.map((p) => {
@@ -4905,6 +5001,7 @@
             return `
               <article class="game-card">
                 <div>
+                  ${mediaHtml}
                   <div class="game-card-top">
                     <span class="tag-chip tag-chip--neutral">${escapeHtml(roundText)}</span>
                     <span class="tag-chip ${st.chipClass}">${escapeHtml(st.label)}</span>
@@ -4928,6 +5025,20 @@
               </article>
             `;
           }).join('');
+
+          listEl.querySelectorAll('.game-card-media img').forEach((img) => {
+            const box = img.closest('.game-card-media');
+            const finish = () => box?.classList.remove('is-loading');
+            if (img.complete && img.naturalWidth > 0) {
+              finish();
+            } else {
+              img.addEventListener('load', finish, { once: true });
+              img.addEventListener('error', () => {
+                img.style.display = 'none';
+                finish();
+              }, { once: true });
+            }
+          });
         }
       }
 
