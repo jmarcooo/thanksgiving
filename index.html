@@ -4009,12 +4009,10 @@
 
           <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
             <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
-            <button type="button" class="pill-btn" data-cat="Main Dish" aria-selected="false">Main Dish</button>
-            <button type="button" class="pill-btn" data-cat="Side Dish" aria-selected="false">Side Dish</button>
-            <button type="button" class="pill-btn" data-cat="Salad" aria-selected="false">Salad</button>
-            <button type="button" class="pill-btn" data-cat="Appetizer" aria-selected="false">Appetizer</button>
-            <button type="button" class="pill-btn" data-cat="Dessert" aria-selected="false">Dessert</button>
-            <button type="button" class="pill-btn" data-cat="Drinks" aria-selected="false">Drinks</button>
+            <button type="button" class="pill-btn" data-cat="Mains" aria-selected="false">Mains</button>
+            <button type="button" class="pill-btn" data-cat="Sides" aria-selected="false">Sides</button>
+            <button type="button" class="pill-btn" data-cat="Desserts" aria-selected="false">Desserts</button>
+            <button type="button" class="pill-btn" data-cat="Drinks / Booze" aria-selected="false">Drinks / Booze</button>
           </div>
 
           <div class="cards-grid" id="feast-list">
@@ -4573,12 +4571,10 @@
           <div class="add-dish-field">
             <label for="add-dish-category">Category</label>
             <select id="add-dish-category" class="hub-select" required>
-              <option value="Main Dish">Main Dish</option>
-              <option value="Side Dish">Side Dish</option>
-              <option value="Salad">Salad</option>
-              <option value="Appetizer">Appetizer</option>
-              <option value="Dessert">Dessert</option>
-              <option value="Drinks">Drinks</option>
+              <option value="Mains">Mains</option>
+              <option value="Sides">Sides</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Drinks / Booze">Drinks / Booze</option>
             </select>
           </div>
           <div class="add-dish-field">
@@ -5307,37 +5303,78 @@
       }
     });
 
-    // ---------- Potluck Feast (Live Read-Only Firestore) ----------
+    // ---------- Potluck Feast (Live Firestore) ----------
     let potluckItems = [];
     let potluckLoaded = false;
     let activeFeastCat = 'All';
+
+    function normalizeFeastCategory(rawCat) {
+      const cleaned = String(rawCat || '').trim();
+      const lower = cleaned.toLowerCase();
+      if (!lower) return 'Mains';
+      if (lower === 'mains' || lower === 'main' || lower === 'main dish' || lower === 'main dishes' || lower.startsWith('main')) {
+        return 'Mains';
+      }
+      if (
+        lower === 'sides' || lower === 'side' || lower === 'side dish' || lower === 'side dishes'
+        || lower.startsWith('side') || lower.includes('salad') || lower.includes('appetizer') || lower.includes('starter')
+      ) {
+        return 'Sides';
+      }
+      if (lower === 'desserts' || lower === 'dessert' || lower.includes('sweet')) {
+        return 'Desserts';
+      }
+      if (lower.includes('drink') || lower.includes('booze') || lower.includes('beverage')) {
+        return 'Drinks / Booze';
+      }
+      return cleaned;
+    }
+
+    function updateFeastFilterCounts() {
+      const counts = { All: potluckItems.length, Mains: 0, Sides: 0, Desserts: 0, 'Drinks / Booze': 0 };
+      potluckItems.forEach((item) => {
+        const cat = normalizeFeastCategory(item.category);
+        if (Object.prototype.hasOwnProperty.call(counts, cat)) {
+          counts[cat] += 1;
+        }
+      });
+      document.querySelectorAll('#feast-category-filters .pill-btn').forEach((btn) => {
+        const cat = btn.getAttribute('data-cat') || 'All';
+        const c = counts[cat] ?? 0;
+        btn.textContent = potluckLoaded ? `${cat} (${c})` : cat;
+      });
+    }
 
     function renderFeast() {
       const countEl = document.getElementById('feast-dish-count');
       const listEl = document.getElementById('feast-list');
       if (countEl) countEl.textContent = String(potluckItems.length);
+      updateFeastFilterCounts();
       if (!listEl || !potluckLoaded) return;
 
       const filtered = activeFeastCat === 'All'
         ? potluckItems
-        : potluckItems.filter((item) => item.category === activeFeastCat);
+        : potluckItems.filter((item) => normalizeFeastCategory(item.category) === activeFeastCat);
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">No dishes listed in this category yet.</div>`;
+        listEl.innerHTML = `<div class="empty-state">No dishes listed in ${escapeHtml(activeFeastCat)} yet.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map((item) => `
-        <article class="dish-card">
-          <div class="dish-header">
-            <h3 class="dish-name">${escapeHtml(item.dish || 'Untitled Dish')}</h3>
-            <span class="tag-chip tag-chip--olive">${escapeHtml(item.category || 'Dish')}</span>
-          </div>
-          <p class="dish-meta">
-            Brought by <strong>${escapeHtml(item.guest || 'Guest')}</strong>${item.notes ? ` · ${escapeHtml(item.notes)}` : ''}
-          </p>
-        </article>
-      `).join('');
+      listEl.innerHTML = filtered.map((item) => {
+        const badgeLabel = normalizeFeastCategory(item.category) || 'Dish';
+        return `
+          <article class="dish-card">
+            <div class="dish-header">
+              <h3 class="dish-name">${escapeHtml(item.dish || 'Untitled Dish')}</h3>
+              <span class="tag-chip tag-chip--olive">${escapeHtml(badgeLabel)}</span>
+            </div>
+            <p class="dish-meta">
+              Brought by <strong>${escapeHtml(item.guest || 'Guest')}</strong>${item.notes ? ` · ${escapeHtml(item.notes)}` : ''}
+            </p>
+          </article>
+        `;
+      }).join('');
     }
 
     document.getElementById('feast-category-filters')?.addEventListener('click', (e) => {
@@ -5359,12 +5396,17 @@
       const modal = document.getElementById('add-dish-modal');
       const form = document.getElementById('add-dish-form');
       const nameInput = document.getElementById('add-dish-name');
+      const categorySelect = document.getElementById('add-dish-category');
       const guestInput = document.getElementById('add-dish-guest-name');
       const teamSelect = document.getElementById('add-dish-team');
       const notesInput = document.getElementById('add-dish-notes');
       if (!modal || !form) return;
 
       form.reset();
+      if (categorySelect && activeFeastCat && activeFeastCat !== 'All') {
+        const matchedCat = [...categorySelect.options].find((opt) => opt.value === activeFeastCat);
+        if (matchedCat) categorySelect.value = activeFeastCat;
+      }
       try {
         const profile = typeof loadGuestProfile === 'function' ? loadGuestProfile() : null;
         if (profile && profile.name && guestInput) {
@@ -5415,7 +5457,7 @@
       if (addDishSaving) return;
 
       const dish = document.getElementById('add-dish-name')?.value.trim() || '';
-      const category = document.getElementById('add-dish-category')?.value || 'Main Dish';
+      const category = document.getElementById('add-dish-category')?.value || 'Mains';
       const guestName = document.getElementById('add-dish-guest-name')?.value.trim() || '';
       const teamRaw = document.getElementById('add-dish-team')?.value || 'Guest / Other';
       const notes = document.getElementById('add-dish-notes')?.value.trim() || '';
