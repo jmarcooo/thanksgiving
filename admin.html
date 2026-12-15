@@ -725,20 +725,21 @@
 
     const DEFAULT_GAME_IMAGES = {
       'g-r2-3': './games/find-the-number.jpg',
-      'g-r2-4': './games/bonk-or-block.jpg'
+      'g-r2-4': './games/hammer-and-helmet.jpg'
     };
 
     const DEFAULT_GAME_TITLE_UPGRADES = {
-      'g-r2-3': { from: 'Round 2 — Game 7', to: 'Find the Number' },
-      'g-r2-4': { from: 'Round 2 — Game 8', to: 'Bonk or Block' }
+      'g-r2-3': { from: ['Round 2 — Game 7'], to: 'Find the Number' },
+      'g-r2-4': { from: ['Round 2 — Game 8', 'Bonk or Block'], to: 'Hammer and Helmet' }
     };
 
     function normalizeGameItem(g, idx = 0) {
       const id = typeof g?.id === 'string' && g.id ? g.id : `g-loaded-${idx}`;
       const rawTitle = typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : `Game ${idx + 1}`;
       const upgrade = DEFAULT_GAME_TITLE_UPGRADES[id];
-      const title = (upgrade && rawTitle === upgrade.from) ? upgrade.to : rawTitle;
-      const rawImg = typeof g?.imageUrl === 'string' ? g.imageUrl.trim() : '';
+      const title = (upgrade && upgrade.from.includes(rawTitle)) ? upgrade.to : rawTitle;
+      const rawImgRaw = typeof g?.imageUrl === 'string' ? g.imageUrl.trim() : '';
+      const rawImg = (id === 'g-r2-4' && rawImgRaw === './games/bonk-or-block.jpg') ? '' : rawImgRaw;
       const imageCleared = Boolean(g?.imageCleared);
       const imageUrl = rawImg || (imageCleared ? '' : (DEFAULT_GAME_IMAGES[id] || ''));
       return {
@@ -763,7 +764,7 @@
         { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-3', title: 'Find the Number', host: 'Joanna & Ced', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-4', title: 'Bonk or Block', host: 'Janis', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-4'], status: 'upcoming', winners: { first: '', second: '', third: '' } }
+        { id: 'g-r2-4', title: 'Hammer and Helmet', host: 'Janis', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-4'], status: 'upcoming', winners: { first: '', second: '', third: '' } }
       ];
     }
 
