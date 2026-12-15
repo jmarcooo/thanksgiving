@@ -900,22 +900,22 @@
     .hero {
       padding: 0;
       background: #faf3e1;
-      border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: calc(100svh - 68px);
+      justify-content: center;
+      min-height: calc(100svh - 68px - 84px);
     }
 
     .hero-stage {
       position: relative;
       width: 100%;
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #faf3e1;
-      overflow: hidden;
+      padding: 10px 16px;
     }
 
     .hero-stage picture {
@@ -923,21 +923,29 @@
       align-items: center;
       justify-content: center;
       width: 100%;
+      height: 100%;
     }
 
     .hero-stage img {
       display: block;
-      width: 100%;
+      width: auto;
+      max-width: min(100%, 1060px);
       height: auto;
-      max-height: calc(100svh - 178px);
+      max-height: calc(100svh - 68px - 84px - 24px);
       object-fit: contain;
       object-position: center;
     }
 
-    .hero-dock {
+    .hero-mobile-dock {
+      display: none;
+    }
+
+    .hero-event-bar {
       width: 100%;
-      background: linear-gradient(180deg, rgba(250, 243, 225, 0) 0%, #faf3e1 18%, #faf3e1 100%);
-      padding: 10px 0 22px;
+      background: #faf3e1;
+      border-top: 1px solid rgba(91, 0, 6, 0.08);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0 16px;
     }
 
     .hero-dock-inner {
@@ -945,7 +953,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px 20px;
+      gap: 12px 20px;
     }
 
     .hero-meta-group {
@@ -981,51 +989,51 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 24px;
+      padding: 11px 22px;
       border-radius: var(--radius-pill);
       background: var(--primary);
       color: #fff;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.01em;
-      box-shadow: 0 10px 24px rgba(91, 0, 6, 0.22);
+      box-shadow: 0 8px 20px rgba(91, 0, 6, 0.22);
       transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
     }
 
     .hero-pill-cta:hover {
       background: var(--primary-accent);
       transform: translateY(-1px);
-      box-shadow: 0 12px 26px rgba(91, 0, 6, 0.28);
+      box-shadow: 0 10px 24px rgba(91, 0, 6, 0.28);
     }
 
     .hero-pill-cta:active {
       transform: scale(0.98);
     }
 
-    .hero-dock .countdown-strip {
-      background: rgba(255, 255, 255, 0.72);
+    .hero-event-bar .countdown-strip {
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      padding: 10px 16px;
+      padding: 8px 14px;
       border-radius: var(--radius-pill);
-      gap: 14px;
+      gap: 12px;
     }
 
-    .hero-dock .countdown-eyebrow {
+    .hero-event-bar .countdown-eyebrow {
       font-size: 10px;
     }
 
-    .hero-dock .countdown-caption {
-      font-size: 14px;
+    .hero-event-bar .countdown-caption {
+      font-size: 13.5px;
     }
 
-    .hero-dock .count-unit {
-      min-width: 44px;
-      padding: 4px 7px;
+    .hero-event-bar .count-unit {
+      min-width: 42px;
+      padding: 4px 6px;
     }
 
-    .hero-dock .count-num {
-      font-size: 17px;
+    .hero-event-bar .count-num {
+      font-size: 16px;
     }
 
     .btn {
@@ -3831,22 +3839,54 @@
     }
 
     @media (max-width: 899px) {
+      .header-inner {
+        height: 56px;
+      }
+
       .hero {
         padding: 0;
-        min-height: calc(100svh - 68px - 72px);
+        height: calc(100svh - 56px - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        min-height: 430px;
+        justify-content: space-between;
+        overflow: hidden;
       }
 
       .hero-stage {
-        align-items: flex-start;
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 0;
+        align-items: center;
+      }
+
+      .hero-stage picture {
+        width: 100%;
+        height: 100%;
       }
 
       .hero-stage img {
         width: 100%;
-        max-height: none;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        object-position: center;
       }
 
-      .hero-dock {
-        padding: 4px 0 18px;
+      .hero-mobile-dock {
+        display: block;
+        width: 100%;
+        padding: 6px 0 12px;
+        background: #faf3e1;
+        flex-shrink: 0;
+      }
+
+      .hero-mobile-dock .hero-pill-cta {
+        width: 100%;
+        padding: 12px 20px;
+      }
+
+      .hero-event-bar {
+        padding: 14px 0 16px;
       }
 
       .hero-dock-inner {
@@ -3868,16 +3908,7 @@
         display: none !important;
       }
 
-      .hero-cta-row {
-        width: 100%;
-      }
-
-      .hero-pill-cta {
-        width: 100%;
-        padding: 13px 20px;
-      }
-
-      .hero-dock .countdown-strip {
+      .hero-event-bar .countdown-strip {
         padding: 10px 14px;
         gap: 8px;
         border-radius: 16px;
@@ -4006,50 +4037,59 @@
 
       <div class="hero-stage">
         <picture>
-          <source media="(max-width: 767px)" srcset="./hero-mobile.jpg" />
-          <img src="./hero-desktop.jpg" alt="2026 Odoño Family Thanksgiving Party" fetchpriority="high" />
+          <source media="(max-width: 899px)" srcset="./hero-mobile.jpg?v=2" />
+          <img src="./hero-desktop.jpg?v=2" alt="2026 Odoño Family Thanksgiving Party" fetchpriority="high" />
         </picture>
       </div>
 
-      <div class="hero-dock">
-        <div class="container hero-dock-inner">
-          <div class="hero-meta-group">
-            <span class="hero-meta-item">
-              <span class="material-symbols-outlined">event</span>
-              <span>Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
-            </span>
-            <a href="#info" class="hero-meta-item">
-              <span class="material-symbols-outlined">pin_drop</span>
-              <span>Casa Miani, Alabang</span>
-            </a>
-          </div>
-
-          <div class="countdown-strip" id="countdown-strip">
-            <div class="countdown-label">
-              <span class="countdown-eyebrow" id="countdown-eyebrow">Countdown to Doors Open</span>
-              <span class="countdown-caption" id="countdown-caption">See you at Casa Miani</span>
-            </div>
-            <div class="countdown-digits" id="countdown-digits" aria-label="Event countdown">
-              <div class="count-unit"><span class="count-num" id="cd-days">--</span><span class="count-text">Days</span></div>
-              <div class="count-unit"><span class="count-num" id="cd-hours">--</span><span class="count-text">Hrs</span></div>
-              <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
-              <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
-            </div>
-          </div>
-
-          <div class="hero-cta-row">
-            <a href="#program" class="hero-pill-cta">
-              <span>Explore Program</span>
-              <span class="material-symbols-outlined" style="font-size:18px">arrow_downward</span>
-            </a>
-            <button type="button" id="hero-camera-btn" class="btn btn-secondary hero-desktop-only" style="border-radius:9999px;padding:11px 18px;font-size:13.5px">
-              <span class="material-symbols-outlined" style="font-size:18px">photo_camera</span>
-              <span>Snap Moment</span>
-            </button>
-          </div>
+      <div class="hero-mobile-dock">
+        <div class="container">
+          <a href="#program" class="hero-pill-cta">
+            <span>Explore Program</span>
+            <span class="material-symbols-outlined" style="font-size:18px">arrow_downward</span>
+          </a>
         </div>
       </div>
     </section>
+
+    <div class="hero-event-bar">
+      <div class="container hero-dock-inner">
+        <div class="hero-meta-group">
+          <span class="hero-meta-item">
+            <span class="material-symbols-outlined">event</span>
+            <span>Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
+          </span>
+          <a href="#info" class="hero-meta-item">
+            <span class="material-symbols-outlined">pin_drop</span>
+            <span>Casa Miani, Alabang</span>
+          </a>
+        </div>
+
+        <div class="countdown-strip" id="countdown-strip">
+          <div class="countdown-label">
+            <span class="countdown-eyebrow" id="countdown-eyebrow">Countdown to Doors Open</span>
+            <span class="countdown-caption" id="countdown-caption">See you at Casa Miani</span>
+          </div>
+          <div class="countdown-digits" id="countdown-digits" aria-label="Event countdown">
+            <div class="count-unit"><span class="count-num" id="cd-days">--</span><span class="count-text">Days</span></div>
+            <div class="count-unit"><span class="count-num" id="cd-hours">--</span><span class="count-text">Hrs</span></div>
+            <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
+            <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
+          </div>
+        </div>
+
+        <div class="hero-cta-row hero-desktop-only">
+          <a href="#program" class="hero-pill-cta">
+            <span>Explore Program</span>
+            <span class="material-symbols-outlined" style="font-size:18px">arrow_downward</span>
+          </a>
+          <button type="button" id="hero-camera-btn" class="btn btn-secondary" style="border-radius:9999px;padding:10px 18px;font-size:13.5px">
+            <span class="material-symbols-outlined" style="font-size:18px">photo_camera</span>
+            <span>Snap Moment</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Section 1: Program, Games & Rankings -->
     <section id="program" class="section">
