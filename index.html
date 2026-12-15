@@ -5426,7 +5426,7 @@
 
     const DEFAULT_GAME_IMAGES = {
       'g-r2-3': './games/find-the-number.jpg',
-      'g-r2-4': './games/hammer-and-helmet.jpg'
+      'g-r2-4': './games/hammer-and-helmet.jpg?v=2'
     };
 
     const DEFAULT_GAME_TITLE_UPGRADES = {
@@ -5440,7 +5440,7 @@
       const upgrade = DEFAULT_GAME_TITLE_UPGRADES[id];
       const title = (upgrade && upgrade.from.includes(rawTitle)) ? upgrade.to : rawTitle;
       const rawImgRaw = typeof g?.imageUrl === 'string' ? g.imageUrl.trim() : '';
-      const rawImg = (id === 'g-r2-4' && rawImgRaw === './games/bonk-or-block.jpg') ? '' : rawImgRaw;
+      const rawImg = (id === 'g-r2-4' && (rawImgRaw === './games/bonk-or-block.jpg' || rawImgRaw === './games/hammer-and-helmet.jpg')) ? '' : rawImgRaw;
       const imageCleared = Boolean(g?.imageCleared);
       const imageUrl = rawImg || (imageCleared ? '' : (DEFAULT_GAME_IMAGES[id] || ''));
       return {
