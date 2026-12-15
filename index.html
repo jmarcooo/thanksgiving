@@ -686,7 +686,7 @@
 
     .attendee-card-popup-shell {
       position: relative;
-      width: min(84vw, 336px);
+      width: min(92vw, 408px);
       max-width: 100%;
       display: flex;
       flex-direction: column;
@@ -698,10 +698,10 @@
     .attendee-popup-close-btn {
       position: absolute;
       top: -12px;
-      right: -12px;
+      right: -10px;
       z-index: 6;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: rgba(251, 249, 245, 0.96);
       color: var(--primary);
@@ -720,9 +720,8 @@
     }
 
     .attendee-flip-stage {
-      width: 100%;
+      width: min(100%, calc(76svh * 2 / 3));
       aspect-ratio: 2 / 3;
-      max-height: 70svh;
       perspective: 1200px;
       cursor: pointer;
     }
@@ -744,9 +743,9 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.48);
     }
 
     .attendee-flip-front {
@@ -766,7 +765,7 @@
       flex: none;
       pointer-events: none;
       border: 0;
-      border-radius: 20px;
+      border-radius: 22px;
       box-shadow: none;
     }
 
@@ -774,12 +773,91 @@
       transform: rotateY(180deg);
       background: linear-gradient(165deg, #fdfaf2 0%, #f5efe3 100%);
       border: 2px solid rgba(128, 14, 19, 0.22);
-      padding: 20px 18px 16px;
+      padding: 22px 20px 18px;
       display: flex;
       flex-direction: column;
       text-align: center;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .attendee-message-card {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(128, 14, 19, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .attendee-message-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary-accent);
+    }
+
+    .attendee-message-body {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .attendee-message-empty {
+      margin: 0;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .attendee-message-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .attendee-message-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .attendee-message-textarea:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+    }
+
+    .attendee-message-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
     }
 
     .attendee-popup-actions {
@@ -4792,7 +4870,7 @@
       <div class="attendee-popup-actions">
         <button type="button" id="attendee-detail-flip-btn" class="attendee-popup-pill-btn">
           <span id="attendee-detail-flip-icon" class="material-symbols-outlined" style="font-size:17px">flip</span>
-          <span id="attendee-detail-flip-label">View Details</span>
+          <span id="attendee-detail-flip-label">View Message</span>
         </button>
         <button type="button" id="attendee-detail-edit-photo-btn" class="attendee-popup-pill-btn attendee-popup-pill-btn--primary" style="display:none">
           <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
@@ -6438,10 +6516,18 @@
       const isCheckedIn = Boolean(liveGuestClaims && liveGuestClaims[guest.guestKey]);
       const teamColor = FAMILY_COLORS[guest.familyMember];
       const colorText = teamColor ? ` · ${teamColor.label}` : '';
-      const years = meta.yearsAttended;
-      const yearsDesc = years === 5
-        ? '★ 5th Year · Founding Attendee'
-        : `${formatYearsAttended(years)} (${years} of 5 Thanksgivings)`;
+      const prof = liveAttendeeProfiles[guest.guestKey] || {};
+      const hasCustomMsg = typeof prof.cardMessage === 'string';
+      const cardMessage = hasCustomMsg
+        ? prof.cardMessage.trim()
+        : String(rsvp?.note || '').trim();
+      const messageTitle = guest.isFamily ? 'Message to Attendees' : 'Message for the Family';
+      const messagePlaceholder = guest.isFamily
+        ? 'Write a warm Thanksgiving message to tonight’s attendees...'
+        : 'Write a Thanksgiving message for the Odoño Family...';
+
+      const myProfile = loadGuestProfile();
+      const isMe = Boolean(myProfile.guestKey && myProfile.guestKey === guest.guestKey && myProfile.family !== 'Test Mode');
 
       previewEl.innerHTML = renderAttendeeCardHtml(guest, { isGrid: true, clickable: false });
       bindAttendeeCardMediaLoaders(previewEl);
@@ -6464,25 +6550,52 @@
         ` : ''}
       `;
 
-      const yearDots = [1, 2, 3, 4, 5].map((n) => `
-        <span class="attendee-year-dot ${n <= years ? 'is-filled' : ''}">${n}</span>
-      `).join('');
-
-      const rows = [
-        `
-          <div class="attendee-detail-row">
-            <span class="attendee-detail-row-icon"><span class="material-symbols-outlined" style="font-size:17px">workspace_premium</span></span>
-            <div style="min-width:0;flex:1">
-              <div class="attendee-detail-row-label">Attendance</div>
-              <div class="attendee-detail-row-value">${escapeHtml(yearsDesc)}</div>
-              <div class="attendee-years-meter" aria-hidden="true">${yearDots}</div>
-            </div>
+      const messageBlock = (isMe && attendeeEditingMessage)
+        ? `
+          <div class="attendee-message-card">
+            <span class="attendee-message-eyebrow">
+              <span class="material-symbols-outlined" style="font-size:15px">favorite</span>
+              <span>${escapeHtml(messageTitle)}</span>
+            </span>
+            <form id="attendee-message-form" class="attendee-message-editor">
+              <textarea
+                id="attendee-message-input"
+                class="attendee-message-textarea"
+                maxlength="280"
+                placeholder="${escapeHtml(messagePlaceholder)}"
+              >${escapeHtml(cardMessage)}</textarea>
+              <div class="attendee-message-actions">
+                <button type="submit" id="attendee-message-save-btn" class="btn btn-primary" style="padding:7px 16px;font-size:12.5px">Save</button>
+                <button type="button" id="attendee-message-cancel-btn" class="btn btn-secondary" style="padding:7px 14px;font-size:12.5px">Cancel</button>
+              </div>
+            </form>
           </div>
         `
-      ];
+        : `
+          <div class="attendee-message-card">
+            <span class="attendee-message-eyebrow">
+              <span class="material-symbols-outlined" style="font-size:15px">favorite</span>
+              <span>${escapeHtml(messageTitle)}</span>
+            </span>
+            ${cardMessage
+              ? `<p class="attendee-message-body">“${escapeHtml(cardMessage)}”</p>`
+              : `<p class="attendee-message-empty">${isMe ? `Tap below to add your ${escapeHtml(messageTitle.toLowerCase())}.` : 'No message shared yet.'}</p>`
+            }
+            ${isMe ? `
+              <div class="attendee-message-actions">
+                <button type="button" id="attendee-message-edit-btn" class="btn btn-secondary" style="padding:6px 13px;font-size:12px">
+                  <span class="material-symbols-outlined" style="font-size:15px">edit</span>
+                  <span>${cardMessage ? 'Edit Message' : 'Write Message'}</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+      const extraRows = [];
 
       if (dishes.length > 0) {
-        rows.push(`
+        extraRows.push(`
           <div class="attendee-detail-row">
             <span class="attendee-detail-row-icon"><span class="material-symbols-outlined" style="font-size:17px">restaurant</span></span>
             <div style="min-width:0;flex:1">
@@ -6494,7 +6607,7 @@
       }
 
       if (rsvp && rsvp.dietary && String(rsvp.dietary).trim()) {
-        rows.push(`
+        extraRows.push(`
           <div class="attendee-detail-row">
             <span class="attendee-detail-row-icon"><span class="material-symbols-outlined" style="font-size:17px">eco</span></span>
             <div style="min-width:0;flex:1">
@@ -6505,22 +6618,8 @@
         `);
       }
 
-      if (rsvp && rsvp.note && String(rsvp.note).trim()) {
-        rows.push(`
-          <div class="attendee-detail-row">
-            <span class="attendee-detail-row-icon"><span class="material-symbols-outlined" style="font-size:17px">chat_bubble</span></span>
-            <div style="min-width:0;flex:1">
-              <div class="attendee-detail-row-label">Note</div>
-              <div class="attendee-detail-row-value">${escapeHtml(String(rsvp.note).trim())}</div>
-            </div>
-          </div>
-        `);
-      }
+      rowsEl.innerHTML = messageBlock + extraRows.join('');
 
-      rowsEl.innerHTML = rows.join('');
-
-      const myProfile = loadGuestProfile();
-      const isMe = Boolean(myProfile.guestKey && myProfile.guestKey === guest.guestKey && myProfile.family !== 'Test Mode');
       if (editBtn) {
         editBtn.style.display = isMe ? 'inline-flex' : 'none';
       }
@@ -6530,20 +6629,23 @@
     }
 
     let attendeeCardFlipped = false;
+    let attendeeEditingMessage = false;
 
     function setAttendeeCardFlipped(flipped) {
       attendeeCardFlipped = Boolean(flipped);
+      if (!attendeeCardFlipped) attendeeEditingMessage = false;
       const inner = document.getElementById('attendee-flip-inner');
       const label = document.getElementById('attendee-detail-flip-label');
       const icon = document.getElementById('attendee-detail-flip-icon');
       if (inner) inner.classList.toggle('is-flipped', attendeeCardFlipped);
-      if (label) label.textContent = attendeeCardFlipped ? 'Show Card' : 'View Details';
+      if (label) label.textContent = attendeeCardFlipped ? 'Show Card' : 'View Message';
       if (icon) icon.textContent = attendeeCardFlipped ? 'style' : 'flip';
     }
 
     function openAttendeeDetailModal(guestKey) {
       if (!guestKey) return;
       activeAttendeeDetailKey = guestKey;
+      attendeeEditingMessage = false;
       setAttendeeCardFlipped(false);
       renderAttendeeDetailModal(guestKey);
       const modal = document.getElementById('attendee-detail-modal');
@@ -6552,6 +6654,7 @@
 
     function closeAttendeeDetailModal() {
       activeAttendeeDetailKey = '';
+      attendeeEditingMessage = false;
       setAttendeeCardFlipped(false);
       carouselPausedUntil = Date.now() + 600;
       carouselNeedsSync = true;
@@ -6564,8 +6667,57 @@
       if (e.target === e.currentTarget) closeAttendeeDetailModal();
     });
 
-    document.getElementById('attendee-flip-stage')?.addEventListener('click', () => {
+    document.getElementById('attendee-flip-stage')?.addEventListener('click', (e) => {
+      if (e.target.closest('button, textarea, input, form, a')) return;
       setAttendeeCardFlipped(!attendeeCardFlipped);
+    });
+
+    document.getElementById('attendee-detail-rows')?.addEventListener('click', (e) => {
+      if (e.target.closest('#attendee-message-edit-btn')) {
+        attendeeEditingMessage = true;
+        renderAttendeeDetailModal(activeAttendeeDetailKey);
+        setTimeout(() => document.getElementById('attendee-message-input')?.focus(), 40);
+        return;
+      }
+      if (e.target.closest('#attendee-message-cancel-btn')) {
+        attendeeEditingMessage = false;
+        renderAttendeeDetailModal(activeAttendeeDetailKey);
+      }
+    });
+
+    document.getElementById('attendee-detail-rows')?.addEventListener('submit', async (e) => {
+      const form = e.target.closest('#attendee-message-form');
+      if (!form) return;
+      e.preventDefault();
+      const profile = loadGuestProfile();
+      if (!profile.guestKey || profile.guestKey !== activeAttendeeDetailKey) return;
+      const input = document.getElementById('attendee-message-input');
+      const saveBtn = document.getElementById('attendee-message-save-btn');
+      const nextMsg = (input?.value || '').trim();
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+      }
+      try {
+        await setDoc(doc(db, 'lucky_drops', makeProfileDocId(profile.guestKey)), {
+          type: 'attendee_profile',
+          guestKey: profile.guestKey,
+          name: profile.name,
+          familyMember: profile.family || '',
+          cardMessage: nextMsg,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        attendeeEditingMessage = false;
+        renderAttendeeDetailModal(activeAttendeeDetailKey);
+        showToast(nextMsg ? 'Card message saved!' : 'Card message cleared.');
+      } catch (err) {
+        console.error('Save card message error:', err);
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save';
+        }
+        showToast('Could not save message. Please try again.');
+      }
     });
 
     document.getElementById('attendee-detail-flip-btn')?.addEventListener('click', () => {
