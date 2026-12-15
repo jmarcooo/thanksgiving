@@ -724,16 +724,23 @@
     }
 
     const DEFAULT_GAME_IMAGES = {
-      'g-r2-3': './games/find-the-number.jpg'
+      'g-r2-3': './games/find-the-number.jpg',
+      'g-r2-4': './games/bonk-or-block.jpg'
+    };
+
+    const DEFAULT_GAME_TITLE_UPGRADES = {
+      'g-r2-3': { from: 'Round 2 — Game 7', to: 'Find the Number' },
+      'g-r2-4': { from: 'Round 2 — Game 8', to: 'Bonk or Block' }
     };
 
     function normalizeGameItem(g, idx = 0) {
       const id = typeof g?.id === 'string' && g.id ? g.id : `g-loaded-${idx}`;
       const rawTitle = typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : `Game ${idx + 1}`;
-      const title = (id === 'g-r2-3' && rawTitle === 'Round 2 — Game 7') ? 'Find the Number' : rawTitle;
-      const imageUrl = typeof g?.imageUrl === 'string'
-        ? g.imageUrl.trim()
-        : (DEFAULT_GAME_IMAGES[id] || '');
+      const upgrade = DEFAULT_GAME_TITLE_UPGRADES[id];
+      const title = (upgrade && rawTitle === upgrade.from) ? upgrade.to : rawTitle;
+      const rawImg = typeof g?.imageUrl === 'string' ? g.imageUrl.trim() : '';
+      const imageCleared = Boolean(g?.imageCleared);
+      const imageUrl = rawImg || (imageCleared ? '' : (DEFAULT_GAME_IMAGES[id] || ''));
       return {
         id,
         title,
@@ -741,6 +748,7 @@
         round: ROUND_LABELS[g?.round] ? g.round : 'Round 1',
         notes: typeof g?.notes === 'string' ? g.notes.trim() : '',
         imageUrl,
+        imageCleared,
         status: GAME_STATUS_META[g?.status] ? g.status : 'upcoming',
         winners: normalizeGameWinners(g)
       };
@@ -755,7 +763,7 @@
         { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-3', title: 'Find the Number', host: 'Joanna & Ced', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-4', title: 'Round 2 — Game 8', host: 'Janis', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } }
+        { id: 'g-r2-4', title: 'Bonk or Block', host: 'Janis', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-4'], status: 'upcoming', winners: { first: '', second: '', third: '' } }
       ];
     }
 
@@ -1071,6 +1079,7 @@
         const game = adminGamesState.games.find((g) => g.id === gameId);
         if (!game) return;
         game.imageUrl = '';
+        game.imageCleared = true;
         await saveAdminGamesState();
         renderAdminGames();
         showToast(`Removed image for "${game.title}"`);
@@ -1160,6 +1169,7 @@
           filename: `TG2026_Game_${safeName}_${Date.now()}.jpg`
         });
         game.imageUrl = data.url;
+        game.imageCleared = false;
         await saveAdminGamesState();
         showToast(`Square image updated for "${game.title}"`);
       } catch (err) {
