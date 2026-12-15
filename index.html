@@ -123,10 +123,10 @@
       top: 0;
       z-index: 40;
       padding-top: env(safe-area-inset-top, 0px);
-      background: rgba(250, 243, 225, 0.92);
+      background: rgba(251, 249, 245, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(91, 0, 6, 0.06);
+      border-bottom: 1px solid var(--border);
     }
 
     .header-inner {
@@ -678,23 +678,149 @@
       outline-offset: 2px;
     }
 
-    .attendee-detail-card-modal {
-      max-width: 410px;
-      max-height: min(90vh, 720px);
-      overflow-y: auto;
-      text-align: center;
+    #attendee-detail-modal {
+      background: rgba(24, 15, 13, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .attendee-card-popup-shell {
+      position: relative;
+      width: min(84vw, 336px);
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: dropPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .attendee-popup-close-btn {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      z-index: 6;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(251, 249, 245, 0.96);
+      color: var(--primary);
+      border: 1px solid rgba(91, 0, 6, 0.14);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 140ms ease, background-color 140ms ease;
+    }
+
+    .attendee-popup-close-btn:hover {
+      background: #fff;
+      transform: scale(1.06);
+    }
+
+    .attendee-flip-stage {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      max-height: 70svh;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .attendee-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .attendee-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .attendee-flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+    }
+
+    .attendee-flip-front {
+      background: #fbf8f0;
     }
 
     .attendee-detail-preview {
-      width: 176px;
-      margin: 0 auto 14px;
+      width: 100%;
+      height: 100%;
+      margin: 0;
     }
 
     .attendee-detail-preview .attendee-card {
       width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
       flex: none;
       pointer-events: none;
-      box-shadow: 0 12px 28px rgba(74, 38, 23, 0.18);
+      border: 0;
+      border-radius: 20px;
+      box-shadow: none;
+    }
+
+    .attendee-flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(165deg, #fdfaf2 0%, #f5efe3 100%);
+      border: 2px solid rgba(128, 14, 19, 0.22);
+      padding: 20px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .attendee-popup-actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .attendee-popup-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(251, 249, 245, 0.94);
+      color: var(--primary);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      transition: transform 140ms ease, background-color 140ms ease;
+    }
+
+    .attendee-popup-pill-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    .attendee-popup-pill-btn--primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .attendee-popup-pill-btn--primary:hover {
+      background: var(--primary-accent);
     }
 
     .attendee-detail-badges {
@@ -703,7 +829,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
     }
 
     .attendee-detail-pill {
@@ -712,9 +838,9 @@
       gap: 5px;
       padding: 4px 10px;
       border-radius: var(--radius-pill);
-      background: var(--surface-low);
+      background: var(--surface-lowest);
       border: 1px solid var(--border);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--ink);
     }
@@ -730,7 +856,7 @@
       flex-direction: column;
       gap: 8px;
       text-align: left;
-      margin-bottom: 14px;
+      margin-bottom: 4px;
     }
 
     .attendee-detail-row {
@@ -884,156 +1010,80 @@
       height: 7px;
     }
 
-    /* ---------- Hero (Full-Bleed Seamless Cover) ---------- */
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
+    /* ---------- Hero ---------- */
     .hero {
-      padding: 0;
-      background: #faf3e1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: calc(100svh - 68px - 84px);
-    }
-
-    .hero-stage {
-      position: relative;
-      width: 100%;
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #faf3e1;
-      padding: 10px 16px;
-    }
-
-    .hero-stage picture {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-    }
-
-    .hero-stage img {
-      display: block;
-      width: auto;
-      max-width: min(100%, 1060px);
-      height: auto;
-      max-height: calc(100svh - 68px - 84px - 24px);
-      object-fit: contain;
-      object-position: center;
-    }
-
-    .hero-mobile-dock {
-      display: none;
-    }
-
-    .hero-event-bar {
-      width: 100%;
-      background: #faf3e1;
-      border-top: 1px solid rgba(91, 0, 6, 0.08);
+      padding: 40px 0 48px;
+      background:
+        radial-gradient(650px 320px at 88% 12%, rgba(226, 227, 210, 0.55), transparent 70%),
+        radial-gradient(520px 300px at 10% 85%, rgba(128, 14, 19, 0.05), transparent 70%),
+        var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 0 16px;
     }
 
-    .hero-dock-inner {
-      display: flex;
-      flex-wrap: wrap;
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px 20px;
     }
 
-    .hero-meta-group {
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--secondary);
+      margin: 0 0 12px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0 0 16px;
+    }
+
+    .hero-lead {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0 0 24px;
+      max-width: 520px;
+    }
+
+    .hero-meta-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 18px;
+      gap: 10px 20px;
+      margin-bottom: 26px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-low);
+      border: 1px solid var(--border);
     }
 
     .hero-meta-item {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 600;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
       color: var(--ink);
     }
 
     .hero-meta-item .material-symbols-outlined {
-      font-size: 18px;
+      font-size: 19px;
       color: var(--primary-accent);
     }
 
     .hero-cta-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .hero-pill-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 22px;
-      border-radius: var(--radius-pill);
-      background: var(--primary);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      box-shadow: 0 8px 20px rgba(91, 0, 6, 0.22);
-      transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
-    }
-
-    .hero-pill-cta:hover {
-      background: var(--primary-accent);
-      transform: translateY(-1px);
-      box-shadow: 0 10px 24px rgba(91, 0, 6, 0.28);
-    }
-
-    .hero-pill-cta:active {
-      transform: scale(0.98);
-    }
-
-    .hero-event-bar .countdown-strip {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
       gap: 12px;
-    }
-
-    .hero-event-bar .countdown-eyebrow {
-      font-size: 10px;
-    }
-
-    .hero-event-bar .countdown-caption {
-      font-size: 13.5px;
-    }
-
-    .hero-event-bar .count-unit {
-      min-width: 42px;
-      padding: 4px 6px;
-    }
-
-    .hero-event-bar .count-num {
-      font-size: 16px;
+      margin-bottom: 28px;
     }
 
     .btn {
@@ -3358,6 +3408,13 @@
       .toast {
         bottom: 24px;
       }
+      .hero {
+        padding: 56px 0 64px;
+      }
+      .hero-grid {
+        grid-template-columns: 1.25fr 0.85fr;
+        gap: 48px;
+      }
       .timeline-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -3839,84 +3896,49 @@
     }
 
     @media (max-width: 899px) {
-      .header-inner {
-        height: 56px;
-      }
-
       .hero {
-        padding: 0;
-        height: calc(100svh - 56px - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-        min-height: 430px;
-        justify-content: space-between;
-        overflow: hidden;
+        padding: 16px 0 18px;
       }
 
-      .hero-stage {
-        flex: 1 1 0;
-        min-height: 0;
-        padding: 0;
-        align-items: center;
+      .hero-grid {
+        gap: 14px;
       }
 
-      .hero-stage picture {
-        width: 100%;
-        height: 100%;
+      .hero-kicker {
+        font-size: 10.5px;
+        margin-bottom: 5px;
       }
 
-      .hero-stage img {
-        width: 100%;
-        height: 100%;
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        object-position: center;
+      .hero h1 {
+        font-size: 25px;
+        margin-bottom: 10px;
       }
 
-      .hero-mobile-dock {
-        display: block;
-        width: 100%;
-        padding: 6px 0 12px;
-        background: #faf3e1;
-        flex-shrink: 0;
+      .hero-lead,
+      .hero-poster-wrap,
+      .hero-cta-row {
+        display: none;
       }
 
-      .hero-mobile-dock .hero-pill-cta {
-        width: 100%;
-        padding: 12px 20px;
-      }
-
-      .hero-event-bar {
-        padding: 14px 0 16px;
-      }
-
-      .hero-dock-inner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-
-      .hero-meta-group {
-        justify-content: center;
-        gap: 4px 12px;
+      .hero-meta-row {
+        margin-bottom: 12px;
+        padding: 10px 13px;
+        gap: 6px 14px;
+        border-radius: 13px;
       }
 
       .hero-meta-item {
-        font-size: 12px;
+        font-size: 12.5px;
       }
 
-      .hero-desktop-only {
-        display: none !important;
-      }
-
-      .hero-event-bar .countdown-strip {
-        padding: 10px 14px;
-        gap: 8px;
-        border-radius: 16px;
-        width: 100%;
+      .countdown-strip {
+        padding: 12px 14px;
+        gap: 10px;
+        border-radius: 14px;
       }
 
       .countdown-caption {
-        font-size: 14px;
+        font-size: 15px;
       }
 
       .countdown-digits {
@@ -3926,7 +3948,7 @@
       }
 
       .count-num {
-        font-size: 17px;
+        font-size: 18px;
       }
 
       .attendees-strip {
@@ -4031,65 +4053,59 @@
   <main id="top" class="app-shell-main">
     <!-- APP VIEW 1: Program & Home -->
     <div class="app-view is-active" data-app-view="program">
-    <!-- Hero Section (Full-Bleed Seamless Cover) -->
+    <!-- Hero Section -->
     <section class="hero">
-      <h1 class="sr-only">2026 Odoño Family 5th Annual Thanksgiving Party</h1>
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-kicker">Event Day &amp; Games Companion</p>
+          <h1>The 5th Annual Year-End Thanksgiving</h1>
+          <p class="hero-lead">
+            Follow tonight’s program and family circle games, share live photos and videos straight to our gallery, celebrate the top 3 winners of every game, and check event info anytime.
+          </p>
 
-      <div class="hero-stage">
-        <picture>
-          <source media="(max-width: 899px)" srcset="./hero-mobile.jpg?v=2" />
-          <img src="./hero-desktop.jpg?v=2" alt="2026 Odoño Family Thanksgiving Party" fetchpriority="high" />
-        </picture>
-      </div>
+          <div class="hero-meta-row">
+            <span class="hero-meta-item">
+              <span class="material-symbols-outlined">event</span>
+              <span>Wednesday, Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
+            </span>
+            <a href="#info" class="hero-meta-item">
+              <span class="material-symbols-outlined">pin_drop</span>
+              <span>Casa Miani San Jose Village, Alabang</span>
+            </a>
+          </div>
 
-      <div class="hero-mobile-dock">
-        <div class="container">
-          <a href="#program" class="hero-pill-cta">
-            <span>Explore Program</span>
-            <span class="material-symbols-outlined" style="font-size:18px">arrow_downward</span>
-          </a>
+          <div class="hero-cta-row">
+            <button type="button" id="hero-camera-btn" class="btn btn-primary">
+              <span class="material-symbols-outlined" style="font-size:19px">photo_camera</span>
+              <span>Snap &amp; Share Moment</span>
+            </button>
+            <a href="#program" class="btn btn-secondary">
+              <span class="material-symbols-outlined" style="font-size:19px">schedule</span>
+              <span>Program &amp; Games</span>
+            </a>
+          </div>
+
+          <div class="countdown-strip" id="countdown-strip">
+            <div class="countdown-label">
+              <span class="countdown-eyebrow" id="countdown-eyebrow">Countdown to Doors Open</span>
+              <span class="countdown-caption" id="countdown-caption">See you at Casa Miani</span>
+            </div>
+            <div class="countdown-digits" id="countdown-digits" aria-label="Event countdown">
+              <div class="count-unit"><span class="count-num" id="cd-days">--</span><span class="count-text">Days</span></div>
+              <div class="count-unit"><span class="count-num" id="cd-hours">--</span><span class="count-text">Hrs</span></div>
+              <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
+              <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-poster-wrap">
+          <div class="hero-poster-frame">
+            <img src="https://i.imgur.com/SG3xvQf.png" alt="Odoño Family 5th Annual Thanksgiving 2026 Poster" referrerpolicy="no-referrer" />
+          </div>
         </div>
       </div>
     </section>
-
-    <div class="hero-event-bar">
-      <div class="container hero-dock-inner">
-        <div class="hero-meta-group">
-          <span class="hero-meta-item">
-            <span class="material-symbols-outlined">event</span>
-            <span>Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
-          </span>
-          <a href="#info" class="hero-meta-item">
-            <span class="material-symbols-outlined">pin_drop</span>
-            <span>Casa Miani, Alabang</span>
-          </a>
-        </div>
-
-        <div class="countdown-strip" id="countdown-strip">
-          <div class="countdown-label">
-            <span class="countdown-eyebrow" id="countdown-eyebrow">Countdown to Doors Open</span>
-            <span class="countdown-caption" id="countdown-caption">See you at Casa Miani</span>
-          </div>
-          <div class="countdown-digits" id="countdown-digits" aria-label="Event countdown">
-            <div class="count-unit"><span class="count-num" id="cd-days">--</span><span class="count-text">Days</span></div>
-            <div class="count-unit"><span class="count-num" id="cd-hours">--</span><span class="count-text">Hrs</span></div>
-            <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
-            <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
-          </div>
-        </div>
-
-        <div class="hero-cta-row hero-desktop-only">
-          <a href="#program" class="hero-pill-cta">
-            <span>Explore Program</span>
-            <span class="material-symbols-outlined" style="font-size:18px">arrow_downward</span>
-          </a>
-          <button type="button" id="hero-camera-btn" class="btn btn-secondary" style="border-radius:9999px;padding:10px 18px;font-size:13.5px">
-            <span class="material-symbols-outlined" style="font-size:18px">photo_camera</span>
-            <span>Snap Moment</span>
-          </button>
-        </div>
-      </div>
-    </div>
 
     <!-- Section 1: Program, Games & Rankings -->
     <section id="program" class="section">
@@ -4751,20 +4767,38 @@
     </div>
   </div>
 
-  <!-- Attendee Details Modal -->
+  <!-- Attendee Details Modal (Frameless Full-Size 2:3 Holiday Card Popup with Flip-for-Details Back) -->
   <div id="attendee-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="attendee-detail-name">
-    <div class="drop-card attendee-detail-card-modal">
-      <button type="button" id="close-attendee-detail-btn" class="drop-close-btn" aria-label="Close attendee details">
+    <div class="attendee-card-popup-shell">
+      <button type="button" id="close-attendee-detail-btn" class="attendee-popup-close-btn" aria-label="Close attendee card">
         <span class="material-symbols-outlined" style="font-size:20px">close</span>
       </button>
-      <div id="attendee-detail-preview" class="attendee-detail-preview"></div>
-      <h2 id="attendee-detail-name" style="font-family:var(--font-serif);font-size:24px;color:var(--primary);margin:0 0 8px;line-height:1.15">Attendee</h2>
-      <div id="attendee-detail-badges" class="attendee-detail-badges"></div>
-      <div id="attendee-detail-rows" class="attendee-detail-rows"></div>
-      <button type="button" id="attendee-detail-edit-photo-btn" class="btn btn-primary" style="width:100%;display:none">
-        <span class="material-symbols-outlined" style="font-size:18px">add_a_photo</span>
-        <span id="attendee-detail-edit-photo-label">Set My Card Photo</span>
-      </button>
+
+      <div id="attendee-flip-stage" class="attendee-flip-stage" title="Tap card to flip for details">
+        <div id="attendee-flip-inner" class="attendee-flip-inner">
+          <div class="attendee-flip-face attendee-flip-front">
+            <div id="attendee-detail-preview" class="attendee-detail-preview"></div>
+          </div>
+
+          <div class="attendee-flip-face attendee-flip-back">
+            <p class="section-eyebrow" style="margin:0 0 2px;font-size:10px">Thanksgiving 2026</p>
+            <h2 id="attendee-detail-name" style="font-family:var(--font-serif);font-size:22px;color:var(--primary);margin:0 0 8px;line-height:1.15">Attendee</h2>
+            <div id="attendee-detail-badges" class="attendee-detail-badges"></div>
+            <div id="attendee-detail-rows" class="attendee-detail-rows"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="attendee-popup-actions">
+        <button type="button" id="attendee-detail-flip-btn" class="attendee-popup-pill-btn">
+          <span id="attendee-detail-flip-icon" class="material-symbols-outlined" style="font-size:17px">flip</span>
+          <span id="attendee-detail-flip-label">View Details</span>
+        </button>
+        <button type="button" id="attendee-detail-edit-photo-btn" class="attendee-popup-pill-btn attendee-popup-pill-btn--primary" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
+          <span id="attendee-detail-edit-photo-label">Set My Card Photo</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -6495,9 +6529,22 @@
       }
     }
 
+    let attendeeCardFlipped = false;
+
+    function setAttendeeCardFlipped(flipped) {
+      attendeeCardFlipped = Boolean(flipped);
+      const inner = document.getElementById('attendee-flip-inner');
+      const label = document.getElementById('attendee-detail-flip-label');
+      const icon = document.getElementById('attendee-detail-flip-icon');
+      if (inner) inner.classList.toggle('is-flipped', attendeeCardFlipped);
+      if (label) label.textContent = attendeeCardFlipped ? 'Show Card' : 'View Details';
+      if (icon) icon.textContent = attendeeCardFlipped ? 'style' : 'flip';
+    }
+
     function openAttendeeDetailModal(guestKey) {
       if (!guestKey) return;
       activeAttendeeDetailKey = guestKey;
+      setAttendeeCardFlipped(false);
       renderAttendeeDetailModal(guestKey);
       const modal = document.getElementById('attendee-detail-modal');
       if (modal) modal.classList.add('is-open');
@@ -6505,6 +6552,7 @@
 
     function closeAttendeeDetailModal() {
       activeAttendeeDetailKey = '';
+      setAttendeeCardFlipped(false);
       carouselPausedUntil = Date.now() + 600;
       carouselNeedsSync = true;
       const modal = document.getElementById('attendee-detail-modal');
@@ -6514,6 +6562,14 @@
     document.getElementById('close-attendee-detail-btn')?.addEventListener('click', closeAttendeeDetailModal);
     document.getElementById('attendee-detail-modal')?.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeAttendeeDetailModal();
+    });
+
+    document.getElementById('attendee-flip-stage')?.addEventListener('click', () => {
+      setAttendeeCardFlipped(!attendeeCardFlipped);
+    });
+
+    document.getElementById('attendee-detail-flip-btn')?.addEventListener('click', () => {
+      setAttendeeCardFlipped(!attendeeCardFlipped);
     });
 
     document.getElementById('attendee-detail-edit-photo-btn')?.addEventListener('click', () => {
