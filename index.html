@@ -880,6 +880,63 @@
       margin-top: 2px;
     }
 
+    .attendee-awards-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 248, 224, 0.92) 0%, rgba(253, 241, 206, 0.72) 100%);
+      border: 1px solid rgba(184, 134, 11, 0.28);
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .attendee-awards-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #8a5a00;
+      margin-bottom: 7px;
+    }
+
+    .attendee-awards-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .attendee-award-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      max-width: 100%;
+    }
+
+    .attendee-award-badge--1 {
+      background: linear-gradient(135deg, #fff5cf 0%, #f9e29c 100%);
+      border: 1px solid #d4a017;
+      color: #6b4500;
+    }
+
+    .attendee-award-badge--2 {
+      background: linear-gradient(135deg, #f6f7f9 0%, #e5e8ed 100%);
+      border: 1px solid #aeb5c0;
+      color: #3e4551;
+    }
+
+    .attendee-award-badge--3 {
+      background: linear-gradient(135deg, #fbeee4 0%, #efd2bc 100%);
+      border: 1px solid #c47d4e;
+      color: #6e3b17;
+    }
+
     .attendee-popup-actions {
       width: 100%;
       display: flex;
@@ -4890,7 +4947,7 @@
       <div class="attendee-popup-actions">
         <button type="button" id="attendee-detail-flip-btn" class="attendee-popup-pill-btn">
           <span id="attendee-detail-flip-icon" class="material-symbols-outlined" style="font-size:17px">flip</span>
-          <span id="attendee-detail-flip-label">View Message</span>
+          <span id="attendee-detail-flip-label">View Details</span>
         </button>
         <button type="button" id="attendee-detail-edit-photo-btn" class="attendee-popup-pill-btn attendee-popup-pill-btn--primary" style="display:none">
           <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
@@ -5627,6 +5684,9 @@
           localStorage.setItem(ADMIN_GAMES_STORAGE_KEY, JSON.stringify({ games: liveGamesList }));
         } catch (_) {}
         renderGamesAndScores();
+        if (typeof activeAttendeeDetailKey === 'string' && activeAttendeeDetailKey) {
+          renderAttendeeDetailModal(activeAttendeeDetailKey);
+        }
       },
       (err) => {
         console.warn('Games state listener warning:', err);
@@ -5882,12 +5942,18 @@
       { name: 'Test User 3', familyMember: 'Test Mode', isFamily: false, isTest: true }
     ];
 
+    function getFamilySortRank(familyMember) {
+      const idx = FAMILY_MEMBERS.indexOf(String(familyMember || '').trim());
+      return idx === -1 ? FAMILY_MEMBERS.length + 1 : idx;
+    }
+
     function getCombinedGuestList() {
-      const familyEntries = DEFAULT_FAMILY_GUESTS.map((f) => ({
+      const familyEntries = DEFAULT_FAMILY_GUESTS.map((f, idx) => ({
         name: String(f.name || '').trim(),
         familyMember: String(f.familyMember || '').trim(),
         isFamily: true,
-        isTest: false
+        isTest: false,
+        familyHostOrder: idx
       }));
 
       const seenKey = new Set(familyEntries.map((f) => makeGuestKey(f.name, f.familyMember)));
@@ -5900,14 +5966,22 @@
           const key = makeGuestKey(name, familyMember);
           if (!seenKey.has(key)) {
             seenKey.add(key);
-            attendingRsvps.push({ name, familyMember, isFamily: false, isTest: false });
+            attendingRsvps.push({ name, familyMember, isFamily: false, isTest: false, familyHostOrder: 9999 });
           }
         });
 
-      return [...familyEntries, ...attendingRsvps].map((g) => ({
-        ...g,
-        guestKey: makeGuestKey(g.name, g.familyMember)
-      }));
+      return [...familyEntries, ...attendingRsvps]
+        .map((g) => ({
+          ...g,
+          guestKey: makeGuestKey(g.name, g.familyMember)
+        }))
+        .sort((a, b) => {
+          const rankDiff = getFamilySortRank(a.familyMember) - getFamilySortRank(b.familyMember);
+          if (rankDiff !== 0) return rankDiff;
+          if (a.isFamily !== b.isFamily) return a.isFamily ? -1 : 1;
+          if (a.isFamily && b.isFamily) return a.familyHostOrder - b.familyHostOrder;
+          return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+        });
     }
 
     function getSelectableGuestList() {
@@ -6514,6 +6588,74 @@
       return dishes;
     }
 
+    function formatRsvpTimestamp(rsvp) {
+      if (!rsvp) return '';
+      const ms = toMillis(rsvp.createdAt || rsvp.updatedAt);
+      if (!ms || !Number.isFinite(ms)) return '';
+      try {
+        const dt = new Date(ms);
+        const datePart = new Intl.DateTimeFormat('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          timeZone: 'Asia/Manila'
+        }).format(dt);
+        const timePart = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+          timeZone: 'Asia/Manila'
+        }).format(dt);
+        return `${datePart} · ${timePart}`;
+      } catch (_) {
+        return new Date(ms).toLocaleString();
+      }
+    }
+
+    function findAwardsForAttendee(guest) {
+      if (!guest) return [];
+      const { games } = readGamesState();
+      const endedGames = games.filter((g) => g.status === 'done');
+      if (endedGames.length === 0) return [];
+
+      const meta = getAttendeeCardMeta(guest);
+      const gNameLower = String(guest.name || '').trim().toLowerCase();
+      const displayLower = String(meta.displayName || '').trim().toLowerCase();
+      const firstLower = String(meta.cardName || '').trim().toLowerCase();
+
+      const allGuests = getCombinedGuestList();
+      const sameFirstCount = firstLower
+        ? allGuests.filter((other) => String(getAttendeeCardMeta(other).cardName || '').trim().toLowerCase() === firstLower).length
+        : 0;
+      const allowFirstNameMatch = Boolean(firstLower && (sameFirstCount === 1 || (guest.isFamily && gNameLower === firstLower)));
+
+      const awards = [];
+      endedGames.forEach((game) => {
+        const w = normalizeGameWinners(game);
+        const slots = [
+          { rank: 1, medal: '🥇', place: '1st', name: w.first },
+          { rank: 2, medal: '🥈', place: '2nd', name: w.second },
+          { rank: 3, medal: '🥉', place: '3rd', name: w.third }
+        ];
+        slots.forEach((slot) => {
+          const winnerLower = String(slot.name || '').trim().toLowerCase();
+          if (!winnerLower) return;
+          const matches = winnerLower === gNameLower
+            || (displayLower && winnerLower === displayLower)
+            || (allowFirstNameMatch && winnerLower === firstLower);
+          if (matches) {
+            awards.push({
+              rank: slot.rank,
+              medal: slot.medal,
+              place: slot.place,
+              gameTitle: game.title || 'Game'
+            });
+          }
+        });
+      });
+      return awards.sort((a, b) => a.rank - b.rank);
+    }
+
     function renderAttendeeDetailModal(guestKey) {
       const modal = document.getElementById('attendee-detail-modal');
       const previewEl = document.getElementById('attendee-detail-preview');
@@ -6533,6 +6675,8 @@
       const meta = getAttendeeCardMeta(guest);
       const rsvp = findMatchingRsvpForAttendee(guest);
       const dishes = findMatchingDishesForAttendee(guest, rsvp);
+      const awards = findAwardsForAttendee(guest);
+      const rsvpTimeText = formatRsvpTimestamp(rsvp);
       const isCheckedIn = Boolean(liveGuestClaims && liveGuestClaims[guest.guestKey]);
       const teamColor = FAMILY_COLORS[guest.familyMember];
       const colorText = teamColor ? ` · ${teamColor.label}` : '';
@@ -6569,6 +6713,25 @@
           </span>
         ` : ''}
       `;
+
+      const awardsBlock = awards.length > 0
+        ? `
+          <div class="attendee-awards-card">
+            <div class="attendee-awards-head">
+              <span class="material-symbols-outlined" style="font-size:15px">emoji_events</span>
+              <span>Game Awards</span>
+            </div>
+            <div class="attendee-awards-list">
+              ${awards.map((a) => `
+                <span class="attendee-award-badge attendee-award-badge--${a.rank}">
+                  <span>${a.medal}</span>
+                  <span>${escapeHtml(a.place)} · ${escapeHtml(a.gameTitle)}</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
 
       const messageBlock = (isMe && attendeeEditingMessage)
         ? `
@@ -6638,7 +6801,19 @@
         `);
       }
 
-      rowsEl.innerHTML = messageBlock + extraRows.join('');
+      if (rsvpTimeText) {
+        extraRows.push(`
+          <div class="attendee-detail-row">
+            <span class="attendee-detail-row-icon"><span class="material-symbols-outlined" style="font-size:17px">event_available</span></span>
+            <div style="min-width:0;flex:1">
+              <div class="attendee-detail-row-label">RSVPed On</div>
+              <div class="attendee-detail-row-value">${escapeHtml(rsvpTimeText)}</div>
+            </div>
+          </div>
+        `);
+      }
+
+      rowsEl.innerHTML = awardsBlock + messageBlock + extraRows.join('');
 
       if (editBtn) {
         editBtn.style.display = isMe ? 'inline-flex' : 'none';
@@ -6658,7 +6833,7 @@
       const label = document.getElementById('attendee-detail-flip-label');
       const icon = document.getElementById('attendee-detail-flip-icon');
       if (inner) inner.classList.toggle('is-flipped', attendeeCardFlipped);
-      if (label) label.textContent = attendeeCardFlipped ? 'Show Card' : 'View Message';
+      if (label) label.textContent = attendeeCardFlipped ? 'Show Card' : 'View Details';
       if (icon) icon.textContent = attendeeCardFlipped ? 'style' : 'flip';
     }
 
