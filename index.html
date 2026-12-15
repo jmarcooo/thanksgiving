@@ -123,10 +123,10 @@
       top: 0;
       z-index: 40;
       padding-top: env(safe-area-inset-top, 0px);
-      background: rgba(251, 249, 245, 0.94);
+      background: rgba(250, 243, 225, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(91, 0, 6, 0.06);
     }
 
     .header-inner {
@@ -884,7 +884,7 @@
       height: 7px;
     }
 
-    /* ---------- Hero ---------- */
+    /* ---------- Hero (Full-Bleed Seamless Cover) ---------- */
     .sr-only {
       position: absolute;
       width: 1px;
@@ -898,74 +898,74 @@
     }
 
     .hero {
-      padding: 20px 0 28px;
-      background:
-        radial-gradient(650px 320px at 88% 12%, rgba(226, 227, 210, 0.55), transparent 70%),
-        radial-gradient(520px 300px at 10% 85%, rgba(128, 14, 19, 0.05), transparent 70%),
-        var(--surface);
+      padding: 0;
+      background: #faf3e1;
       border-bottom: 1px solid var(--border);
-    }
-
-    .hero-stack {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      justify-content: space-between;
+      min-height: calc(100svh - 68px);
     }
 
-    .hero-banner-frame {
+    .hero-stage {
       position: relative;
       width: 100%;
-      border-radius: 20px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #faf3e1;
       overflow: hidden;
-      background: #f9f6ee;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-lg);
     }
 
-    .hero-banner-frame picture,
-    .hero-banner-frame img {
+    .hero-stage picture {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .hero-stage img {
       display: block;
       width: 100%;
       height: auto;
+      max-height: calc(100svh - 178px);
+      object-fit: contain;
+      object-position: center;
     }
 
-    .hero-below-bar {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      align-items: stretch;
+    .hero-dock {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(250, 243, 225, 0) 0%, #faf3e1 18%, #faf3e1 100%);
+      padding: 10px 0 22px;
     }
 
-    .hero-meta-row {
+    .hero-dock-inner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 20px;
-      padding: 13px 18px;
-      border-radius: var(--radius-md);
-      background: var(--surface-low);
-      border: 1px solid var(--border);
+      gap: 14px 20px;
     }
 
     .hero-meta-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 20px;
+      gap: 6px 18px;
     }
 
     .hero-meta-item {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 500;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--ink);
     }
 
     .hero-meta-item .material-symbols-outlined {
-      font-size: 19px;
+      font-size: 18px;
       color: var(--primary-accent);
     }
 
@@ -974,6 +974,58 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+    }
+
+    .hero-pill-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 24px rgba(91, 0, 6, 0.22);
+      transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .hero-pill-cta:hover {
+      background: var(--primary-accent);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(91, 0, 6, 0.28);
+    }
+
+    .hero-pill-cta:active {
+      transform: scale(0.98);
+    }
+
+    .hero-dock .countdown-strip {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      gap: 14px;
+    }
+
+    .hero-dock .countdown-eyebrow {
+      font-size: 10px;
+    }
+
+    .hero-dock .countdown-caption {
+      font-size: 14px;
+    }
+
+    .hero-dock .count-unit {
+      min-width: 44px;
+      padding: 4px 7px;
+    }
+
+    .hero-dock .count-num {
+      font-size: 17px;
     }
 
     .btn {
@@ -3298,12 +3350,6 @@
       .toast {
         bottom: 24px;
       }
-      .hero {
-        padding: 28px 0 36px;
-      }
-      .hero-stack {
-        gap: 18px;
-      }
       .timeline-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -3786,43 +3832,60 @@
 
     @media (max-width: 899px) {
       .hero {
-        padding: 12px 0 18px;
+        padding: 0;
+        min-height: calc(100svh - 68px - 72px);
       }
 
-      .hero-stack {
-        gap: 12px;
+      .hero-stage {
+        align-items: flex-start;
       }
 
-      .hero-banner-frame {
-        border-radius: 16px;
+      .hero-stage img {
+        width: 100%;
+        max-height: none;
       }
 
-      .hero-cta-row {
-        display: none;
+      .hero-dock {
+        padding: 4px 0 18px;
       }
 
-      .hero-meta-row {
-        padding: 10px 13px;
-        gap: 6px 14px;
-        border-radius: 13px;
+      .hero-dock-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
       }
 
       .hero-meta-group {
-        gap: 6px 14px;
+        justify-content: center;
+        gap: 4px 12px;
       }
 
       .hero-meta-item {
-        font-size: 12.5px;
+        font-size: 12px;
       }
 
-      .countdown-strip {
-        padding: 12px 14px;
-        gap: 10px;
-        border-radius: 14px;
+      .hero-desktop-only {
+        display: none !important;
+      }
+
+      .hero-cta-row {
+        width: 100%;
+      }
+
+      .hero-pill-cta {
+        width: 100%;
+        padding: 13px 20px;
+      }
+
+      .hero-dock .countdown-strip {
+        padding: 10px 14px;
+        gap: 8px;
+        border-radius: 16px;
+        width: 100%;
       }
 
       .countdown-caption {
-        font-size: 15px;
+        font-size: 14px;
       }
 
       .countdown-digits {
@@ -3832,7 +3895,7 @@
       }
 
       .count-num {
-        font-size: 18px;
+        font-size: 17px;
       }
 
       .attendees-strip {
@@ -3937,36 +4000,28 @@
   <main id="top" class="app-shell-main">
     <!-- APP VIEW 1: Program & Home -->
     <div class="app-view is-active" data-app-view="program">
-    <!-- Hero Section -->
+    <!-- Hero Section (Full-Bleed Seamless Cover) -->
     <section class="hero">
-      <div class="container hero-stack">
-        <h1 class="sr-only">2026 Odoño Family 5th Annual Thanksgiving Party</h1>
+      <h1 class="sr-only">2026 Odoño Family 5th Annual Thanksgiving Party</h1>
 
-        <div class="hero-banner-frame">
-          <picture>
-            <source media="(max-width: 767px)" srcset="./hero-mobile.jpg" />
-            <img src="./hero-desktop.jpg" alt="2026 Odoño Family Thanksgiving Party" fetchpriority="high" />
-          </picture>
-        </div>
+      <div class="hero-stage">
+        <picture>
+          <source media="(max-width: 767px)" srcset="./hero-mobile.jpg" />
+          <img src="./hero-desktop.jpg" alt="2026 Odoño Family Thanksgiving Party" fetchpriority="high" />
+        </picture>
+      </div>
 
-        <div class="hero-below-bar">
-          <div class="hero-meta-row">
-            <div class="hero-meta-group">
-              <span class="hero-meta-item">
-                <span class="material-symbols-outlined">event</span>
-                <span>Wednesday, Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
-              </span>
-              <a href="#info" class="hero-meta-item">
-                <span class="material-symbols-outlined">pin_drop</span>
-                <span>Casa Miani San Jose Village, Alabang</span>
-              </a>
-            </div>
-            <div class="hero-cta-row">
-              <button type="button" id="hero-camera-btn" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
-                <span class="material-symbols-outlined" style="font-size:18px">photo_camera</span>
-                <span>Snap &amp; Share Moment</span>
-              </button>
-            </div>
+      <div class="hero-dock">
+        <div class="container hero-dock-inner">
+          <div class="hero-meta-group">
+            <span class="hero-meta-item">
+              <span class="material-symbols-outlined">event</span>
+              <span>Dec 30, 2026 · 3:00 PM – 10:00 PM</span>
+            </span>
+            <a href="#info" class="hero-meta-item">
+              <span class="material-symbols-outlined">pin_drop</span>
+              <span>Casa Miani, Alabang</span>
+            </a>
           </div>
 
           <div class="countdown-strip" id="countdown-strip">
@@ -3980,6 +4035,17 @@
               <div class="count-unit"><span class="count-num" id="cd-mins">--</span><span class="count-text">Min</span></div>
               <div class="count-unit"><span class="count-num" id="cd-secs">--</span><span class="count-text">Sec</span></div>
             </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#program" class="hero-pill-cta">
+              <span>Explore Program</span>
+              <span class="material-symbols-outlined" style="font-size:18px">arrow_downward</span>
+            </a>
+            <button type="button" id="hero-camera-btn" class="btn btn-secondary hero-desktop-only" style="border-radius:9999px;padding:11px 18px;font-size:13.5px">
+              <span class="material-symbols-outlined" style="font-size:18px">photo_camera</span>
+              <span>Snap Moment</span>
+            </button>
           </div>
         </div>
       </div>
