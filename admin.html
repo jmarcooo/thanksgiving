@@ -212,23 +212,27 @@
           </div>
         </div>
 
-        <!-- Mode Tabs: Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards -->
-        <div class="grid grid-cols-4 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
-          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[11px] sm:text-[11.5px] shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+        <!-- Mode Tabs: Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards vs RSVP Invites -->
+        <div class="grid grid-cols-5 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
+          <button type="button" data-games-tab="list" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[10.5px] sm:text-[11.5px] shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">casino</span>
             <span>Games</span>
           </button>
-          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <button type="button" data-games-tab="drops" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">redeem</span>
             <span>Drops</span>
           </button>
-          <button type="button" data-games-tab="gallery" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <button type="button" data-games-tab="gallery" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">photo_library</span>
             <span>Gallery</span>
           </button>
-          <button type="button" data-games-tab="attendees" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <button type="button" data-games-tab="attendees" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">badge</span>
             <span>Cards</span>
+          </button>
+          <button type="button" data-games-tab="invites" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[10.5px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+            <span class="material-symbols-outlined text-[15px]">confirmation_number</span>
+            <span>Invites</span>
           </button>
         </div>
 
@@ -475,6 +479,76 @@
             </div>
           </div>
         </div>
+
+        <!-- PANEL 6: INVITE-ONLY RSVP PASSES (1 RSVP PER INVITE) -->
+        <div id="games-panel-invites" class="hidden flex-col gap-space-md">
+          <div class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-primary-container">confirmation_number</span>
+                <span class="font-title-md text-[16px] font-semibold text-primary">Create Single-Use RSVP Invite</span>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-[9999px] bg-primary-container/10 text-primary-container font-label-sm text-[10px] uppercase tracking-wider">1 RSVP / Invite</span>
+            </div>
+            <p class="font-body-md text-[12px] text-on-surface-variant leading-relaxed">
+              RSVP is now <strong>invite-only</strong>. Each invite link or code you create here can be used for <strong>exactly 1 RSVP</strong> and locks automatically the moment it’s submitted.
+            </p>
+            <form id="admin-create-invite-form" class="flex flex-col gap-2.5">
+              <div>
+                <label for="invite-guest-hint" class="block font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Guest Name / Label (Optional)</label>
+                <input id="invite-guest-hint" type="text" maxlength="60" placeholder="e.g. Tita Lorna (pre-fills their RSVP name)" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-[13px] text-on-surface focus:outline-none focus:border-primary" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="invite-family-select" class="block font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Family Circle (Optional)</label>
+                  <select id="invite-family-select" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-[13px] text-on-surface focus:outline-none focus:border-primary">
+                    <option value="">Let guest choose</option>
+                    <option value="Wally &amp; Joji">Wally &amp; Joji</option>
+                    <option value="James &amp; Hazel">James &amp; Hazel</option>
+                    <option value="Jamie">Jamie</option>
+                    <option value="Marco &amp; Chai">Marco &amp; Chai</option>
+                    <option value="Jeanne">Jeanne</option>
+                    <option value="Jan Marie">Jan Marie</option>
+                    <option value="Joanna &amp; Ced">Joanna &amp; Ced</option>
+                    <option value="Janis">Janis</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="invite-qty-select" class="block font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">How Many Invites</label>
+                  <select id="invite-qty-select" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-[13px] text-on-surface focus:outline-none focus:border-primary">
+                    <option value="1" selected>1 Invite</option>
+                    <option value="2">2 Invites</option>
+                    <option value="3">3 Invites</option>
+                    <option value="5">5 Invites</option>
+                    <option value="10">10 Invites</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" id="admin-create-invite-btn" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">add_link</span>
+                <span>Generate Invite Link</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-surface-container-low rounded-xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="font-title-md text-[15px] font-semibold text-primary">Created Invites</span>
+                <span id="admin-invites-avail-stat" class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px]">0 available</span>
+                <span id="admin-invites-used-stat" class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px]">0 used</span>
+              </div>
+              <div class="flex items-center gap-1" id="admin-invites-filter-row">
+                <button type="button" data-invite-filter="all" class="invite-filter-btn px-2.5 py-1 rounded-[9999px] bg-primary text-on-primary font-label-sm text-[10.5px]">All</button>
+                <button type="button" data-invite-filter="available" class="invite-filter-btn px-2.5 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px]">Available</button>
+                <button type="button" data-invite-filter="used" class="invite-filter-btn px-2.5 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px]">Used</button>
+              </div>
+            </div>
+            <div id="admin-invites-list" class="flex flex-col gap-2">
+              <p class="font-body-md text-[13px] text-on-surface-variant">Loading invites...</p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -535,6 +609,10 @@
     const ATTENDEE_PROFILES_QUERY = query(
       collection(db, 'lucky_drops'),
       where('type', '==', 'attendee_profile')
+    );
+    const RSVP_INVITES_QUERY = query(
+      collection(db, 'lucky_drops'),
+      where('type', '==', 'rsvp_invite')
     );
     const DRIVE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw42_t9CINYiTHB5Nurl_EO_HCoeeblP6EtNdqUj6m8cvOaIsbr7sS0TKBMRsqOMyvJ/exec';
 
@@ -982,7 +1060,8 @@
         list: document.getElementById('games-panel-list'),
         drops: document.getElementById('games-panel-drops'),
         gallery: document.getElementById('games-panel-gallery'),
-        attendees: document.getElementById('games-panel-attendees')
+        attendees: document.getElementById('games-panel-attendees'),
+        invites: document.getElementById('games-panel-invites')
       };
 
       Object.entries(panels).forEach(([key, el]) => {
@@ -2393,6 +2472,304 @@
       renderAdminAttendees();
     }, () => {});
 
+    // ---------- Single-Use Invite-Only RSVP Manager ----------
+    let adminRsvpInvites = [];
+    let adminInvitesLoaded = false;
+    let adminInviteFilter = 'all';
+
+    function generateInviteCode() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'TG-';
+      for (let i = 0; i < 6; i += 1) {
+        out += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      return out;
+    }
+
+    function buildInviteUrl(code) {
+      try {
+        const url = new URL('./invitation.html', window.location.href);
+        url.searchParams.set('invite', code);
+        url.hash = 'rsvp-form';
+        return url.toString();
+      } catch (_) {
+        return `https://jmarcooo.github.io/thanksgiving/invitation.html?invite=${encodeURIComponent(code)}#rsvp-form`;
+      }
+    }
+
+    async function copyTextSafe(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function formatInviteDate(ts) {
+      const ms = ts && typeof ts.toMillis === 'function' ? ts.toMillis() : (ts && typeof ts.seconds === 'number' ? ts.seconds * 1000 : 0);
+      if (!ms) return '';
+      try {
+        return new Intl.DateTimeFormat('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'Asia/Manila'
+        }).format(new Date(ms));
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function renderAdminInvites() {
+      const listEl = document.getElementById('admin-invites-list');
+      const availEl = document.getElementById('admin-invites-avail-stat');
+      const usedEl = document.getElementById('admin-invites-used-stat');
+      const availCount = adminRsvpInvites.filter((i) => !i.used).length;
+      const usedCount = adminRsvpInvites.filter((i) => i.used).length;
+      if (availEl) availEl.textContent = `${availCount} available`;
+      if (usedEl) usedEl.textContent = `${usedCount} used`;
+      if (!listEl) return;
+
+      if (!adminInvitesLoaded) {
+        listEl.innerHTML = '<p class="font-body-md text-[13px] text-on-surface-variant">Loading invites...</p>';
+        return;
+      }
+
+      const filtered = adminRsvpInvites.filter((inv) => {
+        if (adminInviteFilter === 'available') return !inv.used;
+        if (adminInviteFilter === 'used') return Boolean(inv.used);
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const msg = adminRsvpInvites.length === 0
+          ? 'No invites created yet. Generate a single-use invite above to let a guest RSVP.'
+          : 'No invites match this filter.';
+        listEl.innerHTML = `<p class="font-body-md text-[13px] text-on-surface-variant py-1">${msg}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((inv) => {
+        const code = String(inv.code || '').trim();
+        const used = Boolean(inv.used);
+        const hint = String(inv.guestHint || '').trim();
+        const fam = String(inv.familyMember || '').trim();
+        const usedBy = String(inv.usedByName || '').trim();
+        const usedWhen = formatInviteDate(inv.usedAt);
+        const createdWhen = formatInviteDate(inv.createdAt);
+
+        const statusBadge = used
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider"><span class="material-symbols-outlined text-[12px]">check_circle</span>Used</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider"><span class="material-symbols-outlined text-[12px]">mark_email_unread</span>Available</span>`;
+
+        return `
+          <div class="p-3 rounded-xl bg-surface-container-lowest border ${used ? 'border-outline-variant/35 opacity-80' : 'border-outline-variant/60'} flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <code class="px-2 py-0.5 rounded-md bg-primary/10 text-primary font-mono text-[13px] font-bold tracking-wider">${escapeHtml(code)}</code>
+                  ${statusBadge}
+                  ${fam ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-surface-container-low border border-outline-variant/40 text-on-surface-variant font-label-sm text-[10px]">Team ${escapeHtml(fam)}</span>` : ''}
+                </div>
+                <div class="mt-1 text-[12px] text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  ${hint ? `<span>For: <strong class="text-on-surface">${escapeHtml(hint)}</strong></span>` : '<span>Open single-use invite</span>'}
+                  ${used && usedBy ? `<span>· Claimed by <strong class="text-primary">${escapeHtml(usedBy)}</strong>${usedWhen ? ` (${escapeHtml(usedWhen)})` : ''}</span>` : (createdWhen ? `<span>· Created ${escapeHtml(createdWhen)}</span>` : '')}
+                </div>
+              </div>
+              <button type="button" data-delete-invite-id="${escapeHtml(inv._docId)}" data-delete-invite-code="${escapeHtml(code)}" data-delete-invite-used="${used ? '1' : '0'}" title="${used ? 'Remove record' : 'Revoke invite'}" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-error hover:text-on-error text-on-surface-variant transition-colors inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+            ${!used ? `
+              <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-outline-variant/25">
+                <button type="button" data-copy-invite-link="${escapeHtml(code)}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-primary-container/12 hover:bg-primary-container text-primary-container hover:text-on-primary font-label-sm text-[11px] font-semibold transition-colors inline-flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">link</span>
+                  <span>Copy Invite Link</span>
+                </button>
+                <button type="button" data-copy-invite-code="${escapeHtml(code)}" class="py-1.5 px-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-[11px] font-semibold transition-colors inline-flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                  <span>Code</span>
+                </button>
+                <button type="button" data-share-invite-code="${escapeHtml(code)}" data-share-invite-hint="${escapeHtml(hint)}" class="py-1.5 px-2.5 rounded-lg bg-secondary-container/70 hover:bg-secondary text-secondary hover:text-on-secondary font-label-sm text-[11px] font-semibold transition-colors inline-flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">share</span>
+                  <span>Share</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('admin-invites-filter-row')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.invite-filter-btn');
+      if (!btn) return;
+      adminInviteFilter = btn.getAttribute('data-invite-filter') || 'all';
+      document.querySelectorAll('#admin-invites-filter-row .invite-filter-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-primary', active);
+        b.classList.toggle('text-on-primary', active);
+        b.classList.toggle('bg-surface-container', !active);
+        b.classList.toggle('text-on-surface-variant', !active);
+      });
+      renderAdminInvites();
+    });
+
+    document.getElementById('admin-create-invite-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hintEl = document.getElementById('invite-guest-hint');
+      const famEl = document.getElementById('invite-family-select');
+      const qtyEl = document.getElementById('invite-qty-select');
+      const submitBtn = document.getElementById('admin-create-invite-btn');
+
+      const guestHint = (hintEl?.value || '').trim();
+      const familyMember = (famEl?.value || '').trim();
+      const qty = Math.max(1, Math.min(10, parseInt(qtyEl?.value || '1', 10) || 1));
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">hourglass_top</span><span>Creating...</span>';
+      }
+
+      try {
+        const existingCodes = new Set(adminRsvpInvites.map((i) => String(i.code || '').toUpperCase()));
+        const createdCodes = [];
+        for (let i = 0; i < qty; i += 1) {
+          let code = generateInviteCode();
+          let guard = 0;
+          while (existingCodes.has(code) && guard < 20) {
+            code = generateInviteCode();
+            guard += 1;
+          }
+          existingCodes.add(code);
+          const docId = `invite_${code}`;
+          await setDoc(doc(db, 'lucky_drops', docId), {
+            type: 'rsvp_invite',
+            code,
+            guestHint: qty === 1 ? guestHint : (guestHint ? `${guestHint} #${i + 1}` : ''),
+            familyMember,
+            used: false,
+            usedByName: '',
+            usedRsvpId: '',
+            usedAt: null,
+            createdAt: serverTimestamp()
+          });
+          createdCodes.push(code);
+        }
+
+        if (hintEl) hintEl.value = '';
+        if (qtyEl) qtyEl.value = '1';
+
+        if (createdCodes.length === 1) {
+          const link = buildInviteUrl(createdCodes[0]);
+          const copied = await copyTextSafe(link);
+          showToast(copied ? `Invite ${createdCodes[0]} created & link copied!` : `Invite ${createdCodes[0]} created!`);
+        } else {
+          showToast(`Created ${createdCodes.length} single-use invites!`);
+        }
+      } catch (err) {
+        console.error('Create invite error:', err);
+        showToast('Could not create invite. Please try again.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">add_link</span><span>Generate Invite Link</span>';
+        }
+      }
+    });
+
+    document.getElementById('admin-invites-list')?.addEventListener('click', async (e) => {
+      const copyLinkBtn = e.target.closest('[data-copy-invite-link]');
+      if (copyLinkBtn) {
+        const code = copyLinkBtn.getAttribute('data-copy-invite-link');
+        const ok = await copyTextSafe(buildInviteUrl(code));
+        showToast(ok ? `Copied invite link (${code})` : 'Could not copy link');
+        return;
+      }
+
+      const copyCodeBtn = e.target.closest('[data-copy-invite-code]');
+      if (copyCodeBtn) {
+        const code = copyCodeBtn.getAttribute('data-copy-invite-code');
+        const ok = await copyTextSafe(code);
+        showToast(ok ? `Copied code ${code}` : 'Could not copy code');
+        return;
+      }
+
+      const shareBtn = e.target.closest('[data-share-invite-code]');
+      if (shareBtn) {
+        const code = shareBtn.getAttribute('data-share-invite-code');
+        const hint = shareBtn.getAttribute('data-share-invite-hint') || '';
+        const url = buildInviteUrl(code);
+        const text = hint
+          ? `Hi ${hint}! Here’s your personal single-use RSVP link for Odoño Family Thanksgiving 2026 (Code: ${code}):`
+          : `You’re invited to Odoño Family Thanksgiving 2026! Use this personal single-use RSVP link (Code: ${code}):`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Thanksgiving 2026 Personal RSVP Invite', text, url });
+            return;
+          } catch (_) {}
+        }
+        const ok = await copyTextSafe(`${text} ${url}`);
+        showToast(ok ? `Invite message copied (${code})` : 'Could not share link');
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-invite-id]');
+      if (delBtn) {
+        const docId = delBtn.getAttribute('data-delete-invite-id');
+        const code = delBtn.getAttribute('data-delete-invite-code') || '';
+        const isUsed = delBtn.getAttribute('data-delete-invite-used') === '1';
+        const ok = await confirmAction({
+          title: isUsed ? 'Remove Invite Record?' : 'Revoke Invite Link?',
+          message: isUsed
+            ? `Remove the used record for ${code}? (The guest’s RSVP stays in the guest list.)`
+            : `Revoke invite ${code}? Anyone opening this link will no longer be able to RSVP.`,
+          confirmLabel: isUsed ? 'Remove' : 'Revoke',
+          variant: 'danger',
+          icon: 'delete'
+        });
+        if (!ok) return;
+        try {
+          await deleteDoc(doc(db, 'lucky_drops', docId));
+          showToast(isUsed ? `Removed invite ${code}` : `Revoked invite ${code}`);
+        } catch (err) {
+          console.error('Delete invite error:', err);
+          showToast('Could not remove invite');
+        }
+      }
+    });
+
+    onSnapshot(RSVP_INVITES_QUERY, (snap) => {
+      const toMs = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : (t && typeof t.seconds === 'number' ? t.seconds * 1000 : 0));
+      adminRsvpInvites = snap.docs
+        .map((d) => ({ _docId: d.id, ...d.data() }))
+        .sort((a, b) => {
+          if (Boolean(a.used) !== Boolean(b.used)) return a.used ? 1 : -1;
+          return toMs(b.createdAt) - toMs(a.createdAt);
+        });
+      adminInvitesLoaded = true;
+      renderAdminInvites();
+    }, () => {
+      adminInvitesLoaded = true;
+      renderAdminInvites();
+    });
+
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
       document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
@@ -2402,6 +2779,7 @@
 
     populateAdminAttendeeTeamFilter();
     renderAdminAttendees();
+    renderAdminInvites();
     renderTestUsersToggle();
     renderAdminGames();
   </script>
