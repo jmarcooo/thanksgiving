@@ -726,6 +726,10 @@
       aspect-ratio: 2 / 3;
       perspective: 1200px;
       cursor: pointer;
+      touch-action: pan-y;
+      will-change: transform, opacity;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .attendee-flip-inner {
@@ -734,6 +738,10 @@
       height: 100%;
       transform-style: preserve-3d;
       transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .attendee-flip-inner.no-flip-transition {
+      transition: none !important;
     }
 
     .attendee-flip-inner.is-flipped {
@@ -978,6 +986,46 @@
 
     .attendee-popup-pill-btn--primary:hover {
       background: var(--primary-accent);
+    }
+
+    .attendee-popup-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: -2px;
+    }
+
+    .attendee-popup-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(251, 249, 245, 0.16);
+      color: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .attendee-popup-nav-btn:hover {
+      background: rgba(251, 249, 245, 0.28);
+      transform: scale(1.06);
+    }
+
+    .attendee-popup-nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .attendee-popup-nav-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.84);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      user-select: none;
     }
 
     .attendee-detail-badges {
@@ -4971,6 +5019,16 @@
           <span id="attendee-detail-edit-photo-label">Set My Card Photo</span>
         </button>
       </div>
+
+      <div id="attendee-popup-nav" class="attendee-popup-nav" aria-label="Browse attendee cards">
+        <button type="button" id="attendee-detail-prev-btn" class="attendee-popup-nav-btn" aria-label="Previous attendee">
+          <span class="material-symbols-outlined" style="font-size:19px">chevron_left</span>
+        </button>
+        <span id="attendee-detail-counter" class="attendee-popup-nav-counter">1 / 1 · Swipe</span>
+        <button type="button" id="attendee-detail-next-btn" class="attendee-popup-nav-btn" aria-label="Next attendee">
+          <span class="material-symbols-outlined" style="font-size:19px">chevron_right</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -6829,12 +6887,38 @@
       const rowsEl = document.getElementById('attendee-detail-rows');
       const editBtn = document.getElementById('attendee-detail-edit-photo-btn');
       const editLabel = document.getElementById('attendee-detail-edit-photo-label');
+      const navEl = document.getElementById('attendee-popup-nav');
+      const counterEl = document.getElementById('attendee-detail-counter');
       if (!modal || !previewEl || !nameEl || !badgesEl || !rowsEl) return;
 
-      const guest = getCombinedGuestList().find((item) => item.guestKey === guestKey);
+      const list = getCombinedGuestList();
+      const guestIdx = list.findIndex((item) => item.guestKey === guestKey);
+      const guest = guestIdx >= 0 ? list[guestIdx] : null;
       if (!guest) {
         closeAttendeeDetailModal();
         return;
+      }
+
+      if (navEl) {
+        navEl.style.display = list.length > 1 ? 'flex' : 'none';
+      }
+      if (counterEl && list.length > 1) {
+        counterEl.textContent = `${guestIdx + 1} / ${list.length} · Swipe`;
+      }
+
+      // Silently prefetch previous & next neighbor portraits so swiping feels instantaneous
+      if (list.length > 1) {
+        const neighbors = [
+          list[(guestIdx + 1) % list.length],
+          list[(guestIdx - 1 + list.length) % list.length]
+        ];
+        neighbors.forEach((nGuest) => {
+          const nUrl = getAttendeeCardMeta(nGuest).photoUrl;
+          if (nUrl) {
+            const img = new Image();
+            img.src = nUrl;
+          }
+        });
       }
 
       const meta = getAttendeeCardMeta(guest);
@@ -6990,32 +7074,122 @@
 
     let attendeeCardFlipped = false;
     let attendeeEditingMessage = false;
+    let attendeeModalDidSwipe = false;
+    let attendeeModalTransitioning = false;
+    let attendeeModalSlideOutTimer = null;
+    let attendeeModalSlideInTimer = null;
 
-    function setAttendeeCardFlipped(flipped) {
+    function resetAttendeeStageStyle() {
+      clearTimeout(attendeeModalSlideOutTimer);
+      clearTimeout(attendeeModalSlideInTimer);
+      attendeeModalTransitioning = false;
+      const stage = document.getElementById('attendee-flip-stage');
+      if (stage) {
+        stage.style.transition = '';
+        stage.style.transform = '';
+        stage.style.opacity = '';
+      }
+    }
+
+    function setAttendeeCardFlipped(flipped, { instant = false } = {}) {
       attendeeCardFlipped = Boolean(flipped);
       if (!attendeeCardFlipped) attendeeEditingMessage = false;
       const inner = document.getElementById('attendee-flip-inner');
       const label = document.getElementById('attendee-detail-flip-label');
       const icon = document.getElementById('attendee-detail-flip-icon');
-      if (inner) inner.classList.toggle('is-flipped', attendeeCardFlipped);
+      if (inner) {
+        if (instant) {
+          inner.classList.add('no-flip-transition');
+          inner.classList.toggle('is-flipped', attendeeCardFlipped);
+          void inner.offsetWidth;
+          inner.classList.remove('no-flip-transition');
+        } else {
+          inner.classList.toggle('is-flipped', attendeeCardFlipped);
+        }
+      }
       if (label) label.textContent = attendeeCardFlipped ? 'Show Card' : 'View Details';
       if (icon) icon.textContent = attendeeCardFlipped ? 'style' : 'flip';
     }
 
+    function navigateAttendeeDetailModal(step, { animate = true } = {}) {
+      if (!activeAttendeeDetailKey || attendeeEditingMessage || attendeeModalTransitioning) return;
+      const list = getCombinedGuestList();
+      if (list.length <= 1) return;
+      const currentIdx = list.findIndex((item) => item.guestKey === activeAttendeeDetailKey);
+      if (currentIdx < 0) return;
+
+      const dir = step >= 0 ? 1 : -1;
+      const nextIdx = (currentIdx + dir + list.length) % list.length;
+      const nextGuest = list[nextIdx];
+      if (!nextGuest) return;
+
+      const stage = document.getElementById('attendee-flip-stage');
+      if (!animate || !stage) {
+        activeAttendeeDetailKey = nextGuest.guestKey;
+        attendeeEditingMessage = false;
+        setAttendeeCardFlipped(false, { instant: true });
+        renderAttendeeDetailModal(nextGuest.guestKey);
+        return;
+      }
+
+      attendeeModalTransitioning = true;
+      clearTimeout(attendeeModalSlideOutTimer);
+      clearTimeout(attendeeModalSlideInTimer);
+
+      const exitX = dir > 0 ? -120 : 120;
+      const exitRot = dir > 0 ? -4 : 4;
+      stage.style.transition = 'transform 135ms ease-out, opacity 135ms ease-out';
+      stage.style.transform = `translate3d(${exitX}px, 0, 0) rotate(${exitRot}deg)`;
+      stage.style.opacity = '0';
+
+      attendeeModalSlideOutTimer = setTimeout(() => {
+        if (!activeAttendeeDetailKey) {
+          resetAttendeeStageStyle();
+          return;
+        }
+        activeAttendeeDetailKey = nextGuest.guestKey;
+        attendeeEditingMessage = false;
+        setAttendeeCardFlipped(false, { instant: true });
+        renderAttendeeDetailModal(nextGuest.guestKey);
+
+        const enterX = dir > 0 ? 76 : -76;
+        const enterRot = dir > 0 ? 2.5 : -2.5;
+        stage.style.transition = 'none';
+        stage.style.transform = `translate3d(${enterX}px, 0, 0) rotate(${enterRot}deg)`;
+        stage.style.opacity = '0';
+        void stage.offsetWidth;
+
+        stage.style.transition = 'transform 230ms cubic-bezier(0.22, 1, 0.36, 1), opacity 210ms ease-out';
+        stage.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+        stage.style.opacity = '1';
+
+        attendeeModalSlideInTimer = setTimeout(() => {
+          stage.style.transition = '';
+          stage.style.transform = '';
+          stage.style.opacity = '';
+          attendeeModalTransitioning = false;
+        }, 240);
+      }, 135);
+    }
+
     function openAttendeeDetailModal(guestKey) {
       if (!guestKey) return;
+      resetAttendeeStageStyle();
       activeAttendeeDetailKey = guestKey;
       attendeeEditingMessage = false;
-      setAttendeeCardFlipped(false);
+      attendeeModalDidSwipe = false;
+      setAttendeeCardFlipped(false, { instant: true });
       renderAttendeeDetailModal(guestKey);
       const modal = document.getElementById('attendee-detail-modal');
       if (modal) modal.classList.add('is-open');
     }
 
     function closeAttendeeDetailModal() {
+      resetAttendeeStageStyle();
       activeAttendeeDetailKey = '';
       attendeeEditingMessage = false;
-      setAttendeeCardFlipped(false);
+      attendeeModalDidSwipe = false;
+      setAttendeeCardFlipped(false, { instant: true });
       carouselPausedUntil = Date.now() + 600;
       carouselNeedsSync = true;
       const modal = document.getElementById('attendee-detail-modal');
@@ -7024,13 +7198,115 @@
 
     document.getElementById('close-attendee-detail-btn')?.addEventListener('click', closeAttendeeDetailModal);
     document.getElementById('attendee-detail-modal')?.addEventListener('click', (e) => {
+      if (attendeeModalDidSwipe) {
+        attendeeModalDidSwipe = false;
+        return;
+      }
       if (e.target === e.currentTarget) closeAttendeeDetailModal();
     });
 
-    document.getElementById('attendee-flip-stage')?.addEventListener('click', (e) => {
-      if (e.target.closest('button, textarea, input, form, a')) return;
-      setAttendeeCardFlipped(!attendeeCardFlipped);
+    document.getElementById('attendee-detail-prev-btn')?.addEventListener('click', () => {
+      navigateAttendeeDetailModal(-1);
     });
+    document.getElementById('attendee-detail-next-btn')?.addEventListener('click', () => {
+      navigateAttendeeDetailModal(1);
+    });
+
+    const attendeeFlipStageEl = document.getElementById('attendee-flip-stage');
+    if (attendeeFlipStageEl) {
+      let swipePointerId = null;
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeLastDx = 0;
+      let swipeStartTs = 0;
+      let swipeAxis = '';
+
+      attendeeFlipStageEl.addEventListener('pointerdown', (e) => {
+        if (attendeeEditingMessage || attendeeModalTransitioning) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button, textarea, input, form, a')) return;
+        if (getCombinedGuestList().length <= 1) return;
+
+        swipePointerId = e.pointerId;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+        swipeLastDx = 0;
+        swipeStartTs = performance.now();
+        swipeAxis = '';
+        attendeeModalDidSwipe = false;
+      });
+
+      attendeeFlipStageEl.addEventListener('pointermove', (e) => {
+        if (swipePointerId === null || e.pointerId !== swipePointerId) return;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+
+        if (!swipeAxis) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+            swipeAxis = 'y';
+            return;
+          }
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            swipeAxis = 'x';
+            attendeeModalDidSwipe = true;
+            try { attendeeFlipStageEl.setPointerCapture(e.pointerId); } catch (_) {}
+          } else {
+            return;
+          }
+        }
+
+        if (swipeAxis !== 'x') return;
+        swipeLastDx = dx;
+        attendeeFlipStageEl.style.transition = 'none';
+        attendeeFlipStageEl.style.transform = `translate3d(${dx * 0.72}px, 0, 0) rotate(${dx * 0.022}deg)`;
+        attendeeFlipStageEl.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx) / 420));
+      });
+
+      const finishModalSwipe = (e) => {
+        if (swipePointerId === null || (e && e.pointerId !== swipePointerId)) return;
+        const wasHorizontal = swipeAxis === 'x';
+        const dx = swipeLastDx;
+        const elapsed = Math.max(1, performance.now() - swipeStartTs);
+        const velocity = Math.abs(dx) / elapsed;
+        try {
+          if (attendeeFlipStageEl.hasPointerCapture?.(swipePointerId)) {
+            attendeeFlipStageEl.releasePointerCapture(swipePointerId);
+          }
+        } catch (_) {}
+
+        swipePointerId = null;
+        swipeAxis = '';
+        swipeLastDx = 0;
+
+        if (!wasHorizontal) return;
+
+        // Keep click suppression brief so the synthetic click after swipe never flips the card
+        setTimeout(() => { attendeeModalDidSwipe = false; }, 120);
+
+        if (Math.abs(dx) >= 48 || (Math.abs(dx) >= 24 && velocity >= 0.35)) {
+          navigateAttendeeDetailModal(dx < 0 ? 1 : -1, { animate: true });
+        } else {
+          attendeeFlipStageEl.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease';
+          attendeeFlipStageEl.style.transform = '';
+          attendeeFlipStageEl.style.opacity = '';
+          setTimeout(() => {
+            if (!attendeeModalTransitioning) attendeeFlipStageEl.style.transition = '';
+          }, 210);
+        }
+      };
+
+      attendeeFlipStageEl.addEventListener('pointerup', finishModalSwipe);
+      attendeeFlipStageEl.addEventListener('pointercancel', finishModalSwipe);
+
+      attendeeFlipStageEl.addEventListener('click', (e) => {
+        if (attendeeModalDidSwipe) {
+          attendeeModalDidSwipe = false;
+          return;
+        }
+        if (e.target.closest('button, textarea, input, form, a')) return;
+        setAttendeeCardFlipped(!attendeeCardFlipped);
+      });
+    }
 
     document.getElementById('attendee-detail-rows')?.addEventListener('click', (e) => {
       if (e.target.closest('#attendee-message-edit-btn')) {
@@ -9043,9 +9319,17 @@
     );
 
     document.addEventListener('keydown', (e) => {
+      const attendeeModal = document.getElementById('attendee-detail-modal');
+      if (attendeeModal?.classList.contains('is-open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !attendeeEditingMessage) {
+          e.preventDefault();
+          navigateAttendeeDetailModal(e.key === 'ArrowRight' ? 1 : -1);
+        }
+        return;
+      }
       if (e.key !== 'Escape') return;
       closeProfilePopover();
-      const attendeeModal = document.getElementById('attendee-detail-modal');
       if (attendeeModal?.classList.contains('is-open')) {
         closeAttendeeDetailModal();
       }
