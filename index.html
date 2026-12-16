@@ -500,6 +500,8 @@
       overflow-x: auto;
       padding: 4px 20px 10px;
       scroll-behavior: auto;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -6289,8 +6291,9 @@
     let carouselListenersBound = false;
     let carouselPausedUntil = 0;
     let carouselIsHovering = false;
-    let carouselIsDragging = false;
-    let carouselDragStartedAt = 0;
+    let carouselIsTouching = false;
+    let carouselIsMouseDown = false;
+    let carouselTouchStartedAt = 0;
     let carouselDragStartX = 0;
     let carouselDragStartY = 0;
     let carouselDidMove = false;
@@ -6299,6 +6302,9 @@
     let carouselFloatLeft = 0;
     let carouselNeedsSync = true;
     let carouselLastFrameTs = 0;
+    let carouselExpectedScrollLeft = -1;
+    let carouselLastProgrammaticAt = 0;
+    let lastCarouselSignature = '';
     const CAROUSEL_SPEED_PX_PER_SEC = 44;
 
     function measureCarouselLoopWidth(track) {
@@ -6312,53 +6318,79 @@
       return 0;
     }
 
+    function setCarouselScrollLeftProgrammatic(track, nextLeft) {
+      if (!track) return;
+      const targetInt = Math.max(0, Math.floor(nextLeft));
+      carouselExpectedScrollLeft = targetInt;
+      carouselLastProgrammaticAt = performance.now();
+      if (Math.abs(track.scrollLeft - targetInt) >= 1) {
+        track.scrollLeft = targetInt;
+      }
+    }
+
+    function getNormalizedCarouselOffset(scrollLeft, loopWidth, maxScroll) {
+      if (loopWidth <= 10) return Math.max(0, scrollLeft);
+      const base = ((scrollLeft % loopWidth) + loopWidth) % loopWidth;
+      // Keep resting position in the middle copy [loopWidth, 2 * loopWidth) when buffer allows
+      // so fast swipes left OR right have a full copy of room without hitting hard edges
+      if (maxScroll >= loopWidth * 2) {
+        return base + loopWidth;
+      }
+      return base;
+    }
+
     function startContinuousCarousel(track) {
       if (!track) return;
       if (!carouselListenersBound) {
         carouselListenersBound = true;
-        const pauseFor = (ms = 2000) => {
-          carouselPausedUntil = Date.now() + ms;
+        const pauseFor = (ms = 1400) => {
+          carouselPausedUntil = Math.max(carouselPausedUntil, Date.now() + ms);
           carouselNeedsSync = true;
         };
 
-        const endDrag = () => {
-          if (carouselIsDragging) {
-            carouselIsDragging = false;
-            pauseFor(1400);
-          }
-        };
-
+        // Keep mouse pointer tracking strictly separate from touch so mobile pointercancel
+        // (which fires as soon as native horizontal scrolling starts) never prematurely unpauses touch.
         track.addEventListener('pointerdown', (e) => {
-          carouselIsDragging = true;
-          carouselDragStartedAt = Date.now();
+          if (e.pointerType === 'touch') return;
+          carouselIsMouseDown = true;
           carouselDidMove = false;
           carouselDragStartX = e.clientX || 0;
           carouselDragStartY = e.clientY || 0;
-          pauseFor(2400);
+          pauseFor(1800);
         }, { passive: true });
 
         track.addEventListener('pointermove', (e) => {
-          if (!carouselIsDragging || carouselDidMove) return;
+          if (e.pointerType === 'touch' || !carouselIsMouseDown || carouselDidMove) return;
           const dx = (e.clientX || 0) - carouselDragStartX;
           const dy = (e.clientY || 0) - carouselDragStartY;
           if (Math.hypot(dx, dy) > 8) carouselDidMove = true;
         }, { passive: true });
 
-        window.addEventListener('pointerup', endDrag, { passive: true });
-        window.addEventListener('pointercancel', endDrag, { passive: true });
+        const endMouseDrag = (e) => {
+          if (e && e.pointerType === 'touch') return;
+          if (carouselIsMouseDown) {
+            carouselIsMouseDown = false;
+            pauseFor(1200);
+          }
+        };
+        window.addEventListener('pointerup', endMouseDrag, { passive: true });
+        window.addEventListener('pointercancel', endMouseDrag, { passive: true });
 
         track.addEventListener('touchstart', (e) => {
           const t = e.touches && e.touches[0];
-          carouselIsDragging = true;
-          carouselDragStartedAt = Date.now();
+          carouselIsTouching = true;
+          carouselTouchStartedAt = Date.now();
           carouselDidMove = false;
           carouselDragStartX = t ? t.clientX : 0;
           carouselDragStartY = t ? t.clientY : 0;
-          pauseFor(2400);
+          pauseFor(1600);
         }, { passive: true });
 
         track.addEventListener('touchmove', (e) => {
-          if (!carouselIsDragging || carouselDidMove) return;
+          if (!carouselIsTouching) return;
+          carouselTouchStartedAt = Date.now();
+          pauseFor(1400);
+          if (carouselDidMove) return;
           const t = e.touches && e.touches[0];
           if (!t) return;
           if (Math.hypot(t.clientX - carouselDragStartX, t.clientY - carouselDragStartY) > 8) {
@@ -6366,12 +6398,42 @@
           }
         }, { passive: true });
 
-        track.addEventListener('touchend', endDrag, { passive: true });
-        track.addEventListener('touchcancel', endDrag, { passive: true });
-        window.addEventListener('touchend', endDrag, { passive: true });
-        window.addEventListener('touchcancel', endDrag, { passive: true });
+        const endTouch = (e) => {
+          if (e && e.touches && e.touches.length > 0) return;
+          if (carouselIsTouching) {
+            carouselIsTouching = false;
+            // Let native momentum glide freely; scroll listener extends pause until momentum stops
+            pauseFor(900);
+          }
+        };
+        track.addEventListener('touchend', endTouch, { passive: true });
+        track.addEventListener('touchcancel', endTouch, { passive: true });
+        window.addEventListener('touchend', endTouch, { passive: true });
+        window.addEventListener('touchcancel', endTouch, { passive: true });
 
-        track.addEventListener('wheel', () => pauseFor(2000), { passive: true });
+        // Detect genuine user / momentum scrolling and NEVER fight it with programmatic scrollLeft writes
+        track.addEventListener('scroll', () => {
+          const isRecentProgrammatic = (
+            !carouselIsTouching
+            && !carouselIsMouseDown
+            && carouselExpectedScrollLeft >= 0
+            && (performance.now() - carouselLastProgrammaticAt) < 120
+            && Math.abs(track.scrollLeft - carouselExpectedScrollLeft) <= 2.5
+          );
+          if (isRecentProgrammatic) return;
+          // User drag, trackpad inertia, or mobile momentum is actively moving — stay hands-off until settled
+          carouselPausedUntil = Math.max(carouselPausedUntil, Date.now() + 850);
+          carouselNeedsSync = true;
+        }, { passive: true });
+
+        track.addEventListener('scrollend', () => {
+          if (!carouselIsTouching && !carouselIsMouseDown && Date.now() < carouselPausedUntil) {
+            carouselPausedUntil = Math.min(carouselPausedUntil, Date.now() + 500);
+            carouselNeedsSync = true;
+          }
+        }, { passive: true });
+
+        track.addEventListener('wheel', () => pauseFor(1400), { passive: true });
 
         // Only pause on hover for real mouse pointers (mobile touch fires synthetic mouseenter without mouseleave!)
         track.addEventListener('pointerenter', (e) => {
@@ -6382,7 +6444,7 @@
         track.addEventListener('pointerleave', (e) => {
           if (e.pointerType !== 'mouse') return;
           carouselIsHovering = false;
-          carouselPausedUntil = Date.now() + 350;
+          carouselPausedUntil = Math.max(carouselPausedUntil, Date.now() + 350);
           carouselNeedsSync = true;
         });
 
@@ -6403,9 +6465,9 @@
         const dt = Math.min(0.05, Math.max(0, (ts - carouselLastFrameTs) / 1000));
         carouselLastFrameTs = ts;
 
-        // Safety release in case mobile native vertical scrolling hijacked touch without firing pointerup/touchend
-        if (carouselIsDragging && Date.now() - carouselDragStartedAt > 4000) {
-          carouselIsDragging = false;
+        // Safety release only if touch was lost for > 8s without any touchmove/touchend
+        if (carouselIsTouching && Date.now() - carouselTouchStartedAt > 8000) {
+          carouselIsTouching = false;
         }
 
         const liveTrack = document.getElementById('attendees-carousel');
@@ -6414,7 +6476,14 @@
           return;
         }
 
-        if (document.hidden || carouselIsHovering || carouselIsDragging || activeAttendeeDetailKey || Date.now() < carouselPausedUntil) {
+        if (
+          document.hidden
+          || carouselIsHovering
+          || carouselIsTouching
+          || carouselIsMouseDown
+          || activeAttendeeDetailKey
+          || Date.now() < carouselPausedUntil
+        ) {
           carouselNeedsSync = true;
           return;
         }
@@ -6425,20 +6494,23 @@
         const maxScroll = liveTrack.scrollWidth - liveTrack.clientWidth;
         if (maxScroll <= 10 || carouselLoopWidth <= 10) return;
 
+        const useMiddleBuffer = maxScroll >= carouselLoopWidth * 2;
+        const wrapLimit = useMiddleBuffer ? carouselLoopWidth * 2 : carouselLoopWidth;
+
         if (carouselNeedsSync) {
-          carouselFloatLeft = liveTrack.scrollLeft;
-          if (carouselFloatLeft >= carouselLoopWidth) {
-            carouselFloatLeft = carouselFloatLeft % carouselLoopWidth;
-            liveTrack.scrollLeft = Math.floor(carouselFloatLeft);
+          const normalized = getNormalizedCarouselOffset(liveTrack.scrollLeft, carouselLoopWidth, maxScroll);
+          carouselFloatLeft = normalized;
+          if (Math.abs(liveTrack.scrollLeft - normalized) >= 1) {
+            setCarouselScrollLeftProgrammatic(liveTrack, normalized);
           }
           carouselNeedsSync = false;
         }
 
         carouselFloatLeft += CAROUSEL_SPEED_PX_PER_SEC * dt;
-        if (carouselFloatLeft >= carouselLoopWidth) {
+        if (carouselFloatLeft >= wrapLimit) {
           carouselFloatLeft -= carouselLoopWidth;
         }
-        liveTrack.scrollLeft = Math.floor(carouselFloatLeft);
+        setCarouselScrollLeftProgrammatic(liveTrack, carouselFloatLeft);
       };
 
       carouselRafId = requestAnimationFrame(tick);
@@ -6462,6 +6534,7 @@
       if (countEl) countEl.textContent = String(combined.length);
 
       if (combined.length === 0) {
+        lastCarouselSignature = 'EMPTY';
         track.innerHTML = `<div class="empty-state" style="width:100%">Confirmed attendees will appear here.</div>`;
         carouselLoopWidth = 0;
         return;
@@ -6471,12 +6544,33 @@
         .map((g) => renderAttendeeCardHtml(g, { setIdx, isGrid: false }))
         .join('');
 
-      // Duplicate sets when >= 2 attendees for seamless infinite marquee wrap on any viewport width
-      const copyCount = combined.length < 2 ? 1 : (combined.length < 8 ? 3 : 2);
-      track.innerHTML = Array.from({ length: copyCount }, (_, idx) => renderSet(idx)).join('');
+      // Render >= 3 copies whenever there are >= 2 guests so the resting scroll position stays
+      // inside the middle copy with a full seamless buffer on both the left and right edges.
+      const copyCount = combined.length < 2
+        ? 1
+        : Math.max(3, Math.ceil(1600 / Math.max(200, combined.length * 204)) + 2);
+      const nextHtml = Array.from({ length: copyCount }, (_, idx) => renderSet(idx)).join('');
+
+      // Skip DOM rebuild if nothing in the carousel changed (e.g. filtering bottom Guest List)
+      if (nextHtml === lastCarouselSignature && track.querySelector('.attendee-card:not(.attendee-skeleton-card)')) {
+        startContinuousCarousel(track);
+        return;
+      }
+      lastCarouselSignature = nextHtml;
+
+      const prevScrollLeft = track.scrollLeft;
+      track.innerHTML = nextHtml;
       bindAttendeeCardMediaLoaders(track);
 
       carouselLoopWidth = measureCarouselLoopWidth(track);
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (carouselLoopWidth > 10 && maxScroll >= carouselLoopWidth * 2) {
+        const target = prevScrollLeft > 10
+          ? getNormalizedCarouselOffset(prevScrollLeft, carouselLoopWidth, maxScroll)
+          : carouselLoopWidth;
+        setCarouselScrollLeftProgrammatic(track, target);
+        carouselFloatLeft = target;
+      }
       carouselNeedsSync = true;
       startContinuousCarousel(track);
     }
@@ -6484,10 +6578,10 @@
     document.getElementById('carousel-prev-btn')?.addEventListener('click', () => {
       const track = document.getElementById('attendees-carousel');
       if (!track) return;
-      carouselPausedUntil = Date.now() + 2600;
+      carouselPausedUntil = Math.max(carouselPausedUntil, Date.now() + 2200);
       carouselNeedsSync = true;
-      if (carouselLoopWidth > 10 && track.scrollLeft < 240) {
-        track.scrollLeft += carouselLoopWidth;
+      if (carouselLoopWidth > 10 && track.scrollLeft < 280) {
+        setCarouselScrollLeftProgrammatic(track, track.scrollLeft + carouselLoopWidth);
       }
       track.scrollBy({ left: -240, behavior: 'smooth' });
     });
@@ -6495,10 +6589,11 @@
     document.getElementById('carousel-next-btn')?.addEventListener('click', () => {
       const track = document.getElementById('attendees-carousel');
       if (!track) return;
-      carouselPausedUntil = Date.now() + 2600;
+      carouselPausedUntil = Math.max(carouselPausedUntil, Date.now() + 2200);
       carouselNeedsSync = true;
-      if (carouselLoopWidth > 10 && track.scrollLeft >= carouselLoopWidth) {
-        track.scrollLeft -= carouselLoopWidth;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (carouselLoopWidth > 10 && track.scrollLeft > maxScroll - 280) {
+        setCarouselScrollLeftProgrammatic(track, Math.max(0, track.scrollLeft - carouselLoopWidth));
       }
       track.scrollBy({ left: 240, behavior: 'smooth' });
     });
@@ -8433,13 +8528,19 @@
 
       if (target === 'attendees') {
         carouselIsHovering = false;
-        carouselIsDragging = false;
+        carouselIsTouching = false;
+        carouselIsMouseDown = false;
         carouselPausedUntil = 0;
         carouselLastFrameTs = 0;
         requestAnimationFrame(() => {
           const track = document.getElementById('attendees-carousel');
           if (track) {
             carouselLoopWidth = measureCarouselLoopWidth(track);
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (carouselLoopWidth > 10 && maxScroll >= carouselLoopWidth * 2 && track.scrollLeft < 10) {
+              setCarouselScrollLeftProgrammatic(track, carouselLoopWidth);
+              carouselFloatLeft = carouselLoopWidth;
+            }
             carouselNeedsSync = true;
             startContinuousCarousel(track);
           }
