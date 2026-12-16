@@ -281,12 +281,9 @@
 
             <div class="w-full mt-space-md flex flex-col items-center gap-2.5">
               <a data-path="rsvp-form" href="#rsvp-form" class="w-full py-3.5 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-sm transition-all">
-                <span class="material-symbols-outlined text-[18px]">confirmation_number</span>
-                <span id="hero-rsvp-text">RSVP with Invite</span>
+                <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                <span id="hero-rsvp-text">RSVP Now</span>
               </a>
-              <p class="text-center text-on-surface-variant font-body-md text-[12.5px] leading-relaxed max-w-sm">
-                RSVP is <strong>invite-only</strong> (1 RSVP per invite). Need an invite? Message an <strong>Odoño Family member</strong>.
-              </p>
               <a href="./index.html" class="w-full py-3 px-space-md rounded-lg bg-surface-container-lowest hover:bg-surface text-primary border border-outline-variant/60 text-center font-label-lg text-[13.5px] transition-all flex items-center justify-center gap-space-xs">
                 <span class="material-symbols-outlined text-[18px]">celebration</span>
                 <span>Open Event Day Hub</span>
@@ -659,16 +656,16 @@
           </div>
         </div>
 
-        <!-- Bottom Reserve CTA (Invite-Only RSVP) -->
+        <!-- Bottom Reserve CTA -->
         <div class="px-margin-mobile mt-space-lg">
           <div class="w-full bg-surface-container-high border border-outline-variant/50 rounded-full p-space-lg text-on-surface flex flex-col items-center text-center shadow-sm relative overflow-hidden">
-            <span class="material-symbols-outlined text-[34px] mb-space-xs text-primary-container">confirmation_number</span>
-            <h3 class="font-headline-sm text-headline-sm text-primary font-serif mb-space-xs">Have a Personal Invite?</h3>
+            <span class="material-symbols-outlined text-[34px] mb-space-xs text-primary-container">celebration</span>
+            <h3 class="font-headline-sm text-headline-sm text-primary font-serif mb-space-xs">Save Your Seat at the Table</h3>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-space-md">
-              RSVP is <strong>invite-only</strong> (1 RSVP per invite code). Need an invite or last-minute changes? Message an <strong>Odoño Family member</strong>.
+              Let the Odoño Family know you’re coming and share what you’d love to bring to our 5th annual Thanksgiving potluck.
             </p>
             <a data-path="rsvp-form" href="#rsvp-form" class="w-full py-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-sm transition-colors">
-              RSVP with Invite Code
+              RSVP Now
             </a>
           </div>
         </div>
@@ -956,10 +953,10 @@
             <span class="font-title-md text-[16px] font-serif">Need to Update Your RSVP?</span>
           </div>
           <p class="font-body-md text-[14px] text-on-surface-variant">
-            RSVP is <strong>invite-only</strong> (1 RSVP per invite). Have a personal invite code? Enter it below, or message an <strong>Odoño Family member</strong> for changes.
+            Need to RSVP or update your plans? Tap below, or message an <strong>Odoño Family member</strong> anytime.
           </p>
           <div class="flex gap-space-sm pt-1">
-            <a data-path="rsvp-form" href="#rsvp-form" class="flex-1 py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-[13px] transition-colors">RSVP with Invite</a>
+            <a data-path="rsvp-form" href="#rsvp-form" class="flex-1 py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-[13px] transition-colors">RSVP Now</a>
             <a data-path="location-and-directions" href="#location-and-directions" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface border border-outline-variant/60 text-center font-label-lg text-[13px] transition-colors">View Directions</a>
           </div>
         </div>
@@ -1001,8 +998,8 @@
           </div>
         </div>
 
-        <!-- Invite-Only Verification Gate -->
-        <div id="rsvp-invite-gate" class="bg-surface-container-low border border-outline-variant/60 rounded-full p-space-md shadow-sm flex flex-col gap-3">
+        <!-- Invite-Only Verification Gate (Hidden while open RSVP is active; unhides automatically for ?invite= links or when INVITE_ONLY_RSVP is enabled) -->
+        <div id="rsvp-invite-gate" class="hidden bg-surface-container-low border border-outline-variant/60 rounded-full p-space-md shadow-sm flex-col gap-3">
           <div id="rsvp-invite-status-box" class="flex items-start gap-3">
             <span id="rsvp-invite-status-icon" class="material-symbols-outlined text-[22px] text-primary-container shrink-0 mt-0.5">confirmation_number</span>
             <div class="flex flex-col gap-1 min-w-0 flex-1">
@@ -1060,22 +1057,22 @@
               <span class="material-symbols-outlined text-[18px]">group</span>
               <span>View Guests in Attendance</span>
             </a>
-            <p class="font-body-md text-[12px] text-on-surface-variant pt-1">
+            <p id="rsvp-confirm-invite-note" class="hidden font-body-md text-[12px] text-on-surface-variant pt-1">
               Your single-use invite has been claimed. Need changes? Message an <strong>Odoño Family member</strong> directly.
             </p>
-            <div class="hidden items-center justify-center gap-4 pt-1">
-              <button type="button" id="edit-rsvp-btn" disabled class="py-1.5 text-on-surface-variant font-label-sm text-[12px] uppercase tracking-wider">
+            <div id="rsvp-confirm-edit-actions" class="flex items-center justify-center gap-4 pt-1">
+              <button type="button" id="edit-rsvp-btn" class="py-1.5 text-on-surface-variant hover:text-primary font-label-sm text-[12px] uppercase tracking-wider transition-colors">
                 Edit This RSVP
               </button>
-              <button type="button" id="new-rsvp-btn" disabled class="py-1.5 text-primary-container font-label-sm text-[12px] uppercase tracking-wider">
+              <button type="button" id="new-rsvp-btn" class="py-1.5 text-primary-container hover:text-primary font-label-sm text-[12px] uppercase tracking-wider transition-colors">
                 Submit Another
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Invite-Gated RSVP Form (Unlocked automatically once a valid unused invite is verified) -->
-        <form id="rsvp-form" aria-disabled="true" class="hidden bg-surface-container-low rounded-full p-space-md shadow-sm flex-col gap-space-md">
+        <!-- RSVP Form -->
+        <form id="rsvp-form" aria-disabled="false" class="flex bg-surface-container-low rounded-full p-space-md shadow-sm flex-col gap-space-md">
           <!-- Name & Family Circle -->
           <div class="flex flex-col gap-space-sm">
             <div>
@@ -1496,6 +1493,8 @@
     let faqAdminTapCount = 0;
     let faqAdminLastTap = 0;
     let toastTimer = null;
+    // Flip to true to require single-use admin invite codes for all RSVPs (note: ?invite=CODE links always work)
+    const INVITE_ONLY_RSVP = false;
 
     // ---------- Helpers ----------
     function showToast(message, duration = 2800) {
@@ -1878,7 +1877,7 @@
       if (heroText) {
         heroText.textContent = sessionRsvp && sessionRsvp.status !== 'declined'
           ? "You're on the List!"
-          : 'RSVP with Invite';
+          : (INVITE_ONLY_RSVP ? 'RSVP with Invite' : 'RSVP Now');
       }
 
       const familiesToRender = activeGuestFamily === 'All'
@@ -2364,11 +2363,24 @@
     function showRsvpConfirmation(data) {
       if (!rsvpForm || !rsvpConfirm) return;
       rsvpForm.classList.add('hidden');
+      rsvpForm.classList.remove('flex');
       rsvpConfirm.classList.remove('hidden');
       rsvpConfirm.classList.add('flex');
 
       const titleEl = document.getElementById('rsvp-confirm-title');
       const summaryEl = document.getElementById('rsvp-confirm-summary');
+      const inviteNoteEl = document.getElementById('rsvp-confirm-invite-note');
+      const editActionsEl = document.getElementById('rsvp-confirm-edit-actions');
+      const isSingleUse = Boolean(data?.inviteCode || inviteClaimedInSession || INVITE_ONLY_RSVP);
+
+      if (inviteNoteEl) {
+        inviteNoteEl.classList.toggle('hidden', !isSingleUse);
+      }
+      if (editActionsEl) {
+        editActionsEl.classList.toggle('hidden', isSingleUse);
+        editActionsEl.classList.toggle('flex', !isSingleUse);
+      }
+
       if (titleEl) titleEl.textContent = `We Can't Wait to See You, ${data.name}!`;
       const friendOfText = data.familyMember ? `Friend of ${data.familyMember} · ` : '';
       const dishCatLabel = data.dishCategory ? ` (${data.dishCategory})` : '';
@@ -2403,7 +2415,7 @@
       unsubActiveInvite = null;
     }
 
-    function setRsvpGateUi({ tone = 'neutral', icon = 'confirmation_number', title = 'Invite-Only RSVP', descHtml = '', showForm = false, showVerifyInput = true, showChangeBtn = false } = {}) {
+    function setRsvpGateUi({ visible = true, tone = 'neutral', icon = 'confirmation_number', title = 'Invite-Only RSVP', descHtml = '', showForm = false, showVerifyInput = true, showChangeBtn = false } = {}) {
       const gate = document.getElementById('rsvp-invite-gate');
       const iconEl = document.getElementById('rsvp-invite-status-icon');
       const titleEl = document.getElementById('rsvp-invite-status-title');
@@ -2412,6 +2424,8 @@
       const changeBtn = document.getElementById('rsvp-change-invite-btn');
 
       if (gate) {
+        gate.classList.toggle('hidden', !visible);
+        gate.classList.toggle('flex', visible);
         gate.classList.remove(
           'bg-surface-container-low', 'border-outline-variant/60',
           'bg-secondary-container/50', 'border-secondary/35',
@@ -2469,6 +2483,7 @@
 
       const reservedText = hint ? ` Reserved for <strong>${escapeHtml(hint)}</strong>.` : '';
       setRsvpGateUi({
+        visible: true,
         tone: 'valid',
         icon: 'verified',
         title: `Invite ${code} Verified`,
@@ -2491,11 +2506,12 @@
 
       if (!code) {
         setRsvpGateUi({
+          visible: INVITE_ONLY_RSVP,
           tone: 'neutral',
           icon: 'confirmation_number',
           title: 'Invite-Only RSVP',
           descHtml: 'Enter your personal invite code from an <strong>Odoño Family member</strong> below (or open your personal invite link). Each invite is valid for <strong>1 RSVP</strong>.',
-          showForm: false,
+          showForm: !INVITE_ONLY_RSVP,
           showVerifyInput: true,
           showChangeBtn: false
         });
@@ -2513,6 +2529,7 @@
       }
 
       setRsvpGateUi({
+        visible: true,
         tone: 'neutral',
         icon: 'hourglass_top',
         title: `Checking Invite ${code}...`,
@@ -2527,6 +2544,7 @@
         const snap = await getDoc(inviteRef);
         if (!snap.exists() || snap.data()?.type !== 'rsvp_invite') {
           setRsvpGateUi({
+            visible: true,
             tone: 'error',
             icon: 'error',
             title: 'Invalid or Revoked Invite',
@@ -2543,6 +2561,7 @@
         if (data.used) {
           const claimedBy = String(data.usedByName || '').trim();
           setRsvpGateUi({
+            visible: true,
             tone: 'error',
             icon: 'lock',
             title: 'Invite Already Used',
@@ -2568,6 +2587,7 @@
             activeInviteCode = '';
             activeInviteData = null;
             setRsvpGateUi({
+              visible: true,
               tone: 'error',
               icon: 'error',
               title: 'Invite Revoked',
@@ -2585,6 +2605,7 @@
             activeInviteData = null;
             const claimedBy = String(liveData.usedByName || '').trim();
             setRsvpGateUi({
+              visible: true,
               tone: 'error',
               icon: 'lock',
               title: 'Invite Already Used',
@@ -2601,6 +2622,7 @@
       } catch (err) {
         console.error('Verify invite error:', err);
         setRsvpGateUi({
+          visible: true,
           tone: 'error',
           icon: 'wifi_off',
           title: 'Could Not Verify Invite',
@@ -2630,16 +2652,20 @@
       activeInviteCode = '';
       activeInviteData = null;
       setRsvpGateUi({
+        visible: INVITE_ONLY_RSVP,
         tone: 'neutral',
         icon: 'confirmation_number',
         title: 'Invite-Only RSVP',
         descHtml: 'Enter your personal invite code from an <strong>Odoño Family member</strong> below (or open your personal invite link). Each invite is valid for <strong>1 RSVP</strong>.',
-        showForm: false,
+        showForm: !INVITE_ONLY_RSVP,
         showVerifyInput: true,
         showChangeBtn: false
       });
       const codeInput = document.getElementById('rsvp-invite-code-input');
-      if (codeInput) { codeInput.value = ''; codeInput.focus(); }
+      if (codeInput) {
+        codeInput.value = '';
+        if (INVITE_ONLY_RSVP) codeInput.focus();
+      }
     });
 
     rsvpForm?.addEventListener('submit', async (e) => {
@@ -2648,7 +2674,7 @@
         showToast('Database connection unavailable right now.');
         return;
       }
-      if (!activeInviteCode) {
+      if (INVITE_ONLY_RSVP && !activeInviteCode) {
         showToast('Please verify a valid invite code first.', 3200);
         return;
       }
@@ -2666,16 +2692,25 @@
         return;
       }
 
+      const usingInvite = Boolean(activeInviteCode);
+      const isEdit = !usingInvite && Boolean(sessionRsvpId);
+
       const confirmed = await confirmAction({
-        title: 'Confirm Single-Use RSVP?',
-        message: `Submitting uses your personal invite (${activeInviteCode}). Please review your details:`,
+        title: usingInvite
+          ? 'Confirm Single-Use RSVP?'
+          : (isEdit ? 'Update Your RSVP?' : 'Confirm Your RSVP?'),
+        message: usingInvite
+          ? `Submitting uses your personal invite (${activeInviteCode}). Please review your details:`
+          : (isEdit
+            ? 'Please review your updated RSVP details:'
+            : 'Please review your RSVP details before saving:'),
         details: [
-          { label: 'Invite Code', value: activeInviteCode },
+          usingInvite ? { label: 'Invite Code', value: activeInviteCode } : null,
           { label: 'Name', value: name },
           { label: 'Friend of', value: familyMember },
           dish ? { label: 'Potluck', value: `${dish} (${dishCategory})` } : null
         ],
-        confirmLabel: 'Submit RSVP',
+        confirmLabel: isEdit ? 'Update RSVP' : 'Submit RSVP',
         variant: 'primary',
         icon: 'how_to_reg'
       });
@@ -2693,53 +2728,69 @@
         dishCategory: dish ? dishCategory : '',
         dietary,
         note,
-        inviteCode: codeBeingUsed,
+        ...(usingInvite ? { inviteCode: codeBeingUsed } : {}),
         updatedAt: serverTimestamp()
       };
 
       setButtonSubmitting(submitBtn, true, {
-        loadingText: 'Submitting RSVP...',
+        loadingText: isEdit ? 'Updating RSVP...' : 'Submitting RSVP...',
         defaultIcon: 'send',
         defaultText: 'Send RSVP'
       });
       try {
-        const inviteRef = doc(db, 'lucky_drops', `invite_${codeBeingUsed}`);
-        const newRsvpRef = doc(collection(db, 'rsvps'));
+        if (usingInvite) {
+          const inviteRef = doc(db, 'lucky_drops', `invite_${codeBeingUsed}`);
+          const newRsvpRef = doc(collection(db, 'rsvps'));
 
-        await runTransaction(db, async (tx) => {
-          const invSnap = await tx.get(inviteRef);
-          if (!invSnap.exists() || invSnap.data()?.type !== 'rsvp_invite') {
-            throw new Error('INVITE_INVALID');
-          }
-          const invData = invSnap.data() || {};
-          if (invData.used) {
-            const err = new Error('INVITE_ALREADY_USED');
-            err.usedByName = invData.usedByName || '';
-            throw err;
-          }
+          await runTransaction(db, async (tx) => {
+            const invSnap = await tx.get(inviteRef);
+            if (!invSnap.exists() || invSnap.data()?.type !== 'rsvp_invite') {
+              throw new Error('INVITE_INVALID');
+            }
+            const invData = invSnap.data() || {};
+            if (invData.used) {
+              const err = new Error('INVITE_ALREADY_USED');
+              err.usedByName = invData.usedByName || '';
+              throw err;
+            }
 
-          tx.set(newRsvpRef, {
+            tx.set(newRsvpRef, {
+              ...rsvpPayload,
+              createdAt: serverTimestamp()
+            });
+
+            tx.set(inviteRef, {
+              used: true,
+              usedByName: name,
+              usedRsvpId: newRsvpRef.id,
+              usedAt: serverTimestamp()
+            }, { merge: true });
+          });
+
+          sessionRsvpId = newRsvpRef.id;
+          inviteClaimedInSession = true;
+          stopWatchingActiveInvite();
+          activeInviteCode = '';
+          activeInviteData = null;
+
+          const gate = document.getElementById('rsvp-invite-gate');
+          if (gate) {
+            gate.classList.add('hidden');
+            gate.classList.remove('flex');
+          }
+        } else if (isEdit) {
+          await setDoc(doc(db, 'rsvps', sessionRsvpId), rsvpPayload, { merge: true });
+        } else {
+          const createdRef = await addDoc(collection(db, 'rsvps'), {
             ...rsvpPayload,
             createdAt: serverTimestamp()
           });
+          sessionRsvpId = createdRef.id;
+        }
 
-          tx.set(inviteRef, {
-            used: true,
-            usedByName: name,
-            usedRsvpId: newRsvpRef.id,
-            usedAt: serverTimestamp()
-          }, { merge: true });
-        });
-
-        sessionRsvpId = newRsvpRef.id;
-        inviteClaimedInSession = true;
-        stopWatchingActiveInvite();
-        activeInviteCode = '';
-        activeInviteData = null;
-
-        // Sync potluck dish to the live potluck collection if provided
+        // Sync potluck dish to the live potluck collection if provided (or remove if cleared on edit)
+        const rsvpPotluckRef = doc(db, 'potluck', `rsvp_${sessionRsvpId}`);
         if (dish) {
-          const rsvpPotluckRef = doc(db, 'potluck', `rsvp_${sessionRsvpId}`);
           const teamLabel = `Team ${familyMember}`;
           await setDoc(rsvpPotluckRef, {
             dish,
@@ -2751,20 +2802,21 @@
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
           }, { merge: true });
+        } else if (isEdit) {
+          await deleteDoc(rsvpPotluckRef).catch(() => {});
         }
 
-        const gate = document.getElementById('rsvp-invite-gate');
-        if (gate) gate.classList.add('hidden');
         showRsvpConfirmation(rsvpPayload);
-        showToast('RSVP saved — thank you!');
+        showToast(isEdit ? 'RSVP updated — thank you!' : 'RSVP saved — thank you!');
       } catch (err) {
-        console.error('Invite RSVP submit error:', err);
+        console.error('RSVP submit error:', err);
         if (err?.message === 'INVITE_ALREADY_USED') {
           stopWatchingActiveInvite();
           activeInviteCode = '';
           activeInviteData = null;
           const who = err.usedByName ? ` by <strong>${escapeHtml(err.usedByName)}</strong>` : '';
           setRsvpGateUi({
+            visible: true,
             tone: 'error',
             icon: 'lock',
             title: 'Invite Already Used',
@@ -2779,6 +2831,7 @@
           activeInviteCode = '';
           activeInviteData = null;
           setRsvpGateUi({
+            visible: true,
             tone: 'error',
             icon: 'error',
             title: 'Invite No Longer Valid',
@@ -2823,11 +2876,52 @@
     rsvpFamilySelect?.addEventListener('change', updateRsvpColorHint);
 
     document.getElementById('edit-rsvp-btn')?.addEventListener('click', () => {
-      showToast('Each invite allows 1 RSVP. Message an Odoño Family member for changes.', 3600);
+      if (INVITE_ONLY_RSVP || inviteClaimedInSession) {
+        showToast('Each invite allows 1 RSVP. Message an Odoño Family member for changes.', 3600);
+        return;
+      }
+      const saved = getSessionRsvp();
+      if (saved) {
+        const nameEl = document.getElementById('rsvp-name');
+        const famEl = document.getElementById('rsvp-family-member');
+        const dishEl = document.getElementById('rsvp-dish');
+        const dietaryEl = document.getElementById('rsvp-dietary');
+        const noteEl = document.getElementById('rsvp-note');
+        if (nameEl) nameEl.value = saved.name || '';
+        if (famEl) famEl.value = saved.familyMember || '';
+        if (dishEl) dishEl.value = saved.dish || '';
+        setRsvpDishCategory(saved.dishCategory || '');
+        if (dietaryEl) dietaryEl.value = saved.dietary || '';
+        if (noteEl) noteEl.value = saved.note || '';
+        updateRsvpColorHint();
+      }
+      rsvpConfirm?.classList.add('hidden');
+      rsvpConfirm?.classList.remove('flex');
+      if (rsvpForm) {
+        rsvpForm.classList.remove('hidden');
+        rsvpForm.classList.add('flex');
+        rsvpForm.setAttribute('aria-disabled', 'false');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('new-rsvp-btn')?.addEventListener('click', () => {
-      showToast('Each invite allows 1 RSVP. Ask an Odoño Family member for another invite link.', 3600);
+      if (INVITE_ONLY_RSVP || inviteClaimedInSession) {
+        showToast('Each invite allows 1 RSVP. Ask an Odoño Family member for another invite link.', 3600);
+        return;
+      }
+      sessionRsvpId = null;
+      rsvpForm?.reset();
+      setRsvpDishCategory('');
+      updateRsvpColorHint();
+      rsvpConfirm?.classList.add('hidden');
+      rsvpConfirm?.classList.remove('flex');
+      if (rsvpForm) {
+        rsvpForm.classList.remove('hidden');
+        rsvpForm.classList.add('flex');
+        rsvpForm.setAttribute('aria-disabled', 'false');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // Calendar (.ics) export
@@ -3408,6 +3502,18 @@
       navigateTo('rsvp-form', false);
       verifyInviteCode(urlInviteParam, { silentToast: true });
     } else {
+      if (INVITE_ONLY_RSVP) {
+        setRsvpGateUi({
+          visible: true,
+          tone: 'neutral',
+          icon: 'confirmation_number',
+          title: 'Invite-Only RSVP',
+          descHtml: 'Enter your personal invite code from an <strong>Odoño Family member</strong> below (or open your personal invite link). Each invite is valid for <strong>1 RSVP</strong>.',
+          showForm: false,
+          showVerifyInput: true,
+          showChangeBtn: false
+        });
+      }
       navigateTo(initialHash || 'event-details', false);
     }
   </script>
