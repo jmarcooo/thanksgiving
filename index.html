@@ -4223,10 +4223,10 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#program" data-nav-link="program" class="is-current" aria-current="page">Program</a>
-        <a href="#gallery" data-nav-link="gallery">Gallery</a>
+        <a href="#details" data-nav-link="details" class="is-current" aria-current="page">Details</a>
+        <a href="#potluck" data-nav-link="potluck">Potluck</a>
         <a href="#attendees" data-nav-link="attendees">Attendees</a>
-        <a href="#info" data-nav-link="info">Info</a>
+        <a href="#gallery" data-nav-link="gallery">Gallery</a>
       </nav>
 
       <div class="header-actions">
@@ -4271,8 +4271,8 @@
   </header>
 
   <main id="top" class="app-shell-main">
-    <!-- APP VIEW 1: Program & Home -->
-    <div class="app-view is-active" data-app-view="program">
+    <!-- APP VIEW 1: Event Details (Hero, Schedule, Games, Winners & Venue Info) -->
+    <div class="app-view is-active" data-app-view="details">
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
@@ -4327,26 +4327,21 @@
       </div>
     </section>
 
-    <!-- Section 1: Program, Games & Rankings -->
+    <!-- Section 1: Program, Games, Winners & Venue -->
     <section id="program" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-eyebrow">Order of the Evening</p>
-            <h2 class="section-title">Program, Foods &amp; Games</h2>
+            <h2 class="section-title">Event Details &amp; Program</h2>
           </div>
           <span class="tag-chip tag-chip--olive">3:00 PM – 10:00 PM PST</span>
         </div>
 
-        <div class="info-tabs" id="program-tabs" role="tablist" aria-label="Program sections">
+        <div class="info-tabs" id="program-tabs" role="tablist" aria-label="Event detail sections">
           <button type="button" class="info-tab-btn is-active" data-program-tab="schedule" role="tab" aria-selected="true">
             <span class="material-symbols-outlined" style="font-size:18px">schedule</span>
             <span>Schedule</span>
-          </button>
-          <button type="button" class="info-tab-btn" data-program-tab="feast" role="tab" aria-selected="false">
-            <span class="material-symbols-outlined" style="font-size:18px">restaurant_menu</span>
-            <span>Foods</span>
-            <span class="info-tab-count" id="feast-dish-count">0</span>
           </button>
           <button type="button" class="info-tab-btn" data-program-tab="games" role="tab" aria-selected="false">
             <span class="material-symbols-outlined" style="font-size:18px">sports_esports</span>
@@ -4357,9 +4352,13 @@
             <span class="material-symbols-outlined" style="font-size:18px">emoji_events</span>
             <span>Winners</span>
           </button>
+          <button type="button" class="info-tab-btn" data-program-tab="info" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:18px">pin_drop</span>
+            <span>Venue</span>
+          </button>
         </div>
 
-        <!-- Program Sub-Tab 1: Evening Schedule -->
+        <!-- Details Sub-Tab 1: Evening Schedule -->
         <div id="program-panel-schedule" class="info-panel is-active" role="tabpanel">
         <div class="timeline-grid" id="program-timeline">
           <article class="timeline-card" data-start="15:00" data-end="16:00">
@@ -4403,7 +4402,7 @@
             <div class="timeline-body">
               <h3>
                 The Potluck Feast
-                <a href="#feast" data-open-program-tab="feast" class="tag-chip tag-chip--olive">Menu</a>
+                <a href="#potluck" data-open-program-tab="feast" class="tag-chip tag-chip--olive">Menu</a>
                 <button type="button" class="tag-chip tag-chip--crimson tag-chip-btn" data-open-add-dish>+ Add Dish</button>
               </h3>
               <p>Gather for a Thanksgiving blessing and dig into everyone's home-cooked favorites, sides, salads, and sweet treats.</p>
@@ -4445,39 +4444,7 @@
         </div>
         </div>
 
-        <!-- Program Sub-Tab 2: Foods & Dishes (Potluck Feast) -->
-        <div id="program-panel-feast" class="info-panel" role="tabpanel">
-        <div id="program-feast" class="program-subblock">
-          <div class="section-head">
-            <div>
-              <p class="section-eyebrow">Potluck Feast</p>
-              <h3 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Foods &amp; Dishes</h3>
-              <p class="section-desc">See what everyone is bringing to tonight’s table, or add your own dish live.</p>
-            </div>
-            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:9px 16px;font-size:13px">
-              <span class="material-symbols-outlined" style="font-size:18px">add</span>
-              <span>Add Dish</span>
-            </button>
-          </div>
-
-          <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
-            <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
-            <button type="button" class="pill-btn" data-cat="Mains" aria-selected="false">Mains</button>
-            <button type="button" class="pill-btn" data-cat="Sides" aria-selected="false">Sides</button>
-            <button type="button" class="pill-btn" data-cat="Desserts" aria-selected="false">Desserts</button>
-            <button type="button" class="pill-btn" data-cat="Drinks / Booze" aria-selected="false">Drinks / Booze</button>
-          </div>
-
-          <div class="cards-grid" id="feast-list">
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-            <div class="skeleton-box"></div>
-          </div>
-        </div>
-        </div>
-
-        <!-- Program Sub-Tab 2: Games Lineup -->
+        <!-- Details Sub-Tab 2: Games Lineup -->
         <div id="program-panel-games" class="info-panel" role="tabpanel">
         <div id="program-games" class="program-subblock">
           <div class="section-head">
@@ -4517,7 +4484,7 @@
         </div>
         </div>
 
-        <!-- Program Sub-Tab 3: Top 3 Winners Per Game -->
+        <!-- Details Sub-Tab 3: Top 3 Winners Per Game -->
         <div id="program-panel-rankings" class="info-panel" role="tabpanel">
         <div id="ranking" class="program-subblock">
           <div class="section-head">
@@ -4535,148 +4502,18 @@
           <div class="scoreboard-list" id="hub-scoreboard-list"></div>
         </div>
         </div>
-      </div>
-    </section>
-    </div>
 
-    <!-- APP VIEW 2: Gallery Grouped by Year (Full Gallery in gallery.html) -->
-    <div class="app-view" data-app-view="gallery">
-    <section id="gallery" class="section section--tinted">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-eyebrow">Albums by Year</p>
-            <h2 class="section-title">Photo &amp; Video Gallery</h2>
-            <p class="section-desc">Tap any year album to browse photos and videos — including live 2026 uploads from tonight.</p>
-          </div>
-          <div class="games-summary-bar">
-            <button type="button" id="gallery-camera-btn" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
-              <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
-              <span>Add Photo / Video</span>
-            </button>
-            <a href="./gallery.html" class="btn btn-secondary" style="padding:9px 15px;font-size:13px">
-              <span class="material-symbols-outlined" style="font-size:17px">photo_library</span>
-              <span>Full Gallery</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Drill-Down Bar (Shown when viewing a specific Year Album) -->
-        <div id="gallery-year-bar" class="gallery-year-bar">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0">
-            <button type="button" id="gallery-back-years-btn" class="gallery-back-btn">
-              <span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>
-              <span>All Years</span>
-            </button>
-            <div style="min-width:0">
-              <div id="gallery-active-year-title" style="font-family:var(--font-serif);font-size:18px;font-weight:700;color:var(--primary);line-height:1.15">2026</div>
-              <div id="gallery-active-year-sub" style="font-size:11.5px;color:var(--ink-muted)">5th Annual · Live Uploads</div>
-            </div>
-          </div>
-          <a id="gallery-year-full-link" href="./gallery.html?year=2026" class="btn btn-secondary" style="padding:7px 13px;font-size:12px">
-            <span>Open Full Year</span>
-            <span class="material-symbols-outlined" style="font-size:15px">open_in_new</span>
-          </a>
-        </div>
-
-        <!-- Top-Level Year Album Folders -->
-        <div class="year-albums-grid" id="hub-year-albums" aria-busy="true">
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:36%;height:14px"></div><div class="photo-skeleton-line" style="width:74%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:34%;height:14px"></div><div class="photo-skeleton-line" style="width:68%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:38%;height:14px"></div><div class="photo-skeleton-line" style="width:72%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:35%;height:14px"></div><div class="photo-skeleton-line" style="width:64%"></div></div></div>
-          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:37%;height:14px"></div><div class="photo-skeleton-line" style="width:70%"></div></div></div>
-        </div>
-
-        <!-- Year Photos Grid (Shown when a Year Album is opened) -->
-        <div class="photo-grid" id="hub-photo-grid" style="display:none"></div>
-
-        <div class="gallery-view-all-row">
-          <a href="./gallery.html" id="hub-view-all-gallery-btn" class="btn btn-primary">
-            <span class="material-symbols-outlined" style="font-size:18px">collections</span>
-            <span id="hub-view-all-gallery-label">View All Photos</span>
-          </a>
-          <a href="https://drive.google.com/drive/folders/1vhFFcmZaNJy95E2wjMDGrHoDYJGE5tv6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            <span class="material-symbols-outlined" style="font-size:18px">folder_shared</span>
-            <span>Open Drive Album</span>
-          </a>
-        </div>
-      </div>
-    </section>
-    </div>
-
-    <!-- APP VIEW 3: Dedicated Attendees (Continuous 3x4 Carousel + Family Circle Directory) -->
-    <div class="app-view" data-app-view="attendees">
-    <section id="attendees" class="section" style="padding-bottom:12px">
-      <!-- Scrolling Attendees Portrait Carousel (3x4 Cards · 2x3 Portrait Template) -->
-      <div id="attendees-strip" class="attendees-strip" style="padding:0 0 22px;background:transparent;border-bottom:1px solid var(--border)" aria-label="Celebrating guests">
-        <div class="container">
-          <div class="attendees-head">
+        <!-- Details Sub-Tab 4: Venue & Essentials -->
+        <div id="program-panel-info" class="info-panel" role="tabpanel">
+        <div id="info" class="program-subblock">
+          <div class="section-head">
             <div>
-              <p class="section-eyebrow">Tonight’s Guestbook · <span id="carousel-attendee-count">0</span> Attending</p>
-              <h2 class="section-title">Meet the Attendees</h2>
-            </div>
-            <div class="attendees-controls">
-              <button type="button" id="carousel-prev-btn" class="carousel-arrow-btn" aria-label="Scroll attendees left">
-                <span class="material-symbols-outlined" style="font-size:19px">chevron_left</span>
-              </button>
-              <button type="button" id="carousel-next-btn" class="carousel-arrow-btn" aria-label="Scroll attendees right">
-                <span class="material-symbols-outlined" style="font-size:19px">chevron_right</span>
-              </button>
+              <p class="section-eyebrow">Event Essentials</p>
+              <h3 class="section-title" style="font-size:clamp(22px,3.2vw,30px)">Venue &amp; House Notes</h3>
+              <p class="section-desc">Venue directions, gate pass, parking guide, and house notes.</p>
             </div>
           </div>
-        </div>
 
-        <div id="attendees-carousel" class="attendees-carousel" aria-busy="true">
-          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
-        </div>
-      </div>
-
-      <!-- Full Attendee Directory Filtered by Family Circle -->
-      <div class="container" id="attendees-directory" style="padding-top:22px">
-        <div class="section-head" style="margin-bottom:14px">
-          <div>
-            <p class="section-eyebrow">Directory by Family Circle</p>
-            <h3 class="section-title" style="font-size:clamp(20px,3vw,26px)">Guest List</h3>
-          </div>
-          <span class="stat-chip">
-            <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">groups</span>
-            <span><strong id="hub-guest-count">0</strong> Confirmed</span>
-          </span>
-        </div>
-
-        <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
-
-        <div class="guest-directory-list" id="hub-guest-list" aria-busy="true">
-          <div class="guest-list-skeleton"></div>
-          <div class="guest-list-skeleton"></div>
-          <div class="guest-list-skeleton"></div>
-          <div class="guest-list-skeleton"></div>
-          <div class="guest-list-skeleton"></div>
-          <div class="guest-list-skeleton"></div>
-        </div>
-      </div>
-    </section>
-    </div>
-
-    <!-- APP VIEW 4: Info (Venue & Essentials) -->
-    <div class="app-view" data-app-view="info">
-    <section id="info" class="section section--tinted">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-eyebrow">Event Essentials</p>
-            <h2 class="section-title">Event Info</h2>
-            <p class="section-desc">Venue directions, gate pass, parking guide, and house notes.</p>
-          </div>
-        </div>
-
-        <!-- Venue & Essentials -->
-        <div id="info-panel-venue" class="info-panel is-active" role="tabpanel">
           <div class="venue-grid">
             <div class="venue-map-card">
               <div>
@@ -4744,8 +4581,9 @@
             </div>
           </div>
         </div>
+        </div>
 
-        <!-- Temporary Admin Mode Card (Unlocked via 10 taps on Info tab) -->
+        <!-- Temporary Admin Mode Card (Unlocked via 10 taps on Details tab or footer seal) -->
         <div id="info-admin-card" class="info-admin-card" aria-live="polite">
           <div class="info-admin-head">
             <span class="info-admin-title">
@@ -4768,7 +4606,7 @@
           </div>
         </div>
 
-        <!-- Compact App Footer (Inside Info View · Preserves 10-tap Admin Unlock) -->
+        <!-- Compact App Footer (Preserves 10-tap Admin Unlock) -->
         <footer class="shell-app-footer">
           <div class="footer-inner">
             <button type="button" id="footer-admin-trigger" class="footer-seal" aria-label="Odoño Family Thanksgiving 2026">
@@ -4787,17 +4625,177 @@
       </div>
     </section>
     </div>
+
+    <!-- APP VIEW 2: Dedicated Potluck Feast (Foods & Dishes) -->
+    <div class="app-view" data-app-view="potluck">
+    <section id="potluck" class="section section--tinted">
+      <div class="container">
+        <div id="program-feast">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Potluck Feast · <span id="feast-dish-count">0</span> Dishes</p>
+              <h2 class="section-title">Foods &amp; Dishes</h2>
+              <p class="section-desc">See what everyone is bringing to tonight’s table, or add your own dish live.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-add-dish style="padding:9px 16px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:18px">add</span>
+              <span>Add Dish</span>
+            </button>
+          </div>
+
+          <div class="filter-row" id="feast-category-filters" role="tablist" aria-label="Filter potluck menu by category">
+            <button type="button" class="pill-btn is-selected" data-cat="All" aria-selected="true">All</button>
+            <button type="button" class="pill-btn" data-cat="Mains" aria-selected="false">Mains</button>
+            <button type="button" class="pill-btn" data-cat="Sides" aria-selected="false">Sides</button>
+            <button type="button" class="pill-btn" data-cat="Desserts" aria-selected="false">Desserts</button>
+            <button type="button" class="pill-btn" data-cat="Drinks / Booze" aria-selected="false">Drinks / Booze</button>
+          </div>
+
+          <div class="cards-grid" id="feast-list">
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- APP VIEW 3: Dedicated Attendees (Continuous 3x4 Carousel + Family Circle Directory) -->
+    <div class="app-view" data-app-view="attendees">
+    <section id="attendees" class="section" style="padding-bottom:12px">
+      <!-- Scrolling Attendees Portrait Carousel (3x4 Cards · 2x3 Portrait Template) -->
+      <div id="attendees-strip" class="attendees-strip" style="padding:0 0 22px;background:transparent;border-bottom:1px solid var(--border)" aria-label="Celebrating guests">
+        <div class="container">
+          <div class="attendees-head">
+            <div>
+              <p class="section-eyebrow">Tonight’s Guestbook · <span id="carousel-attendee-count">0</span> Attending</p>
+              <h2 class="section-title">Meet the Attendees</h2>
+            </div>
+            <div class="attendees-controls">
+              <button type="button" id="carousel-prev-btn" class="carousel-arrow-btn" aria-label="Scroll attendees left">
+                <span class="material-symbols-outlined" style="font-size:19px">chevron_left</span>
+              </button>
+              <button type="button" id="carousel-next-btn" class="carousel-arrow-btn" aria-label="Scroll attendees right">
+                <span class="material-symbols-outlined" style="font-size:19px">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="attendees-carousel" class="attendees-carousel" aria-busy="true">
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+          <div class="attendee-card attendee-skeleton-card"><div class="attendee-skeleton-media"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--top"></div><div class="attendee-skeleton-ring"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--name"></div><div class="attendee-skeleton-bar attendee-skeleton-bar--years"></div></div>
+        </div>
+      </div>
+
+      <!-- Full Attendee Directory Filtered by Family Circle -->
+      <div class="container" id="attendees-directory" style="padding-top:22px">
+        <div class="section-head" style="margin-bottom:14px">
+          <div>
+            <p class="section-eyebrow">Directory by Family Circle</p>
+            <h3 class="section-title" style="font-size:clamp(20px,3vw,26px)">Guest List</h3>
+          </div>
+          <span class="stat-chip">
+            <span class="material-symbols-outlined" style="font-size:17px;color:var(--primary-accent)">groups</span>
+            <span><strong id="hub-guest-count">0</strong> Confirmed</span>
+          </span>
+        </div>
+
+        <div class="filter-row" id="hub-guest-filters" role="tablist" aria-label="Filter guests by family circle"></div>
+
+        <div class="guest-directory-list" id="hub-guest-list" aria-busy="true">
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+          <div class="guest-list-skeleton"></div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- APP VIEW 4: Gallery Grouped by Year (Full Gallery in gallery.html) -->
+    <div class="app-view" data-app-view="gallery">
+    <section id="gallery" class="section section--tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Albums by Year</p>
+            <h2 class="section-title">Photo &amp; Video Gallery</h2>
+            <p class="section-desc">Tap any year album to browse photos and videos — including live 2026 uploads from tonight.</p>
+          </div>
+          <div class="games-summary-bar">
+            <button type="button" id="gallery-camera-btn" class="btn btn-primary" style="padding:9px 16px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">add_a_photo</span>
+              <span>Add Photo / Video</span>
+            </button>
+            <a href="./gallery.html" class="btn btn-secondary" style="padding:9px 15px;font-size:13px">
+              <span class="material-symbols-outlined" style="font-size:17px">photo_library</span>
+              <span>Full Gallery</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Drill-Down Bar (Shown when viewing a specific Year Album) -->
+        <div id="gallery-year-bar" class="gallery-year-bar">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <button type="button" id="gallery-back-years-btn" class="gallery-back-btn">
+              <span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>
+              <span>All Years</span>
+            </button>
+            <div style="min-width:0">
+              <div id="gallery-active-year-title" style="font-family:var(--font-serif);font-size:18px;font-weight:700;color:var(--primary);line-height:1.15">2026</div>
+              <div id="gallery-active-year-sub" style="font-size:11.5px;color:var(--ink-muted)">5th Annual · Live Uploads</div>
+            </div>
+          </div>
+          <a id="gallery-year-full-link" href="./gallery.html?year=2026" class="btn btn-secondary" style="padding:7px 13px;font-size:12px">
+            <span>Open Full Year</span>
+            <span class="material-symbols-outlined" style="font-size:15px">open_in_new</span>
+          </a>
+        </div>
+
+        <!-- Top-Level Year Album Folders -->
+        <div class="year-albums-grid" id="hub-year-albums" aria-busy="true">
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:36%;height:14px"></div><div class="photo-skeleton-line" style="width:74%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:34%;height:14px"></div><div class="photo-skeleton-line" style="width:68%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:38%;height:14px"></div><div class="photo-skeleton-line" style="width:72%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:35%;height:14px"></div><div class="photo-skeleton-line" style="width:64%"></div></div></div>
+          <div class="photo-skeleton-card"><div class="photo-skeleton-media"></div><div class="photo-skeleton-meta"><div class="photo-skeleton-line" style="width:37%;height:14px"></div><div class="photo-skeleton-line" style="width:70%"></div></div></div>
+        </div>
+
+        <!-- Year Photos Grid (Shown when a Year Album is opened) -->
+        <div class="photo-grid" id="hub-photo-grid" style="display:none"></div>
+
+        <div class="gallery-view-all-row">
+          <a href="./gallery.html" id="hub-view-all-gallery-btn" class="btn btn-primary">
+            <span class="material-symbols-outlined" style="font-size:18px">collections</span>
+            <span id="hub-view-all-gallery-label">View All Photos</span>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1vhFFcmZaNJy95E2wjMDGrHoDYJGE5tv6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <span class="material-symbols-outlined" style="font-size:18px">folder_shared</span>
+            <span>Open Drive Album</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    </div>
   </main>
 
-  <!-- Mobile Bottom Action Bar: Program · Gallery · CAMERA · Attendees · Info -->
+  <!-- Mobile Bottom Action Bar: Details · Potluck · CAMERA · Attendees · Gallery -->
   <nav class="mobile-bar" aria-label="Mobile quick navigation">
-    <a href="#program" data-nav-link="program" class="is-current">
-      <span class="material-symbols-outlined">schedule</span>
-      <span>Program</span>
+    <a href="#details" data-nav-link="details" class="is-current">
+      <span class="material-symbols-outlined">event_note</span>
+      <span>Details</span>
     </a>
-    <a href="#gallery" data-nav-link="gallery">
-      <span class="material-symbols-outlined">photo_library</span>
-      <span>Gallery</span>
+    <a href="#potluck" data-nav-link="potluck">
+      <span class="material-symbols-outlined">restaurant_menu</span>
+      <span>Potluck</span>
     </a>
     <div class="mobile-cam-slot">
       <button type="button" id="mobile-camera-btn" class="mobile-cam-btn" aria-label="Take a photo or video to share">
@@ -4808,9 +4806,9 @@
       <span class="material-symbols-outlined">groups</span>
       <span>Attendees</span>
     </a>
-    <a href="#info" data-nav-link="info">
-      <span class="material-symbols-outlined">info</span>
-      <span>Info</span>
+    <a href="#gallery" data-nav-link="gallery">
+      <span class="material-symbols-outlined">photo_library</span>
+      <span>Gallery</span>
     </a>
   </nav>
 
@@ -5125,7 +5123,7 @@
 
       <p class="guest-pick-footer-note">
         Saved automatically on this phone — no need to select again.<br />
-        Don’t see your name? <a href="./invitation.html#rsvp-form" style="color:var(--primary-container);font-weight:700;text-decoration:underline;">RSVP here</a> or message an <strong>Odoño Family member</strong>.
+        RSVP is now closed. Don’t see your name? Message an <strong>Odoño Family member</strong> directly.
       </p>
     </div>
   </div>
@@ -5941,8 +5939,7 @@
 
     document.getElementById('add-dish-view-menu-btn')?.addEventListener('click', () => {
       closeAddDishModal();
-      setActiveAppView('program');
-      setActiveProgramTab('feast');
+      setActiveAppView('potluck');
     });
 
     document.getElementById('add-dish-form')?.addEventListener('submit', async (e) => {
@@ -5984,9 +5981,8 @@
         });
         addDishSaving = false;
         closeAddDishModal();
-        setActiveAppView('program', { scrollTop: false });
-        setActiveProgramTab('feast');
-        showToast(`Added "${dish}" to Foods & Dishes!`);
+        setActiveAppView('potluck', { scrollTop: true });
+        showToast(`Added "${dish}" to Potluck!`);
       } catch (err) {
         console.error('Add dish error:', err);
         addDishSaving = false;
@@ -7389,9 +7385,15 @@
       openAttendeeDetailModal(card.getAttribute('data-guest-key'));
     });
 
-    // ---------- Program Sub-Tabs (Schedule · Foods · Games · Winners) ----------
+    // ---------- Details Sub-Tabs (Schedule · Games · Winners · Venue) ----------
     function setActiveProgramTab(tabName) {
-      const target = (tabName === 'feast' || tabName === 'games' || tabName === 'rankings') ? tabName : 'schedule';
+      if (tabName === 'feast') {
+        setActiveAppView('potluck');
+        return;
+      }
+      const target = (tabName === 'games' || tabName === 'rankings' || tabName === 'info' || tabName === 'venue')
+        ? (tabName === 'venue' ? 'info' : tabName)
+        : 'schedule';
       document.querySelectorAll('#program-tabs .info-tab-btn').forEach((btn) => {
         const active = btn.getAttribute('data-program-tab') === target;
         btn.classList.toggle('is-active', active);
@@ -7408,36 +7410,26 @@
       setActiveProgramTab(btn.getAttribute('data-program-tab') || 'schedule');
     });
 
-    // ---------- Info Section Tabs (Backwards-Compatible Redirect for Feast) ----------
+    // ---------- Backwards-Compatible Info / Potluck Tab Redirect ----------
     function setActiveInfoTab(tabName) {
       if (tabName === 'feast') {
-        setActiveAppView('program');
-        setActiveProgramTab('feast');
+        setActiveAppView('potluck');
         return;
       }
-      const target = tabName || 'venue';
-      document.querySelectorAll('#info-tabs .info-tab-btn').forEach((btn) => {
-        const active = btn.getAttribute('data-info-tab') === target;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      document.querySelectorAll('#info .info-panel').forEach((panel) => {
-        panel.classList.toggle('is-active', panel.id === `info-panel-${target}`);
-      });
+      setActiveAppView('details', { scrollTop: false });
+      setActiveProgramTab('info');
     }
-
-    document.getElementById('info-tabs')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('.info-tab-btn');
-      if (!btn) return;
-      setActiveInfoTab(btn.getAttribute('data-info-tab') || 'venue');
-    });
 
     document.addEventListener('click', (e) => {
       const programTabTrigger = e.target.closest('[data-open-program-tab]');
       if (programTabTrigger) {
         e.preventDefault();
         const targetTab = programTabTrigger.getAttribute('data-open-program-tab') || 'schedule';
-        setActiveAppView('program', { scrollTop: false });
+        if (targetTab === 'feast') {
+          setActiveAppView('potluck', { scrollTop: true });
+          return;
+        }
+        setActiveAppView('details', { scrollTop: false });
         setActiveProgramTab(targetTab);
         document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
@@ -7448,12 +7440,11 @@
         e.preventDefault();
         const targetInfo = infoTrigger.getAttribute('data-open-info-tab') || 'venue';
         if (targetInfo === 'feast') {
-          setActiveAppView('program', { scrollTop: false });
-          setActiveProgramTab('feast');
-          document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setActiveAppView('potluck', { scrollTop: true });
         } else {
-          setActiveAppView('info');
-          setActiveInfoTab(targetInfo);
+          setActiveAppView('details', { scrollTop: false });
+          setActiveProgramTab('info');
+          document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         return;
       }
@@ -7462,7 +7453,7 @@
       if (roundTrigger) {
         e.preventDefault();
         const round = roundTrigger.getAttribute('data-open-games-round') || 'All';
-        setActiveAppView('program', { scrollTop: false });
+        setActiveAppView('details', { scrollTop: false });
         setActiveProgramTab('games');
         activeRound = round;
         document.querySelectorAll('#hub-round-filters .pill-btn').forEach((b) => {
@@ -8768,12 +8759,12 @@
       }
     });
 
-    // ---------- App-Shell View Router (Program · Gallery · Attendees · Info) ----------
-    const VALID_APP_VIEWS = new Set(['program', 'gallery', 'attendees', 'info']);
-    let activeAppView = 'program';
+    // ---------- App-Shell View Router (Details · Potluck · Attendees · Gallery) ----------
+    const VALID_APP_VIEWS = new Set(['details', 'potluck', 'attendees', 'gallery']);
+    let activeAppView = 'details';
 
     function setActiveAppView(viewName, { updateHash = true, scrollTop = true } = {}) {
-      const target = VALID_APP_VIEWS.has(viewName) ? viewName : 'program';
+      const target = VALID_APP_VIEWS.has(viewName) ? viewName : 'details';
       const changed = activeAppView !== target;
       activeAppView = target;
 
@@ -8826,25 +8817,35 @@
 
     function syncViewFromHash() {
       const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-      if (rawHash === 'feast' || rawHash === 'foods' || rawHash === 'program-feast') {
-        setActiveAppView('program', { updateHash: false, scrollTop: true });
-        setActiveProgramTab('feast');
+      if (rawHash === 'feast' || rawHash === 'foods' || rawHash === 'program-feast' || rawHash === 'potluck') {
+        setActiveAppView('potluck', { updateHash: false, scrollTop: true });
         return;
       }
       if (rawHash === 'program-games') {
-        setActiveAppView('program', { updateHash: false, scrollTop: true });
+        setActiveAppView('details', { updateHash: false, scrollTop: true });
         setActiveProgramTab('games');
         return;
       }
       if (rawHash === 'ranking' || rawHash === 'rankings') {
-        setActiveAppView('program', { updateHash: false, scrollTop: true });
+        setActiveAppView('details', { updateHash: false, scrollTop: true });
         setActiveProgramTab('rankings');
+        return;
+      }
+      if (rawHash === 'info' || rawHash === 'venue') {
+        setActiveAppView('details', { updateHash: false, scrollTop: false });
+        setActiveProgramTab('info');
+        document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (rawHash === 'program') {
+        setActiveAppView('details', { updateHash: false, scrollTop: false });
+        document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       if (VALID_APP_VIEWS.has(rawHash)) {
         setActiveAppView(rawHash, { updateHash: false, scrollTop: true });
       } else {
-        setActiveAppView('program', { updateHash: false, scrollTop: false });
+        setActiveAppView('details', { updateHash: false, scrollTop: false });
       }
     }
 
@@ -8852,10 +8853,10 @@
       link.addEventListener('click', (e) => {
         e.preventDefault();
         closeProfilePopover();
-        const target = link.getAttribute('data-nav-link') || 'program';
-        const alreadyOnInfo = target === 'info' && activeAppView === 'info';
-        setActiveAppView(target, { updateHash: true, scrollTop: !alreadyOnInfo });
-        if (target === 'info') {
+        const target = link.getAttribute('data-nav-link') || 'details';
+        const alreadyOnDetails = target === 'details' && activeAppView === 'details';
+        setActiveAppView(target, { updateHash: true, scrollTop: !alreadyOnDetails || adminTapCount < 2 });
+        if (target === 'details') {
           handleAdminSecretTap({ scrollToCard: true });
         } else {
           adminTapCount = 0;
@@ -8863,12 +8864,12 @@
       });
     });
 
-    // Tapping Thanksgiving 2026 brand or Home/Back-to-Top returns to Home (Program) & top of page
+    // Tapping Thanksgiving 2026 brand or Home/Back-to-Top returns to Details & top of page
     document.querySelectorAll('a[href="#top"]').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         closeProfilePopover();
-        setActiveAppView('program', { updateHash: false, scrollTop: false });
+        setActiveAppView('details', { updateHash: false, scrollTop: false });
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (window.location.hash) {
           try {
@@ -8878,18 +8879,20 @@
       });
     });
 
-    // Route hero/inline hash links (#info, #program) cleanly through PWA views
+    // Route hero/inline hash links (#info, #program) cleanly through Details sub-tabs
     document.querySelectorAll('a[href="#info"]:not([data-nav-link]):not([data-open-info-tab])').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
-        setActiveAppView('info', { updateHash: true, scrollTop: true });
+        setActiveAppView('details', { updateHash: true, scrollTop: false });
+        setActiveProgramTab('info');
+        document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
     document.querySelectorAll('a[href="#program"]:not([data-nav-link])').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
-        setActiveAppView('program', { updateHash: true, scrollTop: false });
+        setActiveAppView('details', { updateHash: true, scrollTop: false });
         document.getElementById('program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
@@ -9516,7 +9519,7 @@
         listEl.innerHTML = `
           <div class="guest-pick-empty">
             All Odoño Family &amp; RSVP guest names have already been claimed on a device.<br />
-            Need to add your name? <a href="./invitation.html#rsvp-form" style="color:var(--primary-container);font-weight:700;text-decoration:underline;">RSVP here</a> or message an <strong>Odoño Family member</strong>.
+            RSVP is now closed. Message an <strong>Odoño Family member</strong> directly for assistance.
           </div>
         `;
         updateGuestSelectButton([]);
