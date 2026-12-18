@@ -5498,11 +5498,13 @@
     }
 
     const DEFAULT_GAME_IMAGES = {
+      'g-r1-2': './games/pass-the-box.jpg',
       'g-r2-3': './games/find-the-number.jpg',
       'g-r2-4': './games/hammer-and-helmet.jpg?v=2'
     };
 
     const DEFAULT_GAME_TITLE_UPGRADES = {
+      'g-r1-2': { from: ['Round 1 — Game 2'], to: 'Pass the Box' },
       'g-r2-3': { from: ['Round 2 — Game 7'], to: 'Find the Number' },
       'g-r2-4': { from: ['Round 2 — Game 8', 'Bonk or Block'], to: 'Hammer and Helmet' }
     };
@@ -5532,7 +5534,7 @@
     function createDefaultGames() {
       return [
         { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r1-2', title: 'Round 1 — Game 2', host: 'James & Hazel', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-2', title: 'Pass the Box', host: 'James & Hazel', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-2'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
