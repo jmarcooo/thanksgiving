@@ -2072,7 +2072,7 @@
       }));
     }
 
-    function compressPortraitToSquareBase64(file, size = 400, quality = 0.82, maxDataUrlChars = 0) {
+    function compressPortraitToSquareBase64(file, size = 768, quality = 0.88, maxDataUrlChars = 0) {
       return new Promise((resolve, reject) => {
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
@@ -2100,11 +2100,12 @@
             let dataUrl = encodeAt(size, quality);
             if (maxDataUrlChars > 0 && dataUrl.length > maxDataUrlChars) {
               const steps = [
-                [size, Math.min(quality, 0.72)],
-                [size, 0.62],
-                [Math.min(size, 320), 0.72],
-                [Math.min(size, 320), 0.58],
-                [Math.min(size, 256), 0.58]
+                [size, Math.min(quality, 0.80)],
+                [size, 0.72],
+                [Math.min(size, 640), 0.82],
+                [Math.min(size, 640), 0.72],
+                [Math.min(size, 512), 0.74],
+                [Math.min(size, 400), 0.72]
               ];
               for (const [dim, q] of steps) {
                 dataUrl = encodeAt(dim, q);
@@ -2436,7 +2437,7 @@
       renderAdminAttendees();
 
       try {
-        const prepared = await compressPortraitToSquareBase64(file, 400, 0.82, 120000);
+        const prepared = await compressPortraitToSquareBase64(file, 768, 0.88, 320000);
 
         await setDoc(doc(db, 'lucky_drops', makeProfileDocId(guest.guestKey)), {
           type: 'attendee_profile',

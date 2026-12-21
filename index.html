@@ -6096,6 +6096,17 @@
       'Janis': './cards/janis.jpg'
     };
 
+    const TEAM_CARD_HD_FRAMES = {
+      'Wally & Joji': './cards/hd/wally-joji.jpg',
+      'James & Hazel': './cards/hd/james-hazel.jpg',
+      'Jamie': './cards/hd/jamie.jpg',
+      'Marco & Chai': './cards/hd/marco-chai.jpg',
+      'Jeanne': './cards/hd/jeanne.jpg',
+      'Jan Marie': './cards/hd/jan-marie.jpg',
+      'Joanna & Ced': './cards/hd/joanna-ced.jpg',
+      'Janis': './cards/hd/janis.jpg'
+    };
+
     const TEAM_TEMPLATE_THEMES = {
       'Wally & Joji': { text: '#7d151b' },
       'James & Hazel': { text: '#1d468c' },
@@ -6234,7 +6245,7 @@
       return { displayName, cardName, photoUrl, yearsAttended };
     }
 
-    function compressPortraitToSquareBase64(file, size = 400, quality = 0.82, maxDataUrlChars = 0) {
+    function compressPortraitToSquareBase64(file, size = 768, quality = 0.88, maxDataUrlChars = 0) {
       return new Promise((resolve, reject) => {
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
@@ -6262,11 +6273,12 @@
             let dataUrl = encodeAt(size, quality);
             if (maxDataUrlChars > 0 && dataUrl.length > maxDataUrlChars) {
               const steps = [
-                [size, Math.min(quality, 0.72)],
-                [size, 0.62],
-                [Math.min(size, 320), 0.72],
-                [Math.min(size, 320), 0.58],
-                [Math.min(size, 256), 0.58]
+                [size, Math.min(quality, 0.80)],
+                [size, 0.72],
+                [Math.min(size, 640), 0.82],
+                [Math.min(size, 640), 0.72],
+                [Math.min(size, 512), 0.74],
+                [Math.min(size, 400), 0.72]
               ];
               for (const [dim, q] of steps) {
                 dataUrl = encodeAt(dim, q);
@@ -7417,6 +7429,51 @@
       ctx.textAlign = prevAlign;
     }
 
+    function applyMildSharpenToCanvas(canvas, amount = 0.28) {
+      try {
+        const w = canvas.width;
+        const h = canvas.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx || w < 3 || h < 3) return;
+        const src = ctx.getImageData(0, 0, w, h);
+        const dst = ctx.createImageData(w, h);
+        const sd = src.data;
+        const dd = dst.data;
+        const c = 1 + 4 * amount;
+        const n = -amount;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            if (y === 0 || y === h - 1 || x === 0 || x === w - 1) {
+              dd[idx] = sd[idx];
+              dd[idx + 1] = sd[idx + 1];
+              dd[idx + 2] = sd[idx + 2];
+              dd[idx + 3] = sd[idx + 3];
+              continue;
+            }
+            const up = idx - w * 4;
+            const dn = idx + w * 4;
+            const lf = idx - 4;
+            const rt = idx + 4;
+            for (let ch = 0; ch < 3; ch++) {
+              const val = sd[idx + ch] * c + (sd[up + ch] + sd[dn + ch] + sd[lf + ch] + sd[rt + ch]) * n;
+              dd[idx + ch] = val < 0 ? 0 : (val > 255 ? 255 : val);
+            }
+            dd[idx + 3] = sd[idx + 3];
+          }
+        }
+        ctx.putImageData(dst, 0, 0);
+      } catch (_) {}
+    }
+
+    function upgradePhotoUrlForHdExport(url) {
+      const clean = String(url || '').trim();
+      if (!clean || clean.startsWith('data:')) return clean;
+      return clean
+        .replace(/([?&]sz=w)\d+/i, '$11600')
+        .replace(/(=s)\d+(-c)?$/i, '$11600$2');
+    }
+
     let attendeeCardDownloading = false;
 
     async function downloadAttendeeCardAsJpg(guestKey) {
@@ -7430,7 +7487,7 @@
       attendeeCardDownloading = true;
       if (btn) btn.disabled = true;
       if (iconEl) iconEl.textContent = 'hourglass_top';
-      if (labelEl) labelEl.textContent = 'Saving...';
+      if (labelEl) labelEl.textContent = 'Exporting HD...';
 
       try {
         if (document.fonts?.ready) {
@@ -7441,26 +7498,32 @@
         }
 
         const meta = getAttendeeCardMeta(guest);
-        const frameSrc = TEAM_CARD_FRAMES[guest.familyMember] || TEAM_CARD_FRAMES['Wally & Joji'];
+        const hdFrameSrc = TEAM_CARD_HD_FRAMES[guest.familyMember] || TEAM_CARD_HD_FRAMES['Wally & Joji'];
+        const fallbackFrameSrc = TEAM_CARD_FRAMES[guest.familyMember] || TEAM_CARD_FRAMES['Wally & Joji'];
         const theme = TEAM_TEMPLATE_THEMES[guest.familyMember] || TEAM_TEMPLATE_THEMES['Wally & Joji'];
         const cardName = meta.cardName || meta.displayName || 'Guest';
         const yearsLabel = formatYearsAttended(meta.yearsAttended).toUpperCase();
         const initials = getInitials(meta.displayName);
+        const hdPhotoSrc = upgradePhotoUrlForHdExport(meta.photoUrl);
 
-        const [frameImg, photoImg] = await Promise.all([
-          loadImageForCardCanvas(frameSrc, { useCors: false }),
-          meta.photoUrl ? loadImageForCardCanvas(meta.photoUrl, { useCors: true }) : Promise.resolve(null)
+        const [hdFrameImg, photoImg] = await Promise.all([
+          loadImageForCardCanvas(hdFrameSrc, { useCors: false, timeoutMs: 9000 }),
+          hdPhotoSrc ? loadImageForCardCanvas(hdPhotoSrc, { useCors: true, timeoutMs: 8000 }) : Promise.resolve(null)
         ]);
+        const frameImg = hdFrameImg || await loadImageForCardCanvas(fallbackFrameSrc, { useCors: false, timeoutMs: 6000 });
 
-        const W = 1024;
-        const H = 1536;
+        // True print-ready 2:3 HD output (1600 x 2400 = 3.84 MP)
+        const W = 1600;
+        const H = 2400;
         const canvas = document.createElement('canvas');
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas unavailable');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
 
-        // 1. Cream card base + illustrated holiday team frame
+        // 1. Cream card base + HD illustrated holiday team frame
         ctx.fillStyle = '#fbf8f0';
         ctx.fillRect(0, 0, W, H);
         if (frameImg) {
@@ -7480,7 +7543,27 @@
         ctx.clip();
 
         if (photoImg) {
-          drawCoverImageOnCanvas(ctx, photoImg, cx - rx, cy - ry, rx * 2, ry * 2, 0);
+          const medW = Math.round(rx * 2);
+          const medH = Math.round(ry * 2);
+          const srcMin = Math.min(photoImg.naturalWidth || photoImg.width, photoImg.naturalHeight || photoImg.height);
+          if (srcMin > 0 && srcMin < medW * 0.9) {
+            // Render upscaled portrait onto a medallion buffer and apply mild edge-preserving sharpen
+            const medCanvas = document.createElement('canvas');
+            medCanvas.width = medW;
+            medCanvas.height = medH;
+            const medCtx = medCanvas.getContext('2d');
+            if (medCtx) {
+              medCtx.imageSmoothingEnabled = true;
+              medCtx.imageSmoothingQuality = 'high';
+              drawCoverImageOnCanvas(medCtx, photoImg, 0, 0, medW, medH, 0);
+              applyMildSharpenToCanvas(medCanvas, 0.26);
+              ctx.drawImage(medCanvas, cx - rx, cy - ry, rx * 2, ry * 2);
+            } else {
+              drawCoverImageOnCanvas(ctx, photoImg, cx - rx, cy - ry, rx * 2, ry * 2, 0);
+            }
+          } else {
+            drawCoverImageOnCanvas(ctx, photoImg, cx - rx, cy - ry, rx * 2, ry * 2, 0);
+          }
         } else {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -7502,8 +7585,8 @@
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#5b0006';
         ctx.font = `700 ${nameSize}px "Playfair Display", Georgia, serif`;
-        while (nameSize > 38 && ctx.measureText(cardName).width > maxNameWidth) {
-          nameSize -= 2;
+        while (nameSize > 56 && ctx.measureText(cardName).width > maxNameWidth) {
+          nameSize -= 3;
           ctx.font = `700 ${nameSize}px "Playfair Display", Georgia, serif`;
         }
         ctx.fillText(cardName, W * 0.5, H * 0.785);
@@ -7516,17 +7599,17 @@
         drawTrackedCanvasText(ctx, yearsLabel, W * 0.5, H * 0.828, Math.round(yearsSize * 0.08));
         ctx.restore();
 
-        // 4. Export as high-quality JPG and trigger download
+        // 4. Export as ultra-high-quality HD JPG (0.98) and trigger download
         const safeSlug = cardName
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
           .replace(/[^a-zA-Z0-9]+/g, '-')
           .replace(/^-+|-+$/g, '') || 'Guest';
-        const filename = `Thanksgiving-2026-${safeSlug}.jpg`;
+        const filename = `Thanksgiving-2026-${safeSlug}-HD.jpg`;
 
         const blob = await new Promise((resolve) => {
           if (typeof canvas.toBlob === 'function') {
-            canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.94);
+            canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.98);
           } else {
             resolve(null);
           }
@@ -7540,16 +7623,16 @@
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
         } else {
-          link.href = canvas.toDataURL('image/jpeg', 0.94);
+          link.href = canvas.toDataURL('image/jpeg', 0.98);
           link.download = filename;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
         }
 
-        showToast(`Saved ${cardName}’s card as JPG!`);
+        showToast(`Saved ${cardName}’s HD card as JPG!`);
       } catch (err) {
         console.error('Attendee card JPG download error:', err);
         showToast('Could not export card right now. Please try again.');
@@ -9389,7 +9472,7 @@
       const statusEl = document.getElementById('card-photo-status');
       if (statusEl) statusEl.textContent = 'Preparing portrait preview...';
       try {
-        cardPhotoPending = await compressPortraitToSquareBase64(file, 400, 0.82, 120000);
+        cardPhotoPending = await compressPortraitToSquareBase64(file, 768, 0.88, 320000);
         if (statusEl) statusEl.textContent = 'Looks great! Tap “Save to My Card” below.';
         renderCardPhotoModalPreview();
       } catch (err) {
