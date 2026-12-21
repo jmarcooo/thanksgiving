@@ -280,14 +280,11 @@
             </div>
 
             <div class="w-full mt-space-md flex flex-col items-center gap-2.5">
-              <button type="button" disabled aria-disabled="true" class="w-full py-3.5 px-space-md rounded-lg bg-surface-container-high text-on-surface-variant border border-outline-variant/60 text-center font-label-lg text-label-lg flex items-center justify-center gap-space-xs opacity-75 cursor-not-allowed">
-                <span class="material-symbols-outlined text-[18px]">lock</span>
-                <span id="hero-rsvp-text">RSVP Closed</span>
-              </button>
-              <p class="text-center text-on-surface-variant font-body-md text-[12.5px] leading-relaxed max-w-sm">
-                RSVP is now closed. Please message an <strong>Odoño Family member</strong> directly for any last-minute changes.
-              </p>
-              <a href="./index.html" class="w-full py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-[13.5px] shadow-sm transition-all flex items-center justify-center gap-space-xs">
+              <a data-path="rsvp-form" href="#rsvp-form" class="w-full py-3.5 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-sm transition-all">
+                <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                <span id="hero-rsvp-text">RSVP Now</span>
+              </a>
+              <a href="./index.html" class="w-full py-3 px-space-md rounded-lg bg-surface-container-lowest hover:bg-surface text-primary border border-outline-variant/60 text-center font-label-lg text-[13.5px] transition-all flex items-center justify-center gap-space-xs">
                 <span class="material-symbols-outlined text-[18px]">celebration</span>
                 <span>Open Event Day Hub</span>
               </a>
@@ -659,17 +656,17 @@
           </div>
         </div>
 
-        <!-- Bottom Reserve CTA (RSVP Closed) -->
+        <!-- Bottom Reserve CTA -->
         <div class="px-margin-mobile mt-space-lg">
           <div class="w-full bg-surface-container-high border border-outline-variant/50 rounded-full p-space-lg text-on-surface flex flex-col items-center text-center shadow-sm relative overflow-hidden">
-            <span class="material-symbols-outlined text-[34px] mb-space-xs text-primary-container">event_busy</span>
-            <h3 class="font-headline-sm text-headline-sm text-primary font-serif mb-space-xs">RSVP Is Now Closed</h3>
+            <span class="material-symbols-outlined text-[34px] mb-space-xs text-primary-container">celebration</span>
+            <h3 class="font-headline-sm text-headline-sm text-primary font-serif mb-space-xs">Save Your Seat at the Table</h3>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-space-md">
-              RSVP is now closed. Please message an <strong>Odoño Family member</strong> directly for any last-minute changes.
+              Let the Odoño Family know you’re coming and share what you’d love to bring to our 5th annual Thanksgiving potluck.
             </p>
-            <button type="button" disabled aria-disabled="true" class="w-full py-3 rounded-lg bg-surface-container text-on-surface-variant border border-outline-variant/60 font-label-lg text-label-lg font-bold opacity-75 cursor-not-allowed">
-              RSVP Closed
-            </button>
+            <a data-path="rsvp-form" href="#rsvp-form" class="w-full py-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-sm transition-colors">
+              RSVP Now
+            </a>
           </div>
         </div>
       </section>
@@ -956,10 +953,10 @@
             <span class="font-title-md text-[16px] font-serif">Need to Update Your RSVP?</span>
           </div>
           <p class="font-body-md text-[14px] text-on-surface-variant">
-            RSVP is now closed. Please message an <strong>Odoño Family member</strong> directly for any last-minute changes.
+            Need to RSVP or update your plans? Tap below, or message an <strong>Odoño Family member</strong> anytime.
           </p>
           <div class="flex gap-space-sm pt-1">
-            <button type="button" disabled aria-disabled="true" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container text-on-surface-variant border border-outline-variant/60 text-center font-label-lg text-[13px] opacity-75 cursor-not-allowed">RSVP Closed</button>
+            <a data-path="rsvp-form" href="#rsvp-form" class="flex-1 py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-center font-label-lg text-[13px] transition-colors">RSVP Now</a>
             <a data-path="location-and-directions" href="#location-and-directions" class="flex-1 py-2.5 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface border border-outline-variant/60 text-center font-label-lg text-[13px] transition-colors">View Directions</a>
           </div>
         </div>
@@ -987,7 +984,7 @@
       </section>
 
       <!-- =========================================================
-           VIEW 5: RSVP FORM (CLOSED · SINGLE-USE INVITE PRESERVED)
+           VIEW 5: RSVP FORM (OPEN · SINGLE-USE INVITE PRESERVED)
       ========================================================== -->
       <section id="view-rsvp-form" data-view="rsvp-form" class="view-section flex-col w-full px-margin-mobile pt-space-lg pb-8 gap-space-lg">
         <div class="flex flex-col items-start gap-space-sm">
@@ -1001,8 +998,8 @@
           </div>
         </div>
 
-        <!-- RSVP Closed Banner -->
-        <div id="rsvp-closed-banner" class="bg-primary-container/10 border border-primary-container/30 rounded-full p-space-md flex flex-col gap-3">
+        <!-- RSVP Closed Banner (Hidden while open RSVP is active) -->
+        <div id="rsvp-closed-banner" class="hidden bg-primary-container/10 border border-primary-container/30 rounded-full p-space-md flex-col gap-3">
           <div class="flex items-start gap-3">
             <span class="material-symbols-outlined text-[22px] text-primary-container shrink-0 mt-0.5">lock</span>
             <div class="flex flex-col gap-1">
@@ -1018,7 +1015,7 @@
           </a>
         </div>
 
-        <!-- Invite-Only Verification Gate (Hidden while RSVP is closed; unhides automatically if a ?invite= link is opened) -->
+        <!-- Invite-Only Verification Gate (Hidden while open RSVP is active; unhides automatically if a ?invite= link is opened) -->
         <div id="rsvp-invite-gate" class="hidden bg-surface-container-low border border-outline-variant/60 rounded-full p-space-md shadow-sm flex-col gap-3">
           <div id="rsvp-invite-status-box" class="flex items-start gap-3">
             <span id="rsvp-invite-status-icon" class="material-symbols-outlined text-[22px] text-primary-container shrink-0 mt-0.5">confirmation_number</span>
@@ -1091,8 +1088,8 @@
           </div>
         </div>
 
-        <!-- RSVP Form (Hidden while RSVP is closed; unlocked only via valid single-use ?invite= link) -->
-        <form id="rsvp-form" aria-disabled="true" class="hidden bg-surface-container-low rounded-full p-space-md shadow-sm flex-col gap-space-md">
+        <!-- RSVP Form -->
+        <form id="rsvp-form" aria-disabled="false" class="flex bg-surface-container-low rounded-full p-space-md shadow-sm flex-col gap-space-md">
           <!-- Name & Family Circle -->
           <div class="flex flex-col gap-space-sm">
             <div>
@@ -1513,8 +1510,8 @@
     let faqAdminTapCount = 0;
     let faqAdminLastTap = 0;
     let toastTimer = null;
-    // Flip RSVP_CLOSED to false to re-open RSVPs (note: ?invite=CODE single-use links still work quietly if needed)
-    const RSVP_CLOSED = true;
+    // Flip RSVP_CLOSED to true to close RSVPs (note: ?invite=CODE single-use links still work quietly if needed)
+    const RSVP_CLOSED = false;
     const INVITE_ONLY_RSVP = false;
 
     // ---------- Helpers ----------

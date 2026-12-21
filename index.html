@@ -5123,7 +5123,7 @@
 
       <p class="guest-pick-footer-note">
         Saved automatically on this phone — no need to select again.<br />
-        RSVP is now closed. Don’t see your name? Message an <strong>Odoño Family member</strong> directly.
+        Don’t see your name? <a href="./invitation.html#rsvp-form" style="color:var(--primary-container);font-weight:700;text-decoration:underline;">RSVP here</a> or message an <strong>Odoño Family member</strong>.
       </p>
     </div>
   </div>
@@ -5499,12 +5499,14 @@
 
     const DEFAULT_GAME_IMAGES = {
       'g-r1-2': './games/pass-the-box.jpg',
+      'g-r2-1': './games/fan-the-fish.jpg',
       'g-r2-3': './games/find-the-number.jpg',
       'g-r2-4': './games/hammer-and-helmet.jpg?v=2'
     };
 
     const DEFAULT_GAME_TITLE_UPGRADES = {
       'g-r1-2': { from: ['Round 1 — Game 2'], to: 'Pass the Box' },
+      'g-r2-1': { from: ['Round 2 — Game 5'], to: 'Fan the Fish' },
       'g-r2-3': { from: ['Round 2 — Game 7'], to: 'Find the Number' },
       'g-r2-4': { from: ['Round 2 — Game 8', 'Bonk or Block'], to: 'Hammer and Helmet' }
     };
@@ -5537,7 +5539,7 @@
         { id: 'g-r1-2', title: 'Pass the Box', host: 'James & Hazel', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-2'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r2-1', title: 'Round 2 — Game 5', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r2-1', title: 'Fan the Fish', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-1'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-2', title: 'Round 2 — Game 6', host: 'Jan Marie', round: 'Round 2', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-3', title: 'Find the Number', host: 'Joanna & Ced', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-4', title: 'Hammer and Helmet', host: 'Janis', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-4'], status: 'upcoming', winners: { first: '', second: '', third: '' } }
@@ -9521,7 +9523,7 @@
         listEl.innerHTML = `
           <div class="guest-pick-empty">
             All Odoño Family &amp; RSVP guest names have already been claimed on a device.<br />
-            RSVP is now closed. Message an <strong>Odoño Family member</strong> directly for assistance.
+            Need to add your name? <a href="./invitation.html#rsvp-form" style="color:var(--primary-container);font-weight:700;text-decoration:underline;">RSVP here</a> or message an <strong>Odoño Family member</strong>.
           </div>
         `;
         updateGuestSelectButton([]);
