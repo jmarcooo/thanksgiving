@@ -5502,6 +5502,7 @@
     }
 
     const DEFAULT_GAME_IMAGES = {
+      'g-r1-1': './games/arrange-your-face.jpg',
       'g-r1-2': './games/pass-the-box.jpg',
       'g-r2-1': './games/fan-the-fish.jpg',
       'g-r2-3': './games/find-the-number.jpg',
@@ -5509,6 +5510,7 @@
     };
 
     const DEFAULT_GAME_TITLE_UPGRADES = {
+      'g-r1-1': { from: ['Round 1 — Game 1'], to: 'Arrange Your Face' },
       'g-r1-2': { from: ['Round 1 — Game 2'], to: 'Pass the Box' },
       'g-r2-1': { from: ['Round 2 — Game 5'], to: 'Fan the Fish' },
       'g-r2-3': { from: ['Round 2 — Game 7'], to: 'Find the Number' },
@@ -5539,7 +5541,7 @@
 
     function createDefaultGames() {
       return [
-        { id: 'g-r1-1', title: 'Round 1 — Game 1', host: 'Wally & Joji', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-1', title: 'Arrange Your Face', host: 'Wally & Joji', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-1'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-2', title: 'Pass the Box', host: 'James & Hazel', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-2'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-3', title: 'Round 1 — Game 3', host: 'Jamie', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
