@@ -5504,7 +5504,8 @@
     const DEFAULT_GAME_IMAGES = {
       'g-r1-1': './games/arrange-your-face.jpg',
       'g-r1-2': './games/pass-the-box.jpg',
-      'g-r1-3': './games/get-out-of-the-garter.jpg',
+      'g-r1-3': './games/sliding-puzzle-game.jpg',
+      'g-r1-4': './games/human-bingo.jpg',
       'g-r2-1': './games/fan-the-fish.jpg',
       'g-r2-2': './games/name-that-tune.jpg',
       'g-r2-3': './games/find-the-number.jpg',
@@ -5514,7 +5515,8 @@
     const DEFAULT_GAME_TITLE_UPGRADES = {
       'g-r1-1': { from: ['Round 1 — Game 1'], to: 'Arrange Your Face' },
       'g-r1-2': { from: ['Round 1 — Game 2'], to: 'Pass the Box' },
-      'g-r1-3': { from: ['Round 1 — Game 3'], to: 'Get Out of the Garter' },
+      'g-r1-3': { from: ['Round 1 — Game 3', 'Get Out of the Garter'], to: 'Sliding Puzzle Game' },
+      'g-r1-4': { from: ['Round 1 — Game 4'], to: 'Human Bingo' },
       'g-r2-1': { from: ['Round 2 — Game 5'], to: 'Fan the Fish' },
       'g-r2-2': { from: ['Round 2 — Game 6'], to: 'Name That Tune' },
       'g-r2-3': { from: ['Round 2 — Game 7'], to: 'Find the Number' },
@@ -5527,7 +5529,10 @@
       const upgrade = DEFAULT_GAME_TITLE_UPGRADES[id];
       const title = (upgrade && upgrade.from.includes(rawTitle)) ? upgrade.to : rawTitle;
       const rawImgRaw = typeof g?.imageUrl === 'string' ? g.imageUrl.trim() : '';
-      const rawImg = (id === 'g-r2-4' && (rawImgRaw === './games/bonk-or-block.jpg' || rawImgRaw === './games/hammer-and-helmet.jpg')) ? '' : rawImgRaw;
+      const rawImg = (
+        (id === 'g-r2-4' && (rawImgRaw === './games/bonk-or-block.jpg' || rawImgRaw === './games/hammer-and-helmet.jpg'))
+        || (id === 'g-r1-3' && rawImgRaw === './games/get-out-of-the-garter.jpg')
+      ) ? '' : rawImgRaw;
       const imageCleared = Boolean(g?.imageCleared);
       const imageUrl = rawImg || (imageCleared ? '' : (DEFAULT_GAME_IMAGES[id] || ''));
       return {
@@ -5547,8 +5552,8 @@
       return [
         { id: 'g-r1-1', title: 'Arrange Your Face', host: 'Wally & Joji', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-1'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r1-2', title: 'Pass the Box', host: 'James & Hazel', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-2'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r1-3', title: 'Get Out of the Garter', host: 'Jamie', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
-        { id: 'g-r1-4', title: 'Round 1 — Game 4', host: 'Marco & Chai', round: 'Round 1', notes: '', imageUrl: '', status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-3', title: 'Sliding Puzzle Game', host: 'Jamie', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
+        { id: 'g-r1-4', title: 'Human Bingo', host: 'Marco & Chai', round: 'Round 1', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r1-4'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-1', title: 'Fan the Fish', host: 'Jeanne', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-1'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-2', title: 'Name That Tune', host: 'Jan Marie', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-2'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
         { id: 'g-r2-3', title: 'Find the Number', host: 'Joanna & Ced', round: 'Round 2', notes: '', imageUrl: DEFAULT_GAME_IMAGES['g-r2-3'], status: 'upcoming', winners: { first: '', second: '', third: '' } },
