@@ -53,9 +53,16 @@
   const currentUrl = window.location.href;
   const scheme = window.location.protocol === 'http:' ? 'http' : 'https';
   const urlWithoutScheme = currentUrl.replace(/^https?:\/\//i, '');
+  const encodedFallback = encodeURIComponent(currentUrl);
   const androidIntentUrl =
     `intent://${urlWithoutScheme}#Intent;scheme=${scheme};action=android.intent.action.VIEW;` +
-    `category=android.intent.category.BROWSABLE;S.browser_fallback_url=${encodeURIComponent(currentUrl)};end`;
+    `category=android.intent.category.BROWSABLE;S.browser_fallback_url=${encodedFallback};end`;
+  const androidChromeIntentUrl =
+    `intent://${urlWithoutScheme}#Intent;scheme=${scheme};package=com.android.chrome;` +
+    `action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;` +
+    `S.browser_fallback_url=${encodedFallback};end`;
+  const iosSafariUrl = `x-safari-${scheme}://${urlWithoutScheme}`;
+  const iosChromeUrl = `${scheme === 'https' ? 'googlechromes' : 'googlechrome'}://${urlWithoutScheme}`;
 
   // On Android in-app browsers, attempt automatic handoff to the user's default browser once per tab
   if (isAndroid) {
@@ -74,36 +81,10 @@
     }
   }
 
-  // Respect user's choice if they already tapped "Continue Here" in this session
+  // Respect user's choice if they already tapped "Continue" in this session
   try {
     if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
   } catch (_) {}
-
-  function copyLink(text) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopy(text));
-    }
-    return Promise.resolve(legacyCopy(text));
-  }
-
-  function legacyCopy(text) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      ta.style.pointerEvents = 'none';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (_) {
-      return false;
-    }
-  }
 
   function mountPrompt() {
     if (!document.body || document.getElementById('tg-iab-overlay')) return;
@@ -195,6 +176,15 @@
       .tg-iab-steps strong {
         color: #5b0006;
       }
+      .tg-iab-status {
+        display: none;
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #800e13;
+        text-align: center;
+        font-weight: 600;
+      }
       .tg-iab-actions {
         display: flex;
         flex-direction: column;
@@ -239,13 +229,25 @@
     document.head.appendChild(style);
 
     const iosStepHtml = isMessenger || isFacebook
-      ? 'Tap <strong>⋯</strong> (top or bottom right) &rarr; choose <strong>“Open in External Browser”</strong> or <strong>“Open in Safari”</strong>.'
+      ? 'Tap <strong>Open in Safari</strong> or <strong>Open in Chrome</strong> below — or tap <strong>⋯</strong> (top/bottom right) &rarr; <strong>“Open in External Browser”</strong>.'
       : isInstagram
-        ? 'Tap <strong>⋯</strong> (top right) &rarr; choose <strong>“Open in external browser”</strong>.'
-        : 'Tap <strong>⋯</strong> or <strong>Share</strong> &rarr; choose <strong>“Open in Safari / Browser”</strong>.';
+        ? 'Tap <strong>Open in Safari</strong> or <strong>Open in Chrome</strong> below — or tap <strong>⋯</strong> (top right) &rarr; <strong>“Open in external browser”</strong>.'
+        : 'Tap <strong>Open in Safari</strong> or <strong>Open in Chrome</strong> below — or tap <strong>⋯</strong> &rarr; <strong>“Open in Safari / Browser”</strong>.';
 
     const androidStepHtml =
-      'Tap <strong>Open in Default Browser</strong> below. If prompted, pick <strong>Chrome</strong> or your preferred browser — or tap <strong>⋮</strong> (top right) &rarr; <strong>“Open in browser”</strong>.';
+      'Tap <strong>Open in Default Browser</strong> or <strong>Open in Chrome</strong> below — or tap <strong>⋮</strong> (top right) &rarr; <strong>“Open in browser”</strong>.';
+
+    const actionsHtml = isIOS
+      ? `
+          <a id="tg-iab-safari-btn" class="tg-iab-btn tg-iab-btn--primary" href="${iosSafariUrl}">Open in Safari</a>
+          <a id="tg-iab-chrome-btn" class="tg-iab-btn tg-iab-btn--secondary" href="${iosChromeUrl}">Open in Chrome</a>
+          <button type="button" id="tg-iab-dismiss-btn" class="tg-iab-btn tg-iab-btn--ghost">Continue inside ${appName}</button>
+        `
+      : `
+          <a id="tg-iab-open-btn" class="tg-iab-btn tg-iab-btn--primary" href="${androidIntentUrl}">Open in Default Browser</a>
+          <a id="tg-iab-chrome-btn" class="tg-iab-btn tg-iab-btn--secondary" href="${androidChromeIntentUrl}">Open in Chrome</a>
+          <button type="button" id="tg-iab-dismiss-btn" class="tg-iab-btn tg-iab-btn--ghost">Continue inside ${appName}</button>
+        `;
 
     const overlay = document.createElement('div');
     overlay.id = 'tg-iab-overlay';
@@ -259,39 +261,49 @@
           <span class="tg-iab-badge" aria-hidden="true">&#8599;</span>
           <div>
             <p class="tg-iab-eyebrow">Thanksgiving 2026</p>
-            <h2 id="tg-iab-title" class="tg-iab-title">Open in ${isIOS ? 'Safari / Browser' : 'Default Browser'}</h2>
+            <h2 id="tg-iab-title" class="tg-iab-title">Open in ${isIOS ? 'Safari or Chrome' : 'Default Browser'}</h2>
           </div>
         </div>
         <p class="tg-iab-desc">
           You’re viewing this inside <strong>${appName}’s</strong> built-in browser. Open in your default browser so your check-in stays saved, photos upload in full quality, and HD cards download smoothly.
         </p>
         <div class="tg-iab-steps">
-          ${isAndroid ? androidStepHtml : iosStepHtml}
+          ${isIOS ? iosStepHtml : androidStepHtml}
         </div>
         <div class="tg-iab-actions">
-          ${isAndroid ? `<a id="tg-iab-open-btn" class="tg-iab-btn tg-iab-btn--primary" href="${androidIntentUrl}">Open in Default Browser</a>` : ''}
-          <button type="button" id="tg-iab-copy-btn" class="tg-iab-btn ${isAndroid ? 'tg-iab-btn--secondary' : 'tg-iab-btn--primary'}">Copy Link</button>
-          <button type="button" id="tg-iab-dismiss-btn" class="tg-iab-btn tg-iab-btn--ghost">Continue inside ${appName}</button>
+          ${actionsHtml}
         </div>
+        <p id="tg-iab-status" class="tg-iab-status" role="status"></p>
       </div>
     `;
 
     document.body.appendChild(overlay);
 
-    const copyBtn = document.getElementById('tg-iab-copy-btn');
+    const statusEl = document.getElementById('tg-iab-status');
     const dismissBtn = document.getElementById('tg-iab-dismiss-btn');
 
-    copyBtn?.addEventListener('click', () => {
-      copyLink(currentUrl).then((ok) => {
-        if (!copyBtn) return;
-        copyBtn.textContent = ok
-          ? (isIOS ? 'Link Copied — Paste in Safari!' : 'Link Copied!')
-          : 'Could not copy — use menu above';
+    const attachFallbackWatch = (btnId, browserLabel) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (statusEl) {
+          statusEl.style.display = 'none';
+          statusEl.textContent = '';
+        }
         setTimeout(() => {
-          if (copyBtn) copyBtn.textContent = 'Copy Link';
-        }, 2800);
+          if (!document.hidden && statusEl) {
+            statusEl.textContent = isIOS
+              ? `${browserLabel} didn’t open automatically — tap ⋯ (top/bottom right) and choose “Open in External Browser”.`
+              : `${browserLabel} didn’t open automatically — tap ⋮ (top right) and choose “Open in browser”.`;
+            statusEl.style.display = 'block';
+          }
+        }, 1400);
       });
-    });
+    };
+
+    attachFallbackWatch('tg-iab-safari-btn', 'Safari');
+    attachFallbackWatch('tg-iab-chrome-btn', 'Chrome');
+    attachFallbackWatch('tg-iab-open-btn', 'Your browser');
 
     const closePrompt = () => {
       try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
