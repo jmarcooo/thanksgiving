@@ -142,6 +142,9 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     .brand-mark {
@@ -9168,13 +9171,37 @@
       });
     });
 
-    // Tapping Thanksgiving 2026 brand or Home/Back-to-Top returns to Details & top of page
+    // Tapping Thanksgiving 2026 brand or Home/Back-to-Top returns to Details & top of page;
+    // tapping the header Thanksgiving icon & text more than 10 times unlocks Admin Mode and opens admin.html
+    let brandAdminTapCount = 0;
+    let brandAdminLastTap = 0;
     document.querySelectorAll('a[href="#top"]').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         closeProfilePopover();
+
+        if (link.classList.contains('brand')) {
+          const now = Date.now();
+          brandAdminTapCount = (now - brandAdminLastTap <= 2500) ? brandAdminTapCount + 1 : 1;
+          brandAdminLastTap = now;
+          if (brandAdminTapCount > 10) {
+            brandAdminTapCount = 0;
+            try {
+              sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+            } catch (_) {}
+            syncAdminLinks();
+            showToast('Admin Mode unlocked — opening Admin Hub...', 2000);
+            window.location.href = './admin.html';
+            return;
+          }
+        } else {
+          brandAdminTapCount = 0;
+        }
+
         setActiveAppView('details', { updateHash: false, scrollTop: false });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!link.classList.contains('brand') || brandAdminTapCount <= 1) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         if (window.location.hash) {
           try {
             history.replaceState(null, '', window.location.pathname + window.location.search);
