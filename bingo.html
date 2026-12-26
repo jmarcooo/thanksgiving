@@ -1689,19 +1689,34 @@
       });
     }
 
-    function loadSavedHubIdentity() {
+    const BINGO_LAST_PLAYER_KEY = 'tg2026_bingo_last_player_v1';
+
+    function saveLastBingoPlayer(player) {
+      if (!player?.guestKey || player.guestKey === '__test_player__') return;
       try {
-        const raw = localStorage.getItem(GUEST_PROFILE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.name && parsed.guestKey) {
-          return {
-            guestKey: String(parsed.guestKey).trim(),
-            name: String(parsed.name).trim(),
-            family: String(parsed.family || '').trim()
-          };
-        }
+        localStorage.setItem(BINGO_LAST_PLAYER_KEY, JSON.stringify({
+          guestKey: player.guestKey,
+          name: player.name,
+          family: player.family || ''
+        }));
       } catch (_) {}
+    }
+
+    function loadSavedHubIdentity() {
+      for (const storageKey of [BINGO_LAST_PLAYER_KEY, GUEST_PROFILE_KEY]) {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.name && parsed.guestKey) {
+            return {
+              guestKey: String(parsed.guestKey).trim(),
+              name: String(parsed.name).trim(),
+              family: String(parsed.family || '').trim()
+            };
+          }
+        } catch (_) {}
+      }
       return null;
     }
 
@@ -2596,6 +2611,7 @@
         name: guest.name,
         family: guest.familyMember
       };
+      saveLastBingoPlayer(activePlayer);
       hadBingoBefore = false;
       closePlayerSelectModal();
       initializeCardForActivePlayer({ preferRemote: true });
