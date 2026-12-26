@@ -1515,13 +1515,27 @@
     function getOtherPlayersOrders() {
       const myDocId = activePlayer.guestKey ? makeBingoDocId(activePlayer.guestKey) : '';
       return Object.entries(allBingoCardsMap)
-        .filter(([docId, data]) => docId !== myDocId && isValidPromptOrder(data?.order))
+        .filter(([docId, data]) => docId !== myDocId && Boolean(data?.locked) && isValidPromptOrder(data?.order))
         .map(([, data]) => data.order);
     }
 
+    function hasPositionalOverlap(order, otherOrders = []) {
+      if (!isValidPromptOrder(order) || !otherOrders.length) return false;
+      for (const other of otherOrders) {
+        if (!isValidPromptOrder(other)) continue;
+        for (let i = 0; i < 24; i++) {
+          if (order[i] === other[i]) return true;
+        }
+      }
+      return false;
+    }
+
+    // Writes to Firestore ONLY when locking in a completed card (1 write per player total).
+    // All drafting, shuffling, picking, and live play stamping stay 100% local in localStorage.
     async function persistCardToFirestore({ immediateLock = false } = {}) {
       if (!activePlayer.guestKey || !isValidPromptOrder(cardState.order)) return;
       saveLocalCardCache();
+      if (!cardState.locked && !immediateLock) return;
       const docId = makeBingoDocId(activePlayer.guestKey);
       const payload = {
         type: 'bingo_card',
@@ -1531,8 +1545,7 @@
         order: cardState.order,
         layoutSignature: cardState.order.join(','),
         picks: cardState.picks,
-        marks: cardState.marks,
-        locked: Boolean(cardState.locked),
+        locked: true,
         updatedAt: serverTimestamp(),
         ...(immediateLock ? { lockedAt: serverTimestamp() } : {})
       };
@@ -1559,45 +1572,47 @@
       const remote = allBingoCardsMap[myDocId];
       const local = loadLocalCardCache(activePlayer.guestKey);
 
-      if (preferRemote && remote && isValidPromptOrder(remote.order)) {
-        // Remote card exists (locked or draft) — always trust locked remote card!
-        const useRemote = Boolean(remote.locked) || !local || Object.keys(remote.picks || {}).length >= Object.keys(local.picks || {}).length;
-        if (useRemote) {
-          cardState.order = [...remote.order];
-          cardState.picks = { ...(remote.picks || {}) };
-          cardState.marks = { free: true, ...(remote.marks || {}) };
-          cardState.locked = Boolean(remote.locked);
-          saveLocalCardCache();
-          renderAll();
-          return;
-        }
-      }
-
-      if (local && isValidPromptOrder(local.order)) {
-        // Make sure local draft layout doesn't collide with another player's remote layout
-        const otherOrders = getOtherPlayersOrders();
-        const otherSigs = new Set(otherOrders.map((o) => o.join(',')));
-        cardState.order = (!local.locked && otherSigs.has(local.order.join(',')))
-          ? generateUniqueOrder(otherOrders)
-          : [...local.order];
-        cardState.picks = { ...(local.picks || {}) };
-        cardState.marks = { free: true, ...(local.marks || {}) };
-        cardState.locked = Boolean(local.locked);
-        persistCardToFirestore();
+      if (preferRemote && remote && remote.locked && isValidPromptOrder(remote.order)) {
+        // Locked card in Firestore is authoritative; preserve any local live-play stamps
+        cardState.order = [...remote.order];
+        cardState.picks = { ...(remote.picks || {}) };
+        cardState.marks = {
+          free: true,
+          ...(remote.marks || {}),
+          ...(local?.locked ? (local.marks || {}) : {})
+        };
+        cardState.locked = true;
+        saveLocalCardCache();
         renderAll();
         return;
       }
 
-      // Fresh player: generate a guaranteed-unique randomized board and reserve it once Firestore cards are loaded
+      if (local && isValidPromptOrder(local.order)) {
+        // Keep local draft purely local; re-roll only if empty or colliding with a locked card
+        const otherOrders = getOtherPlayersOrders();
+        const otherSigs = new Set(otherOrders.map((o) => o.join(',')));
+        const hasPicks = Object.keys(local.picks || {}).length > 0;
+        const needsReRoll = !local.locked && (
+          otherSigs.has(local.order.join(','))
+          || (!hasPicks && otherOrders.length > 0 && otherOrders.length < 24 && hasPositionalOverlap(local.order, otherOrders))
+        );
+        cardState.order = needsReRoll ? generateUniqueOrder(otherOrders) : [...local.order];
+        cardState.picks = { ...(local.picks || {}) };
+        cardState.marks = { free: true, ...(local.marks || {}) };
+        cardState.locked = Boolean(local.locked);
+        saveLocalCardCache();
+        renderAll();
+        return;
+      }
+
+      // Fresh player: generate a unique randomized draft locally (zero Firestore writes)
       cardState = {
         order: generateUniqueOrder(getOtherPlayersOrders()),
         picks: {},
         marks: { free: true },
         locked: false
       };
-      if (bingoCardsLoaded) {
-        persistCardToFirestore();
-      }
+      saveLocalCardCache();
       renderAll();
     }
 
@@ -1862,10 +1877,10 @@
       }
 
       if (cardState.locked) {
-        // Play mode: toggle stamp/daub on this square
+        // Play mode: toggle stamp/daub locally (zero Firestore writes during live play)
         cardState.marks[promptId] = !cardState.marks[promptId];
         if (!cardState.marks[promptId]) delete cardState.marks[promptId];
-        persistCardToFirestore();
+        saveLocalCardCache();
         renderAll();
         return;
       }
@@ -2021,7 +2036,7 @@
         familyMember: guest.familyMember,
         isFamily: guest.isFamily
       };
-      persistCardToFirestore();
+      saveLocalCardCache();
       closeSquarePickerModal();
       renderAll();
     });
@@ -2029,7 +2044,7 @@
     document.getElementById('square-picker-clear-btn')?.addEventListener('click', () => {
       if (!activePickerPromptId || cardState.locked) return;
       delete cardState.picks[activePickerPromptId];
-      persistCardToFirestore();
+      saveLocalCardCache();
       closeSquarePickerModal();
       renderAll();
     });
@@ -2051,7 +2066,7 @@
         exclude.add(cardState.order.join(','));
       }
       cardState.order = generateUniqueOrder(getOtherPlayersOrders(), exclude);
-      persistCardToFirestore();
+      saveLocalCardCache();
       renderAll();
       showToast(`Shuffled to unique Card #${hashOrderCode(cardState.order)}!`);
     });
@@ -2107,11 +2122,18 @@
         btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:17px">hourglass_top</span><span>Locking...</span>';
       }
       try {
-        // Ensure final layout doesn't collide with any other locked card
+        // Re-verify against all currently locked cards before the single Firestore write.
+        // If another player locked in a conflicting position while drafting, rearrange to a
+        // zero-overlap layout while keeping every picked guest attached to its prompt.
         const otherOrders = getOtherPlayersOrders();
         const otherSigs = new Set(otherOrders.map((o) => o.join(',')));
-        if (otherSigs.has(cardState.order.join(','))) {
+        let adjustedLayout = false;
+        if (
+          otherSigs.has(cardState.order.join(','))
+          || (otherOrders.length > 0 && otherOrders.length < 24 && hasPositionalOverlap(cardState.order, otherOrders))
+        ) {
           cardState.order = generateUniqueOrder(otherOrders);
+          adjustedLayout = true;
         }
         cardState.locked = true;
         cardState.marks = { free: true };
@@ -2120,7 +2142,12 @@
         closeLockConfirmModal();
         renderAll();
         fireConfetti();
-        showToast('Card locked in! Tap squares to stamp names during the game.', 3600);
+        showToast(
+          adjustedLayout
+            ? `Card locked in with unique layout #${hashOrderCode(cardState.order)}! Tap squares to stamp.`
+            : 'Card locked in! Tap squares to stamp names during the game.',
+          3800
+        );
       } catch (_) {
         cardState.locked = false;
         showToast('Could not lock card right now. Check connection and try again.', 3400);
