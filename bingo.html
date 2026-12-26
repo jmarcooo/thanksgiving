@@ -252,11 +252,35 @@
       background: linear-gradient(90deg, var(--secondary), #767a57);
     }
 
-    .hud-actions {
+    .bingo-bottom-actions {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bingo-actions-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bingo-actions-row.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .bingo-actions-row .btn {
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .bingo-lock-btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 14px;
+      letter-spacing: 0.01em;
     }
 
     .btn {
@@ -965,21 +989,6 @@
           <div id="progress-fill" class="progress-fill"></div>
         </div>
       </div>
-
-      <div class="hud-actions">
-        <button type="button" id="shuffle-layout-btn" class="btn btn-secondary">
-          <span class="material-symbols-outlined" style="font-size:17px">shuffle</span>
-          <span>Shuffle Layout</span>
-        </button>
-        <button type="button" id="lock-card-btn" class="btn btn-primary" style="flex:1">
-          <span class="material-symbols-outlined" style="font-size:17px">lock</span>
-          <span id="lock-card-label">Lock In Card (0/24)</span>
-        </button>
-        <button type="button" id="download-bingo-btn" class="btn btn-secondary">
-          <span id="download-bingo-icon" class="material-symbols-outlined" style="font-size:17px">download</span>
-          <span id="download-bingo-label">Save JPG</span>
-        </button>
-      </div>
     </section>
 
     <!-- View 1: Illustrated 5x5 Human Bingo Card -->
@@ -993,6 +1002,24 @@
 
     <!-- View 2: Spacious Quick-Fill List View -->
     <section id="bingo-list-wrap" class="bingo-list-wrap" aria-label="Quick fill prompt list"></section>
+
+    <!-- Bottom Card Actions -->
+    <section class="bingo-bottom-actions" aria-label="Card actions">
+      <div id="bingo-actions-row" class="bingo-actions-row">
+        <button type="button" id="shuffle-layout-btn" class="btn btn-secondary">
+          <span class="material-symbols-outlined" style="font-size:17px">shuffle</span>
+          <span>Shuffle Layout</span>
+        </button>
+        <button type="button" id="download-bingo-btn" class="btn btn-secondary">
+          <span id="download-bingo-icon" class="material-symbols-outlined" style="font-size:17px">download</span>
+          <span id="download-bingo-label">Save as JPG</span>
+        </button>
+      </div>
+      <button type="button" id="lock-card-btn" class="btn btn-primary bingo-lock-btn">
+        <span class="material-symbols-outlined" style="font-size:18px">lock</span>
+        <span id="lock-card-label">Save &amp; Lock-In Card (0/24)</span>
+      </button>
+    </section>
 
     <p id="bingo-footer-note" class="bingo-footer-note">
       Every player receives a unique randomized board — no two cards share the same layout. Tap any square to pick a unique attendee.
@@ -1726,23 +1753,27 @@
       }
 
       // Buttons
+      const actionsRow = document.getElementById('bingo-actions-row');
       const shuffleBtn = document.getElementById('shuffle-layout-btn');
       const lockBtn = document.getElementById('lock-card-btn');
       const lockLabel = document.getElementById('lock-card-label');
       if (shuffleBtn) {
         shuffleBtn.style.display = cardState.locked ? 'none' : 'inline-flex';
       }
+      if (actionsRow) {
+        actionsRow.classList.toggle('is-single', Boolean(cardState.locked));
+      }
       if (lockBtn && lockLabel) {
         if (cardState.locked) {
-          lockBtn.className = 'btn btn-olive';
+          lockBtn.className = 'btn btn-olive bingo-lock-btn';
           lockBtn.disabled = true;
           lockBtn.querySelector('.material-symbols-outlined').textContent = 'verified';
-          lockLabel.textContent = 'Card Locked In';
+          lockLabel.textContent = 'Card Saved & Locked In';
         } else {
-          lockBtn.className = 'btn btn-primary';
+          lockBtn.className = 'btn btn-primary bingo-lock-btn';
           lockBtn.disabled = false;
           lockBtn.querySelector('.material-symbols-outlined').textContent = 'lock';
-          lockLabel.textContent = filled === 24 ? 'Lock In My Card!' : `Lock In Card (${filled}/24)`;
+          lockLabel.textContent = filled === 24 ? 'Save & Lock-In Card' : `Save & Lock-In Card (${filled}/24)`;
         }
       }
 
@@ -2405,7 +2436,7 @@
         downloadingBingo = false;
         if (btn) btn.disabled = false;
         if (iconEl) iconEl.textContent = 'download';
-        if (labelEl) labelEl.textContent = 'Save JPG';
+        if (labelEl) labelEl.textContent = 'Save as JPG';
       }
     }
 
