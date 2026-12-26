@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf9f5" />
+  <meta name="description" content="Build and lock in your unique Human Bingo card for the Odoño Family's 5th Annual Thanksgiving 2026!" />
+  <title>Human Bingo — Thanksgiving 2026</title>
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #fbf9f5;
+      --surface-low: #f5f3ef;
+      --surface: #efeeea;
+      --surface-high: #e7e5e0;
+      --surface-lowest: #ffffff;
+      --primary: #5b0006;
+      --primary-accent: #800e13;
+      --primary-soft: #ffdad6;
+      --secondary: #5d6044;
+      --secondary-soft: #e4e5d4;
+      --ink: #1b1c1a;
+      --ink-muted: #58413f;
+      --border: rgba(140, 113, 110, 0.24);
+      --border-strong: rgba(140, 113, 110, 0.42);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 2px 10px rgba(74, 38, 23, 0.06);
+      --shadow-md: 0 12px 32px rgba(74, 38, 23, 0.12);
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100svh;
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: none; padding: 0; color: inherit; }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Sticky Header */
+    .bingo-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(251, 249, 245, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bingo-header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .back-link:hover { background: var(--surface); }
+    .back-link:active { transform: scale(0.97); }
+
+    .header-brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-brand-mini img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      flex: 0 0 auto;
+    }
+
+    .header-brand-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .header-brand-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .player-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 170px;
+      padding: 6px 11px 6px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 140ms ease;
+    }
+
+    .player-pill-btn:hover { background: var(--surface-low); }
+
+    .player-pill-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .bingo-main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Control Bar */
+    .bingo-hud {
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bingo-hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .chip--crimson { background: rgba(128, 14, 19, 0.1); color: var(--primary-accent); }
+    .chip--olive { background: var(--secondary-soft); color: #3d402b; }
+    .chip--neutral { background: var(--surface); color: var(--ink-muted); }
+    .chip--locked { background: var(--secondary); color: #ffffff; }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--primary-accent), #b63237);
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-fill.is-complete {
+      background: linear-gradient(90deg, var(--secondary), #767a57);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 140ms ease, background-color 140ms ease, opacity 140ms ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary-accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(128, 14, 19, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary); }
+
+    .btn-olive {
+      background: var(--secondary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(93, 96, 68, 0.22);
+    }
+    .btn-olive:hover:not(:disabled) { background: #4a4d35; }
+
+    .btn-secondary {
+      background: var(--surface-low);
+      color: var(--primary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface); }
+
+    .view-toggle {
+      margin-left: auto;
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .view-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .view-toggle-btn.is-active {
+      background: var(--surface-lowest);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* BINGO Celebration Banner */
+    .bingo-win-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #5b0006 0%, #991820 100%);
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(91, 0, 6, 0.34);
+      animation: popIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bingo-win-banner.is-visible { display: flex; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Illustrated 3:4 Human Bingo Card Stage */
+    .bingo-card-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .bingo-card-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fbf8ef;
+      box-shadow: 0 18px 46px rgba(74, 38, 23, 0.16);
+      border: 1px solid rgba(128, 14, 19, 0.18);
+      container-type: inline-size;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bingo-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Pixel-accurate 5x5 overlay aligned to games/human-bingo-card.jpg */
+    .bingo-grid-overlay {
+      position: absolute;
+      left: 7.433%;
+      top: 28.125%;
+      width: 85.067%;
+      height: 63.75%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+    }
+
+    .bingo-cell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 11% 8%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3%;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, box-shadow 140ms ease;
+      overflow: hidden;
+    }
+
+    .bingo-cell:hover {
+      background: rgba(128, 14, 19, 0.055);
+    }
+
+    .bingo-cell:active {
+      background: rgba(128, 14, 19, 0.11);
+    }
+
+    .bingo-cell.is-filled {
+      background: rgba(255, 250, 240, 0.36);
+    }
+
+    .bingo-cell.is-highlight {
+      box-shadow: inset 0 0 0 2.5px var(--primary-accent);
+      background: rgba(128, 14, 19, 0.1);
+    }
+
+    .bingo-cell.is-free {
+      cursor: default;
+      background: transparent;
+    }
+
+    .bingo-cell.is-free:hover {
+      background: transparent;
+    }
+
+    .bingo-cell-prompt {
+      font-size: clamp(6.5px, 1.72cqi, 11.8px);
+      font-weight: 600;
+      line-height: 1.18;
+      color: #3a2320;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .bingo-cell.is-filled .bingo-cell-prompt {
+      font-size: clamp(5.8px, 1.45cqi, 10px);
+      -webkit-line-clamp: 3;
+      color: #6a4c48;
+      opacity: 0.92;
+    }
+
+    .bingo-cell-pick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      max-width: 96%;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(128, 14, 19, 0.12);
+      border: 1px solid rgba(128, 14, 19, 0.28);
+      color: var(--primary);
+      font-family: var(--font-serif);
+      font-size: clamp(7.2px, 1.95cqi, 13px);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .bingo-cell-pick-dot {
+      width: clamp(4px, 0.9cqi, 7px);
+      height: clamp(4px, 0.9cqi, 7px);
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .bingo-cell-pick-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bingo-cell-tap-hint {
+      font-size: clamp(5.5px, 1.3cqi, 8.8px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(128, 14, 19, 0.56);
+    }
+
+    /* Stamped Daub Overlay (Play Mode once locked) */
+    .bingo-daub-ring {
+      display: none;
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      background: rgba(128, 14, 19, 0.18);
+      border: clamp(2px, 0.45cqi, 3.5px) solid rgba(128, 14, 19, 0.78);
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      animation: stampIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bingo-cell.is-marked .bingo-daub-ring {
+      display: flex;
+    }
+
+    .bingo-cell.is-win-line .bingo-daub-ring {
+      background: rgba(201, 138, 18, 0.22);
+      border-color: #b47709;
+      box-shadow: 0 0 0 2px rgba(212, 155, 29, 0.3);
+    }
+
+    .bingo-daub-check {
+      position: absolute;
+      top: 4%;
+      right: 4%;
+      width: clamp(12px, 2.8cqi, 20px);
+      height: clamp(12px, 2.8cqi, 20px);
+      border-radius: 50%;
+      background: var(--primary-accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(9px, 2cqi, 14px);
+      box-shadow: 0 2px 6px rgba(91, 0, 6, 0.35);
+    }
+
+    .bingo-cell.is-win-line .bingo-daub-check {
+      background: #b47709;
+    }
+
+    @keyframes stampIn {
+      from { transform: scale(1.35); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Player Name on Printed Line */
+    .bingo-player-line {
+      position: absolute;
+      left: 43.33%;
+      width: 30.2%;
+      top: 93.0%;
+      height: 3.1%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 4px 2px;
+      font-family: var(--font-serif);
+      font-size: clamp(9px, 2.55cqi, 18px);
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* Quick Fill List View */
+    .bingo-list-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bingo-list-wrap.is-active { display: flex; }
+    .bingo-card-wrap.is-hidden { display: none; }
+
+    .bingo-list-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .bingo-list-item:hover { border-color: var(--primary-accent); }
+    .bingo-list-item.is-filled { background: #fffdf9; border-color: rgba(128, 14, 19, 0.26); }
+    .bingo-list-item.is-marked { background: rgba(128, 14, 19, 0.06); border-color: var(--primary-accent); }
+
+    .bingo-list-pos {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary-accent);
+      margin-bottom: 2px;
+    }
+
+    .bingo-list-prompt {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .bingo-list-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink-muted);
+      max-width: 44%;
+    }
+
+    .bingo-list-item.is-filled .bingo-list-badge {
+      background: rgba(128, 14, 19, 0.1);
+      color: var(--primary);
+      font-family: var(--font-serif);
+    }
+
+    .bingo-list-item.is-marked .bingo-list-badge {
+      background: var(--primary-accent);
+      color: #fff;
+    }
+
+    .bingo-list-badge span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Play Mode Tip Footer */
+    .bingo-footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+      line-height: 1.5;
+    }
+
+    /* Modal Backdrop & Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(24, 15, 13, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-card {
+      width: min(100%, 450px);
+      max-height: 86svh;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+      animation: popIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary-accent);
+      margin: 0 0 2px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      line-height: 1.2;
+      color: var(--primary);
+    }
+
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .modal-close-btn:hover { background: var(--surface-high); color: var(--primary); }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-lowest);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary-accent); }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+    }
+
+    .filter-pill.is-active {
+      background: var(--primary-accent);
+      color: #fff;
+    }
+
+    .picker-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+      max-height: 44svh;
+    }
+
+    .picker-row {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .picker-row:hover:not(:disabled) {
+      border-color: var(--primary-accent);
+      background: #fffaf7;
+    }
+
+    .picker-row.is-current {
+      border-color: var(--primary-accent);
+      background: rgba(128, 14, 19, 0.08);
+    }
+
+    .picker-row:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+      background: var(--surface-low);
+    }
+
+    .picker-row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .picker-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .picker-team {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .picker-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .picker-row.is-current .picker-tag {
+      background: var(--primary-accent);
+      color: #fff;
+    }
+
+    .modal-footer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .modal-footer-row .btn { flex: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      background: #231918;
+      color: #fbf9f5;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: opacity 180ms ease, transform 180ms ease;
+      max-width: min(92vw, 420px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Confetti Layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 110;
+      overflow: hidden;
+    }
+
+    .confetti-bit {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(680deg); opacity: 0; }
+    }
+  </style>
+  <script src="./iab-escape.js?v=2" defer></script>
+</head>
+<body>
+  <header class="bingo-header">
+    <div class="bingo-header-inner">
+      <a href="./index.html" class="back-link">
+        <span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>
+        <span>Event Hub</span>
+      </a>
+
+      <div class="header-brand-mini">
+        <img src="./favicon.svg" alt="" />
+        <div>
+          <div class="header-brand-title">Human Bingo</div>
+          <span class="header-brand-sub">Team Marco &amp; Chai</span>
+        </div>
+      </div>
+
+      <button type="button" id="player-pill-btn" class="player-pill-btn" title="Select or change player">
+        <span class="material-symbols-outlined" style="font-size:16px">person</span>
+        <span id="player-pill-name" class="player-pill-name">Select Name</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="bingo-main">
+    <!-- BINGO Celebration Banner -->
+    <div id="bingo-win-banner" class="bingo-win-banner" role="status" aria-live="polite">
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;opacity:0.86">5-in-a-Row Achieved</div>
+        <div id="bingo-win-title" style="font-family:var(--font-serif);font-size:22px;font-weight:700;line-height:1.15">BINGO! Show Team Marco &amp; Chai!</div>
+      </div>
+      <span class="material-symbols-outlined" style="font-size:32px;color:#ffd875">emoji_events</span>
+    </div>
+
+    <!-- HUD & Controls -->
+    <section class="bingo-hud" aria-label="Bingo card controls">
+      <div class="bingo-hud-top">
+        <div class="hud-badges">
+          <span id="status-chip" class="chip chip--crimson">
+            <span class="material-symbols-outlined" style="font-size:14px">edit_square</span>
+            <span id="status-chip-text">Building Card</span>
+          </span>
+          <span id="card-id-chip" class="chip chip--neutral">
+            <span class="material-symbols-outlined" style="font-size:14px">shuffle</span>
+            <span id="card-id-text">Unique Card</span>
+          </span>
+          <span id="locked-count-chip" class="chip chip--olive">
+            <span class="material-symbols-outlined" style="font-size:14px">groups</span>
+            <span id="locked-count-text">0 Locked In</span>
+          </span>
+        </div>
+
+        <div class="view-toggle" role="tablist" aria-label="Display mode">
+          <button type="button" id="view-card-btn" class="view-toggle-btn is-active" role="tab" aria-selected="true">
+            <span class="material-symbols-outlined" style="font-size:15px">grid_view</span>
+            <span>Card</span>
+          </button>
+          <button type="button" id="view-list-btn" class="view-toggle-btn" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" style="font-size:15px">format_list_bulleted</span>
+            <span>Quick Fill</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-row">
+          <span id="progress-label">0 / 24 unique names filled</span>
+          <span id="progress-sub">1 unique name per square</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" id="shuffle-layout-btn" class="btn btn-secondary">
+          <span class="material-symbols-outlined" style="font-size:17px">shuffle</span>
+          <span>Shuffle Layout</span>
+        </button>
+        <button type="button" id="lock-card-btn" class="btn btn-primary" style="flex:1">
+          <span class="material-symbols-outlined" style="font-size:17px">lock</span>
+          <span id="lock-card-label">Lock In Card (0/24)</span>
+        </button>
+        <button type="button" id="download-bingo-btn" class="btn btn-secondary">
+          <span id="download-bingo-icon" class="material-symbols-outlined" style="font-size:17px">download</span>
+          <span id="download-bingo-label">Save JPG</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- View 1: Illustrated 5x5 Human Bingo Card -->
+    <section id="bingo-card-wrap" class="bingo-card-wrap" aria-label="Interactive Human Bingo Card">
+      <div id="bingo-card-stage" class="bingo-card-stage">
+        <img src="./games/human-bingo-card.jpg" alt="Human Bingo 5x5 Card" class="bingo-card-bg" />
+        <div id="bingo-grid-overlay" class="bingo-grid-overlay"></div>
+        <div id="bingo-player-line" class="bingo-player-line"></div>
+      </div>
+    </section>
+
+    <!-- View 2: Spacious Quick-Fill List View -->
+    <section id="bingo-list-wrap" class="bingo-list-wrap" aria-label="Quick fill prompt list"></section>
+
+    <p id="bingo-footer-note" class="bingo-footer-note">
+      Every player receives a unique randomized board — no two cards share the same layout. Tap any square to pick a unique attendee.
+    </p>
+  </main>
+
+  <!-- Pick Guest for Square Modal -->
+  <div id="square-picker-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="square-picker-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="min-width:0">
+          <p id="square-picker-pos" class="modal-eyebrow">Row 1 · Col 1</p>
+          <h2 id="square-picker-title" class="modal-title">Pick a Guest</h2>
+        </div>
+        <button type="button" id="close-square-picker-btn" class="modal-close-btn" aria-label="Close">
+          <span class="material-symbols-outlined" style="font-size:19px">close</span>
+        </button>
+      </div>
+
+      <input id="square-picker-search" type="search" class="search-input" placeholder="Search attendee name..." autocomplete="off" />
+      <div id="square-picker-filters" class="filter-pills"></div>
+      <div id="square-picker-list" class="picker-list"></div>
+
+      <div class="modal-footer-row">
+        <button type="button" id="square-picker-clear-btn" class="btn btn-secondary" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:17px">backspace</span>
+          <span>Clear Square</span>
+        </button>
+        <button type="button" id="square-picker-done-btn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Select Player Identity Modal -->
+  <div id="player-select-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="player-select-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="modal-eyebrow">Human Bingo · Thanksgiving 2026</p>
+          <h2 id="player-select-title" class="modal-title">Who’s Playing?</h2>
+        </div>
+        <button type="button" id="close-player-select-btn" class="modal-close-btn" aria-label="Close" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:19px">close</span>
+        </button>
+      </div>
+
+      <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.45">
+        Pick your name so we can generate and save your unique randomized Human Bingo card!
+      </p>
+
+      <input id="player-select-search" type="search" class="search-input" placeholder="Search your name..." autocomplete="off" />
+      <div id="player-select-list" class="picker-list"></div>
+    </div>
+  </div>
+
+  <!-- Lock-In Confirmation Modal -->
+  <div id="lock-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lock-confirm-title">
+    <div class="modal-card" style="max-width:390px">
+      <div class="modal-head">
+        <div>
+          <p class="modal-eyebrow">Final Check</p>
+          <h2 id="lock-confirm-title" class="modal-title">Lock In Your Bingo Card?</h2>
+        </div>
+        <button type="button" id="close-lock-confirm-btn" class="modal-close-btn" aria-label="Close">
+          <span class="material-symbols-outlined" style="font-size:19px">close</span>
+        </button>
+      </div>
+      <p style="margin:0;font-size:13.5px;color:var(--ink-muted);line-height:1.5">
+        All <strong>24 unique names</strong> are filled! Once locked in, your card positions and names are final and saved for tonight’s game — then you can tap squares to stamp names as they’re called.
+      </p>
+      <div class="modal-footer-row" style="margin-top:4px">
+        <button type="button" id="cancel-lock-btn" class="btn btn-secondary">Review First</button>
+        <button type="button" id="confirm-lock-btn" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:17px">lock</span>
+          <span>Lock It In!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="bingo-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      initializeFirestore, collection, doc, setDoc, onSnapshot, query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-oPsGJH7jxWchqrg0l64vIwvTt0xr8EQ",
+      authDomain: "thanksgiving-party.firebaseapp.com",
+      projectId: "thanksgiving-party",
+      storageBucket: "thanksgiving-party.firebasestorage.app",
+      messagingSenderId: "615906056849",
+      appId: "1:615906056849:web:af90d637c7f63a1e583d30",
+      measurementId: "G-B50N3691B1"
+    };
+
+    const db = initializeFirestore(initializeApp(firebaseConfig), {
+      experimentalAutoDetectLongPolling: true
+    });
+
+    const GUEST_PROFILE_KEY = 'tg2026_guest_identity_v2';
+    const BINGO_LOCAL_PREFIX = 'tg2026_human_bingo_v1_';
+    const BINGO_CARDS_QUERY = query(
+      collection(db, 'lucky_drops'),
+      where('type', '==', 'bingo_card')
+    );
+
+    const FAMILY_MEMBERS = [
+      'Wally & Joji',
+      'James & Hazel',
+      'Jamie',
+      'Marco & Chai',
+      'Jeanne',
+      'Jan Marie',
+      'Joanna & Ced',
+      'Janis'
+    ];
+
+    const FAMILY_COLORS = {
+      'Wally & Joji': { label: 'White', bg: '#fdfcf9', border: '#cfc9be' },
+      'James & Hazel': { label: 'Blue', bg: '#a9c4dc', border: '#8aaac7' },
+      'Jamie': { label: 'Red', bg: '#d98c8e', border: '#c27174' },
+      'Marco & Chai': { label: 'Gray', bg: '#b8bcc2', border: '#9ca1a8' },
+      'Jeanne': { label: 'Purple', bg: '#c5b0d5', border: '#a88fbe' },
+      'Jan Marie': { label: 'Pink', bg: '#ebb4c4', border: '#d695a8' },
+      'Joanna & Ced': { label: 'Black', bg: '#4a4845', border: '#3a3835' },
+      'Janis': { label: 'Green', bg: '#a8bc9e', border: '#8ba380' }
+    };
+
+    const EXTRA_FAMILY_GUESTS = {
+      'James & Hazel': ['Jia', 'Xavi']
+    };
+
+    const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) => {
+      const baseNames = group.split('&').map((part) => part.trim());
+      const extraNames = EXTRA_FAMILY_GUESTS[group] || [];
+      return [...baseNames, ...extraNames].map((name) => ({
+        name,
+        familyMember: group,
+        isFamily: true
+      }));
+    });
+
+    // Exact 24 Human Bingo prompts (placed around the center FREE SPACE at index 12)
+    const BINGO_PROMPTS = [
+      { id: 'p01', text: 'Someone from Team Wally & Joji', teamFilter: 'Wally & Joji' },
+      { id: 'p02', text: 'Someone from Team James & Hazel', teamFilter: 'James & Hazel' },
+      { id: 'p03', text: 'Someone from Team Jamie', teamFilter: 'Jamie' },
+      { id: 'p04', text: 'Someone from Team Marco & Chai', teamFilter: 'Marco & Chai' },
+      { id: 'p05', text: 'Someone from Team Jeanne', teamFilter: 'Jeanne' },
+      { id: 'p06', text: 'Someone from Team Jan Marie', teamFilter: 'Jan Marie' },
+      { id: 'p07', text: 'Someone from Team Joanna', teamFilter: 'Joanna & Ced' },
+      { id: 'p08', text: 'Someone from Team Janis', teamFilter: 'Janis' },
+      { id: 'p09', text: 'Someone that you just met for the first time' },
+      { id: 'p10', text: 'Someone wearing glasses' },
+      { id: 'p11', text: 'Someone that you think is pretty' },
+      { id: 'p12', text: 'Someone that you think is handsome' },
+      { id: 'p13', text: 'Someone you think is funny' },
+      { id: 'p14', text: 'Someone that is a teenager' },
+      { id: 'p15', text: 'Someone in their 20s' },
+      { id: 'p16', text: 'Someone that is aged 30 and above' },
+      { id: 'p17', text: 'Someone you appreciate the most' },
+      { id: 'p18', text: 'Someone who is below 5 feet' },
+      { id: 'p19', text: 'Someone who is still a student' },
+      { id: 'p20', text: 'Someone who is working' },
+      { id: 'p21', text: 'Someone who is very loud' },
+      { id: 'p22', text: 'Someone you knew for a very long time' },
+      { id: 'p23', text: 'Someone you want to know better' },
+      { id: 'p24', text: 'Someone who is taller than you' }
+    ];
+
+    const PROMPT_BY_ID = Object.fromEntries(BINGO_PROMPTS.map((p) => [p.id, p]));
+    const ALL_PROMPT_IDS = BINGO_PROMPTS.map((p) => p.id);
+
+    // 12 winning 5x5 Bingo lines (indices 0..24, center 12 is FREE)
+    const BINGO_WIN_LINES = [
+      [0, 1, 2, 3, 4],
+      [5, 6, 7, 8, 9],
+      [10, 11, 12, 13, 14],
+      [15, 16, 17, 18, 19],
+      [20, 21, 22, 23, 24],
+      [0, 5, 10, 15, 20],
+      [1, 6, 11, 16, 21],
+      [2, 7, 12, 17, 22],
+      [3, 8, 13, 18, 23],
+      [4, 9, 14, 19, 24],
+      [0, 6, 12, 18, 24],
+      [4, 8, 12, 16, 20]
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function makeGuestKey(name, familyMember) {
+      const cleanName = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const cleanFam = String(familyMember || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return `${cleanName}__${cleanFam}`;
+    }
+
+    function makeBingoDocId(playerKey) {
+      const slug = String(playerKey || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '_')
+        .replace(/_+/g, '_')
+        .slice(0, 96);
+      return `bingo_${slug || 'guest'}`;
+    }
+
+    function swatchStyle(member) {
+      const c = FAMILY_COLORS[member];
+      if (!c) return 'background:#efeeea;border:1px solid #d4cfc8';
+      return `background:${c.bg};border:1px solid ${c.border}`;
+    }
+
+    function getShortDisplayName(name, isFamily = false) {
+      const clean = String(name || '').trim();
+      if (!clean) return 'Guest';
+      if (isFamily) return clean;
+      const parts = clean.split(/\s+/);
+      if (parts.length <= 1) return clean;
+      return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      const el = document.getElementById('bingo-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('is-visible'), duration);
+    }
+
+    function fireConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#800e13', '#d49b1d', '#5d6044', '#e07a5f', '#fbf9f5', '#c7326e'];
+      for (let i = 0; i < 46; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti-bit';
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.background = colors[i % colors.length];
+        bit.style.animationDelay = `${(Math.random() * 0.55).toFixed(2)}s`;
+        bit.style.animationDuration = `${(1.8 + Math.random() * 1.1).toFixed(2)}s`;
+        layer.appendChild(bit);
+      }
+      setTimeout(() => { layer.innerHTML = ''; }, 3300);
+    }
+
+    // ---------- Cryptographic Shuffle + Guaranteed Global Layout Uniqueness ----------
+    function cryptoRandInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const buf = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        let v = 0;
+        do {
+          window.crypto.getRandomValues(buf);
+          v = buf[0];
+        } while (v >= limit);
+        return v % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function shufflePromptIds() {
+      const arr = [...ALL_PROMPT_IDS];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function isValidPromptOrder(order) {
+      if (!Array.isArray(order) || order.length !== 24) return false;
+      const set = new Set(order);
+      if (set.size !== 24) return false;
+      return ALL_PROMPT_IDS.every((id) => set.has(id));
+    }
+
+    function hashOrderCode(order) {
+      const str = order.join(',');
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ((h >>> 0) % 0xffff).toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    // Randomized bipartite matching (Hall's theorem): mathematically guarantees a
+    // zero-positional-overlap permutation against up to 23 existing cards in <1ms.
+    function findZeroOverlapOrder(existingOrders = [], excludeSignatures = new Set()) {
+      if (existingOrders.length === 0 || existingOrders.length >= 24) return null;
+      const forbiddenByPos = Array.from({ length: 24 }, (_, pos) => {
+        const s = new Set();
+        for (const ord of existingOrders) {
+          if (isValidPromptOrder(ord)) s.add(ord[pos]);
+        }
+        return s;
+      });
+      if (forbiddenByPos.some((s) => s.size >= 24)) return null;
+
+      for (let trial = 0; trial < 8; trial++) {
+        // Build randomly shuffled allowed prompt lists for each position
+        const adj = Array.from({ length: 24 }, (_, pos) => {
+          const list = [];
+          const forb = forbiddenByPos[pos];
+          for (let pIdx = 0; pIdx < 24; pIdx++) {
+            if (!forb.has(ALL_PROMPT_IDS[pIdx])) list.push(pIdx);
+          }
+          for (let i = list.length - 1; i > 0; i--) {
+            const j = cryptoRandInt(i + 1);
+            [list[i], list[j]] = [list[j], list[i]];
+          }
+          return list;
+        });
+
+        // Shuffle position processing order for full randomness
+        const posOrder = Array.from({ length: 24 }, (_, i) => i);
+        for (let i = posOrder.length - 1; i > 0; i--) {
+          const j = cryptoRandInt(i + 1);
+          [posOrder[i], posOrder[j]] = [posOrder[j], posOrder[i]];
+        }
+
+        const matchPrompt = new Array(24).fill(-1); // promptIdx -> pos
+        const matchPos = new Array(24).fill(-1);    // pos -> promptIdx
+
+        function augment(pos, visited) {
+          for (const pIdx of adj[pos]) {
+            if (visited[pIdx]) continue;
+            visited[pIdx] = true;
+            if (matchPrompt[pIdx] === -1 || augment(matchPrompt[pIdx], visited)) {
+              matchPrompt[pIdx] = pos;
+              matchPos[pos] = pIdx;
+              return true;
+            }
+          }
+          return false;
+        }
+
+        let matched = 0;
+        for (const pos of posOrder) {
+          if (augment(pos, new Array(24).fill(false))) matched++;
+        }
+
+        if (matched === 24) {
+          const result = matchPos.map((pIdx) => ALL_PROMPT_IDS[pIdx]);
+          if (!excludeSignatures.has(result.join(','))) {
+            return result;
+          }
+        }
+      }
+      return null;
+    }
+
+    function generateUniqueOrder(existingOrders = [], excludeSignatures = new Set()) {
+      const validExisting = existingOrders.filter((ord) => isValidPromptOrder(ord));
+      const usedSignatures = new Set(excludeSignatures);
+      validExisting.forEach((ord) => usedSignatures.add(ord.join(',')));
+
+      // First try strict zero-positional-overlap against all existing cards
+      if (validExisting.length > 0 && validExisting.length < 24) {
+        const zeroOverlap = findZeroOverlapOrder(validExisting, usedSignatures);
+        if (zeroOverlap) return zeroOverlap;
+      }
+
+      // Fallback (e.g. first card or >=24 cards): cryptographic shuffle with global uniqueness + minimum overlap
+      let bestOrder = null;
+      let bestMaxOverlap = Infinity;
+      let bestTotalOverlap = Infinity;
+
+      for (let attempt = 0; attempt < 64; attempt++) {
+        const candidate = shufflePromptIds();
+        const sig = candidate.join(',');
+        if (usedSignatures.has(sig)) continue;
+
+        let maxOverlap = 0;
+        let totalOverlap = 0;
+        for (const other of validExisting) {
+          let samePos = 0;
+          for (let i = 0; i < 24; i++) {
+            if (candidate[i] === other[i]) samePos++;
+          }
+          if (samePos > maxOverlap) maxOverlap = samePos;
+          totalOverlap += samePos;
+        }
+
+        if (
+          maxOverlap < bestMaxOverlap
+          || (maxOverlap === bestMaxOverlap && totalOverlap < bestTotalOverlap)
+        ) {
+          bestMaxOverlap = maxOverlap;
+          bestTotalOverlap = totalOverlap;
+          bestOrder = candidate;
+          if (maxOverlap === 0) break;
+        }
+      }
+
+      return bestOrder || shufflePromptIds();
+    }
+
+    // ---------- Live App State ----------
+    let liveRsvps = [];
+    let allBingoCardsMap = {}; // docId -> data
+    let bingoCardsLoaded = false;
+
+    let activePlayer = { guestKey: '', name: '', family: '' };
+    let cardState = {
+      order: [],
+      picks: {},   // promptId -> { guestKey, name, shortName, familyMember, isFamily }
+      marks: { free: true }, // promptId -> true (plus 'free': true)
+      locked: false
+    };
+
+    let activeViewMode = 'card'; // 'card' | 'list'
+    let activePickerPromptId = '';
+    let activePickerTeamOnly = false;
+    let highlightPromptId = '';
+    let hadBingoBefore = false;
+
+    function getCombinedGuestList() {
+      const seen = new Set();
+      const familyRank = (fam) => {
+        const idx = FAMILY_MEMBERS.indexOf(fam);
+        return idx === -1 ? FAMILY_MEMBERS.length : idx;
+      };
+      const out = [];
+      const addEntry = (entry) => {
+        const cleanName = String(entry?.name || '').trim();
+        if (!cleanName) return;
+        const fam = entry.familyMember || FAMILY_MEMBERS[0];
+        const key = makeGuestKey(cleanName, fam);
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({
+          guestKey: key,
+          name: cleanName,
+          shortName: getShortDisplayName(cleanName, Boolean(entry.isFamily)),
+          familyMember: fam,
+          isFamily: Boolean(entry.isFamily)
+        });
+      };
+
+      DEFAULT_FAMILY_GUESTS.forEach(addEntry);
+      liveRsvps.forEach((r) => {
+        if (r.status === 'declined' || !r.name) return;
+        const fam = r.familyMember || FAMILY_MEMBERS[0];
+        addEntry({ name: r.name, familyMember: fam, isFamily: false });
+        if (Array.isArray(r.additionalGuests)) {
+          r.additionalGuests.forEach((extra) => {
+            if (String(extra || '').trim()) {
+              addEntry({ name: extra, familyMember: fam, isFamily: false });
+            }
+          });
+        }
+      });
+
+      return out.sort((a, b) => {
+        const fa = familyRank(a.familyMember);
+        const fb = familyRank(b.familyMember);
+        if (fa !== fb) return fa - fb;
+        if (a.isFamily !== b.isFamily) return a.isFamily ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function loadSavedHubIdentity() {
+      try {
+        const raw = localStorage.getItem(GUEST_PROFILE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.name && parsed.guestKey) {
+          return {
+            guestKey: String(parsed.guestKey).trim(),
+            name: String(parsed.name).trim(),
+            family: String(parsed.family || '').trim()
+          };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function saveLocalCardCache() {
+      if (!activePlayer.guestKey) return;
+      try {
+        localStorage.setItem(BINGO_LOCAL_PREFIX + activePlayer.guestKey, JSON.stringify({
+          order: cardState.order,
+          picks: cardState.picks,
+          marks: cardState.marks,
+          locked: cardState.locked,
+          updatedAtMs: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function loadLocalCardCache(playerKey) {
+      if (!playerKey) return null;
+      try {
+        const raw = localStorage.getItem(BINGO_LOCAL_PREFIX + playerKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && isValidPromptOrder(parsed.order)) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function getOtherPlayersOrders() {
+      const myDocId = activePlayer.guestKey ? makeBingoDocId(activePlayer.guestKey) : '';
+      return Object.entries(allBingoCardsMap)
+        .filter(([docId, data]) => docId !== myDocId && isValidPromptOrder(data?.order))
+        .map(([, data]) => data.order);
+    }
+
+    async function persistCardToFirestore({ immediateLock = false } = {}) {
+      if (!activePlayer.guestKey || !isValidPromptOrder(cardState.order)) return;
+      saveLocalCardCache();
+      const docId = makeBingoDocId(activePlayer.guestKey);
+      const payload = {
+        type: 'bingo_card',
+        playerKey: activePlayer.guestKey,
+        playerName: activePlayer.name,
+        playerFamily: activePlayer.family || '',
+        order: cardState.order,
+        layoutSignature: cardState.order.join(','),
+        picks: cardState.picks,
+        marks: cardState.marks,
+        locked: Boolean(cardState.locked),
+        updatedAt: serverTimestamp(),
+        ...(immediateLock ? { lockedAt: serverTimestamp() } : {})
+      };
+      try {
+        await setDoc(doc(db, 'lucky_drops', docId), payload, { merge: true });
+      } catch (err) {
+        console.error('Bingo Firestore save error:', err);
+        if (immediateLock) {
+          throw err;
+        }
+      }
+    }
+
+    function initializeCardForActivePlayer({ preferRemote = true } = {}) {
+      if (!activePlayer.guestKey) {
+        if (!isValidPromptOrder(cardState.order)) {
+          cardState.order = generateUniqueOrder(getOtherPlayersOrders());
+        }
+        renderAll();
+        return;
+      }
+
+      const myDocId = makeBingoDocId(activePlayer.guestKey);
+      const remote = allBingoCardsMap[myDocId];
+      const local = loadLocalCardCache(activePlayer.guestKey);
+
+      if (preferRemote && remote && isValidPromptOrder(remote.order)) {
+        // Remote card exists (locked or draft) — always trust locked remote card!
+        const useRemote = Boolean(remote.locked) || !local || Object.keys(remote.picks || {}).length >= Object.keys(local.picks || {}).length;
+        if (useRemote) {
+          cardState.order = [...remote.order];
+          cardState.picks = { ...(remote.picks || {}) };
+          cardState.marks = { free: true, ...(remote.marks || {}) };
+          cardState.locked = Boolean(remote.locked);
+          saveLocalCardCache();
+          renderAll();
+          return;
+        }
+      }
+
+      if (local && isValidPromptOrder(local.order)) {
+        // Make sure local draft layout doesn't collide with another player's remote layout
+        const otherOrders = getOtherPlayersOrders();
+        const otherSigs = new Set(otherOrders.map((o) => o.join(',')));
+        cardState.order = (!local.locked && otherSigs.has(local.order.join(',')))
+          ? generateUniqueOrder(otherOrders)
+          : [...local.order];
+        cardState.picks = { ...(local.picks || {}) };
+        cardState.marks = { free: true, ...(local.marks || {}) };
+        cardState.locked = Boolean(local.locked);
+        persistCardToFirestore();
+        renderAll();
+        return;
+      }
+
+      // Fresh player: generate a guaranteed-unique randomized board and reserve it once Firestore cards are loaded
+      cardState = {
+        order: generateUniqueOrder(getOtherPlayersOrders()),
+        picks: {},
+        marks: { free: true },
+        locked: false
+      };
+      if (bingoCardsLoaded) {
+        persistCardToFirestore();
+      }
+      renderAll();
+    }
+
+    // ---------- Helpers for Grid Mapping & Win Detection ----------
+    // Grid indices 0..24: index 12 is FREE SPACE; indices 0..11 -> order[0..11], 13..24 -> order[12..23]
+    function gridIndexToPromptId(gridIdx) {
+      if (gridIdx === 12) return 'free';
+      const orderIdx = gridIdx < 12 ? gridIdx : gridIdx - 1;
+      return cardState.order[orderIdx] || '';
+    }
+
+    function promptIdToGridIndex(promptId) {
+      const orderIdx = cardState.order.indexOf(promptId);
+      if (orderIdx < 0) return -1;
+      return orderIdx < 12 ? orderIdx : orderIdx + 1;
+    }
+
+    function gridIndexToRowCol(gridIdx) {
+      return { row: Math.floor(gridIdx / 5) + 1, col: (gridIdx % 5) + 1 };
+    }
+
+    function getFilledCount() {
+      return ALL_PROMPT_IDS.filter((id) => Boolean(cardState.picks[id]?.guestKey)).length;
+    }
+
+    function getUsedGuestMap(excludePromptId = '') {
+      const map = {};
+      ALL_PROMPT_IDS.forEach((pid) => {
+        if (pid === excludePromptId) return;
+        const pick = cardState.picks[pid];
+        if (pick && pick.guestKey) {
+          map[pick.guestKey] = pid;
+        }
+      });
+      return map;
+    }
+
+    function getWinningGridIndices() {
+      if (!cardState.locked) return new Set();
+      const winSet = new Set();
+      for (const line of BINGO_WIN_LINES) {
+        const allMarked = line.every((gIdx) => {
+          if (gIdx === 12) return true;
+          const pid = gridIndexToPromptId(gIdx);
+          return Boolean(pid && cardState.marks[pid]);
+        });
+        if (allMarked) {
+          line.forEach((gIdx) => winSet.add(gIdx));
+        }
+      }
+      return winSet;
+    }
+
+    // ---------- Rendering ----------
+    function renderAll() {
+      const filled = getFilledCount();
+      const winIndices = getWinningGridIndices();
+      const hasBingo = winIndices.size > 0;
+
+      // Celebrate new Bingo
+      if (hasBingo && !hadBingoBefore) {
+        fireConfetti();
+        showToast('BINGO!! Show your card to Team Marco & Chai!', 4200);
+      }
+      hadBingoBefore = hasBingo;
+
+      // Player pill & printed line
+      const pillNameEl = document.getElementById('player-pill-name');
+      const playerLineEl = document.getElementById('bingo-player-line');
+      if (pillNameEl) pillNameEl.textContent = activePlayer.name || 'Select Name';
+      if (playerLineEl) playerLineEl.textContent = activePlayer.name || '';
+
+      // Status & Card ID chips
+      const statusChip = document.getElementById('status-chip');
+      const statusText = document.getElementById('status-chip-text');
+      const cardIdText = document.getElementById('card-id-text');
+      const lockedCountText = document.getElementById('locked-count-text');
+
+      if (statusChip && statusText) {
+        statusChip.className = `chip ${cardState.locked ? 'chip--locked' : 'chip--crimson'}`;
+        statusChip.querySelector('.material-symbols-outlined').textContent = cardState.locked ? 'verified' : 'edit_square';
+        statusText.textContent = cardState.locked ? 'Locked In · Play Mode' : 'Building Card';
+      }
+      if (cardIdText && isValidPromptOrder(cardState.order)) {
+        cardIdText.textContent = `Card #${hashOrderCode(cardState.order)}`;
+      }
+      if (lockedCountText) {
+        const lockedTotal = Object.values(allBingoCardsMap).filter((c) => c && c.locked).length;
+        lockedCountText.textContent = `${lockedTotal} Locked In`;
+      }
+
+      // Progress bar
+      const progLabel = document.getElementById('progress-label');
+      const progSub = document.getElementById('progress-sub');
+      const progFill = document.getElementById('progress-fill');
+      if (cardState.locked) {
+        const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
+        if (progLabel) progLabel.textContent = `${markedCount} / 24 stamped (+ Free Space)`;
+        if (progSub) progSub.textContent = hasBingo ? 'BINGO achieved!' : 'Tap called names to stamp';
+        if (progFill) {
+          progFill.style.width = `${Math.round((markedCount / 24) * 100)}%`;
+          progFill.classList.add('is-complete');
+        }
+      } else {
+        if (progLabel) progLabel.textContent = `${filled} / 24 unique names filled`;
+        if (progSub) progSub.textContent = filled === 24 ? 'Ready to lock in!' : `${24 - filled} left · no duplicates`;
+        if (progFill) {
+          progFill.style.width = `${Math.round((filled / 24) * 100)}%`;
+          progFill.classList.toggle('is-complete', filled === 24);
+        }
+      }
+
+      // Buttons
+      const shuffleBtn = document.getElementById('shuffle-layout-btn');
+      const lockBtn = document.getElementById('lock-card-btn');
+      const lockLabel = document.getElementById('lock-card-label');
+      if (shuffleBtn) {
+        shuffleBtn.style.display = cardState.locked ? 'none' : 'inline-flex';
+      }
+      if (lockBtn && lockLabel) {
+        if (cardState.locked) {
+          lockBtn.className = 'btn btn-olive';
+          lockBtn.disabled = true;
+          lockBtn.querySelector('.material-symbols-outlined').textContent = 'verified';
+          lockLabel.textContent = 'Card Locked In';
+        } else {
+          lockBtn.className = 'btn btn-primary';
+          lockBtn.disabled = false;
+          lockBtn.querySelector('.material-symbols-outlined').textContent = 'lock';
+          lockLabel.textContent = filled === 24 ? 'Lock In My Card!' : `Lock In Card (${filled}/24)`;
+        }
+      }
+
+      // Win banner
+      const winBanner = document.getElementById('bingo-win-banner');
+      if (winBanner) winBanner.classList.toggle('is-visible', hasBingo);
+
+      // Footer note
+      const footerNote = document.getElementById('bingo-footer-note');
+      if (footerNote) {
+        footerNote.textContent = cardState.locked
+          ? 'Your card is locked in! Tap any square as names are called to stamp it. You can also save your card as an HD JPG anytime.'
+          : 'Every player gets a unique randomized board — no two cards share the same layout. Tap any square (or switch to Quick Fill) to choose 24 unique names.';
+      }
+
+      renderGridOverlay(winIndices);
+      renderListMode(winIndices);
+    }
+
+    function renderGridOverlay(winIndices) {
+      const gridEl = document.getElementById('bingo-grid-overlay');
+      if (!gridEl || !isValidPromptOrder(cardState.order)) return;
+
+      const cellsHtml = [];
+      for (let gIdx = 0; gIdx < 25; gIdx++) {
+        if (gIdx === 12) {
+          const isWin = winIndices.has(12);
+          cellsHtml.push(`
+            <div class="bingo-cell is-free ${cardState.locked ? 'is-marked' : ''} ${isWin ? 'is-win-line' : ''}" aria-label="Free Space">
+              <div class="bingo-daub-ring">
+                <span class="bingo-daub-check"><span class="material-symbols-outlined" style="font-size:inherit">star</span></span>
+              </div>
+            </div>
+          `);
+          continue;
+        }
+
+        const pid = gridIndexToPromptId(gIdx);
+        const prompt = PROMPT_BY_ID[pid];
+        const pick = cardState.picks[pid];
+        const isMarked = Boolean(cardState.locked && cardState.marks[pid]);
+        const isWin = winIndices.has(gIdx);
+        const isHl = highlightPromptId === pid;
+
+        const classes = [
+          'bingo-cell',
+          pick ? 'is-filled' : '',
+          isMarked ? 'is-marked' : '',
+          isWin ? 'is-win-line' : '',
+          isHl ? 'is-highlight' : ''
+        ].filter(Boolean).join(' ');
+
+        const pickHtml = pick
+          ? `
+            <span class="bingo-cell-pick">
+              <span class="bingo-cell-pick-dot" style="${swatchStyle(pick.familyMember)}"></span>
+              <span class="bingo-cell-pick-text">${escapeHtml(pick.shortName || pick.name)}</span>
+            </span>
+          `
+          : `<span class="bingo-cell-tap-hint">+ Tap</span>`;
+
+        cellsHtml.push(`
+          <button type="button" class="${classes}" data-prompt-id="${pid}" data-grid-idx="${gIdx}" title="${escapeHtml(prompt.text)}">
+            <span class="bingo-cell-prompt">${escapeHtml(prompt.text)}</span>
+            ${pickHtml}
+            <div class="bingo-daub-ring">
+              <span class="bingo-daub-check"><span class="material-symbols-outlined" style="font-size:inherit">check</span></span>
+            </div>
+          </button>
+        `);
+      }
+
+      gridEl.innerHTML = cellsHtml.join('');
+    }
+
+    function renderListMode(winIndices) {
+      const listEl = document.getElementById('bingo-list-wrap');
+      if (!listEl || !isValidPromptOrder(cardState.order)) return;
+
+      const itemsHtml = [];
+      for (let gIdx = 0; gIdx < 25; gIdx++) {
+        if (gIdx === 12) continue;
+        const pid = gridIndexToPromptId(gIdx);
+        const prompt = PROMPT_BY_ID[pid];
+        const pick = cardState.picks[pid];
+        const isMarked = Boolean(cardState.locked && cardState.marks[pid]);
+        const { row, col } = gridIndexToRowCol(gIdx);
+
+        itemsHtml.push(`
+          <button type="button" class="bingo-list-item ${pick ? 'is-filled' : ''} ${isMarked ? 'is-marked' : ''}" data-prompt-id="${pid}" data-grid-idx="${gIdx}">
+            <div style="min-width:0">
+              <div class="bingo-list-pos">Row ${row} · Col ${col}${winIndices.has(gIdx) ? ' · BINGO!' : ''}</div>
+              <div class="bingo-list-prompt">${escapeHtml(prompt.text)}</div>
+            </div>
+            <span class="bingo-list-badge">
+              ${pick ? `<span class="swatch" style="${swatchStyle(pick.familyMember)};width:8px;height:8px"></span>` : ''}
+              <span>${pick ? escapeHtml(pick.name) : 'Pick Name'}</span>
+              ${isMarked ? '<span class="material-symbols-outlined" style="font-size:15px">check_circle</span>' : ''}
+            </span>
+          </button>
+        `);
+      }
+
+      listEl.innerHTML = itemsHtml.join('');
+    }
+
+    // ---------- View Toggle ----------
+    function setViewMode(mode) {
+      activeViewMode = mode === 'list' ? 'list' : 'card';
+      const cardWrap = document.getElementById('bingo-card-wrap');
+      const listWrap = document.getElementById('bingo-list-wrap');
+      const cardBtn = document.getElementById('view-card-btn');
+      const listBtn = document.getElementById('view-list-btn');
+
+      cardWrap?.classList.toggle('is-hidden', activeViewMode !== 'card');
+      listWrap?.classList.toggle('is-active', activeViewMode === 'list');
+      cardBtn?.classList.toggle('is-active', activeViewMode === 'card');
+      listBtn?.classList.toggle('is-active', activeViewMode === 'list');
+      cardBtn?.setAttribute('aria-selected', activeViewMode === 'card' ? 'true' : 'false');
+      listBtn?.setAttribute('aria-selected', activeViewMode === 'list' ? 'true' : 'false');
+    }
+
+    document.getElementById('view-card-btn')?.addEventListener('click', () => setViewMode('card'));
+    document.getElementById('view-list-btn')?.addEventListener('click', () => setViewMode('list'));
+
+    // ---------- Square Tap Handler (Pick Guest when Building, Stamp Daub when Locked) ----------
+    function handleSquareTap(promptId) {
+      if (!promptId || promptId === 'free') return;
+      if (!activePlayer.guestKey) {
+        openPlayerSelectModal(true);
+        return;
+      }
+
+      if (cardState.locked) {
+        // Play mode: toggle stamp/daub on this square
+        cardState.marks[promptId] = !cardState.marks[promptId];
+        if (!cardState.marks[promptId]) delete cardState.marks[promptId];
+        persistCardToFirestore();
+        renderAll();
+        return;
+      }
+
+      highlightPromptId = '';
+      openSquarePickerModal(promptId);
+    }
+
+    document.getElementById('bingo-grid-overlay')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-prompt-id]');
+      if (!btn) return;
+      handleSquareTap(btn.getAttribute('data-prompt-id'));
+    });
+
+    document.getElementById('bingo-list-wrap')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-prompt-id]');
+      if (!btn) return;
+      handleSquareTap(btn.getAttribute('data-prompt-id'));
+    });
+
+    // ---------- Guest Picker Modal for a Square ----------
+    function openSquarePickerModal(promptId) {
+      const prompt = PROMPT_BY_ID[promptId];
+      if (!prompt) return;
+      activePickerPromptId = promptId;
+      activePickerTeamOnly = Boolean(prompt.teamFilter);
+
+      const gIdx = promptIdToGridIndex(promptId);
+      const { row, col } = gridIndexToRowCol(Math.max(0, gIdx));
+      const posEl = document.getElementById('square-picker-pos');
+      const titleEl = document.getElementById('square-picker-title');
+      const searchEl = document.getElementById('square-picker-search');
+      const clearBtn = document.getElementById('square-picker-clear-btn');
+
+      if (posEl) posEl.textContent = `Row ${row} · Col ${col} · Pick 1 Unique Attendee`;
+      if (titleEl) titleEl.textContent = prompt.text;
+      if (searchEl) searchEl.value = '';
+      if (clearBtn) clearBtn.style.display = cardState.picks[promptId] ? 'inline-flex' : 'none';
+
+      renderSquarePickerFilters(prompt);
+      renderSquarePickerList();
+
+      const modal = document.getElementById('square-picker-modal');
+      if (modal) modal.classList.add('is-open');
+    }
+
+    function closeSquarePickerModal() {
+      activePickerPromptId = '';
+      document.getElementById('square-picker-modal')?.classList.remove('is-open');
+    }
+
+    function renderSquarePickerFilters(prompt) {
+      const wrap = document.getElementById('square-picker-filters');
+      if (!wrap) return;
+      if (!prompt?.teamFilter) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const teamLabel = prompt.teamFilter === 'Joanna & Ced' ? 'Team Joanna & Ced' : `Team ${prompt.teamFilter}`;
+      wrap.innerHTML = `
+        <button type="button" class="filter-pill ${activePickerTeamOnly ? 'is-active' : ''}" data-team-filter="only">${escapeHtml(teamLabel)}</button>
+        <button type="button" class="filter-pill ${!activePickerTeamOnly ? 'is-active' : ''}" data-team-filter="all">All Guests</button>
+      `;
+    }
+
+    function renderSquarePickerList() {
+      const listEl = document.getElementById('square-picker-list');
+      const prompt = PROMPT_BY_ID[activePickerPromptId];
+      if (!listEl || !prompt) return;
+
+      const queryText = (document.getElementById('square-picker-search')?.value || '').trim().toLowerCase();
+      const usedMap = getUsedGuestMap(activePickerPromptId);
+      const currentPickKey = cardState.picks[activePickerPromptId]?.guestKey || '';
+      const allGuests = getCombinedGuestList();
+
+      const filtered = allGuests.filter((g) => {
+        if (activePickerTeamOnly && prompt.teamFilter && g.familyMember !== prompt.teamFilter) return false;
+        if (queryText) {
+          const hay = `${g.name} ${g.familyMember}`.toLowerCase();
+          if (!hay.includes(queryText)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:20px;text-align:center;font-size:13px;color:var(--ink-muted)">No matching attendee found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((g) => {
+        const isCurrent = g.guestKey === currentPickKey;
+        const usedInPromptId = usedMap[g.guestKey] || '';
+        const isUsedElsewhere = Boolean(usedInPromptId);
+        const isMe = g.guestKey === activePlayer.guestKey;
+
+        let tagText = 'Select';
+        if (isCurrent) {
+          tagText = 'Selected';
+        } else if (isUsedElsewhere) {
+          const usedIdx = promptIdToGridIndex(usedInPromptId);
+          const rc = gridIndexToRowCol(Math.max(0, usedIdx));
+          tagText = `Used (R${rc.row}·C${rc.col})`;
+        }
+
+        return `
+          <button
+            type="button"
+            class="picker-row ${isCurrent ? 'is-current' : ''}"
+            data-pick-guest-key="${escapeHtml(g.guestKey)}"
+            ${isUsedElsewhere ? 'disabled' : ''}
+          >
+            <div class="picker-row-left">
+              <span class="swatch" style="${swatchStyle(g.familyMember)}"></span>
+              <div style="min-width:0">
+                <div class="picker-name">${escapeHtml(g.name)}${isMe ? ' (You)' : ''}</div>
+                <div class="picker-team">Team ${escapeHtml(g.familyMember)}${g.isFamily ? ' · Family' : ''}</div>
+              </div>
+            </div>
+            <span class="picker-tag">${escapeHtml(tagText)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('square-picker-filters')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-team-filter]');
+      if (!btn) return;
+      activePickerTeamOnly = btn.getAttribute('data-team-filter') === 'only';
+      renderSquarePickerFilters(PROMPT_BY_ID[activePickerPromptId]);
+      renderSquarePickerList();
+    });
+
+    document.getElementById('square-picker-search')?.addEventListener('input', renderSquarePickerList);
+
+    document.getElementById('square-picker-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-guest-key]');
+      if (!btn || btn.disabled || !activePickerPromptId || cardState.locked) return;
+      const gKey = btn.getAttribute('data-pick-guest-key');
+      const guest = getCombinedGuestList().find((g) => g.guestKey === gKey);
+      if (!guest) return;
+
+      // Double-check duplicate rule
+      const usedMap = getUsedGuestMap(activePickerPromptId);
+      if (usedMap[guest.guestKey]) {
+        showToast(`${guest.name} is already on your card — only 1 unique name per card!`, 3000);
+        return;
+      }
+
+      cardState.picks[activePickerPromptId] = {
+        guestKey: guest.guestKey,
+        name: guest.name,
+        shortName: guest.shortName,
+        familyMember: guest.familyMember,
+        isFamily: guest.isFamily
+      };
+      persistCardToFirestore();
+      closeSquarePickerModal();
+      renderAll();
+    });
+
+    document.getElementById('square-picker-clear-btn')?.addEventListener('click', () => {
+      if (!activePickerPromptId || cardState.locked) return;
+      delete cardState.picks[activePickerPromptId];
+      persistCardToFirestore();
+      closeSquarePickerModal();
+      renderAll();
+    });
+
+    document.getElementById('close-square-picker-btn')?.addEventListener('click', closeSquarePickerModal);
+    document.getElementById('square-picker-done-btn')?.addEventListener('click', closeSquarePickerModal);
+    document.getElementById('square-picker-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeSquarePickerModal();
+    });
+
+    // ---------- Shuffle Layout ----------
+    document.getElementById('shuffle-layout-btn')?.addEventListener('click', () => {
+      if (cardState.locked) {
+        showToast('Your card is already locked in!');
+        return;
+      }
+      const exclude = new Set();
+      if (isValidPromptOrder(cardState.order)) {
+        exclude.add(cardState.order.join(','));
+      }
+      cardState.order = generateUniqueOrder(getOtherPlayersOrders(), exclude);
+      persistCardToFirestore();
+      renderAll();
+      showToast(`Shuffled to unique Card #${hashOrderCode(cardState.order)}!`);
+    });
+
+    // ---------- Lock In Card ----------
+    document.getElementById('lock-card-btn')?.addEventListener('click', () => {
+      if (cardState.locked) return;
+      if (!activePlayer.guestKey) {
+        openPlayerSelectModal(true);
+        return;
+      }
+
+      const missingPromptId = cardState.order.find((pid) => !cardState.picks[pid]?.guestKey);
+      if (missingPromptId) {
+        const remaining = 24 - getFilledCount();
+        highlightPromptId = missingPromptId;
+        renderAll();
+        showToast(`Fill ${remaining} more square${remaining === 1 ? '' : 's'} before locking in!`, 3000);
+        if (activeViewMode === 'card') {
+          const btn = document.querySelector(`#bingo-grid-overlay [data-prompt-id="${missingPromptId}"]`);
+          btn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      // Strict final uniqueness check
+      const seenKeys = new Set();
+      for (const pid of ALL_PROMPT_IDS) {
+        const k = cardState.picks[pid]?.guestKey;
+        if (!k || seenKeys.has(k)) {
+          showToast('Duplicate name detected — please make sure all 24 names are unique!', 3400);
+          return;
+        }
+        seenKeys.add(k);
+      }
+
+      document.getElementById('lock-confirm-modal')?.classList.add('is-open');
+    });
+
+    const closeLockConfirmModal = () => {
+      document.getElementById('lock-confirm-modal')?.classList.remove('is-open');
+    };
+    document.getElementById('close-lock-confirm-btn')?.addEventListener('click', closeLockConfirmModal);
+    document.getElementById('cancel-lock-btn')?.addEventListener('click', closeLockConfirmModal);
+    document.getElementById('lock-confirm-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeLockConfirmModal();
+    });
+
+    document.getElementById('confirm-lock-btn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('confirm-lock-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:17px">hourglass_top</span><span>Locking...</span>';
+      }
+      try {
+        // Ensure final layout doesn't collide with any other locked card
+        const otherOrders = getOtherPlayersOrders();
+        const otherSigs = new Set(otherOrders.map((o) => o.join(',')));
+        if (otherSigs.has(cardState.order.join(','))) {
+          cardState.order = generateUniqueOrder(otherOrders);
+        }
+        cardState.locked = true;
+        cardState.marks = { free: true };
+        highlightPromptId = '';
+        await persistCardToFirestore({ immediateLock: true });
+        closeLockConfirmModal();
+        renderAll();
+        fireConfetti();
+        showToast('Card locked in! Tap squares to stamp names during the game.', 3600);
+      } catch (_) {
+        cardState.locked = false;
+        showToast('Could not lock card right now. Check connection and try again.', 3400);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:17px">lock</span><span>Lock It In!</span>';
+        }
+      }
+    });
+
+    // ---------- Player Selection Modal ----------
+    function openPlayerSelectModal(required = false) {
+      const closeBtn = document.getElementById('close-player-select-btn');
+      const searchEl = document.getElementById('player-select-search');
+      if (closeBtn) closeBtn.style.display = required && !activePlayer.guestKey ? 'none' : 'inline-flex';
+      if (searchEl) searchEl.value = '';
+      renderPlayerSelectList();
+      document.getElementById('player-select-modal')?.classList.add('is-open');
+    }
+
+    function closePlayerSelectModal() {
+      if (!activePlayer.guestKey) return;
+      document.getElementById('player-select-modal')?.classList.remove('is-open');
+    }
+
+    function renderPlayerSelectList() {
+      const listEl = document.getElementById('player-select-list');
+      if (!listEl) return;
+      const q = (document.getElementById('player-select-search')?.value || '').trim().toLowerCase();
+      const all = getCombinedGuestList();
+      const filtered = q
+        ? all.filter((g) => `${g.name} ${g.familyMember}`.toLowerCase().includes(q))
+        : all;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:18px;text-align:center;font-size:13px;color:var(--ink-muted)">No attendee matched “${escapeHtml(q)}”.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((g) => {
+        const isSelected = g.guestKey === activePlayer.guestKey;
+        const cardDoc = allBingoCardsMap[makeBingoDocId(g.guestKey)];
+        const tag = cardDoc?.locked ? 'Locked' : (isSelected ? 'Playing' : 'Select');
+        return `
+          <button type="button" class="picker-row ${isSelected ? 'is-current' : ''}" data-select-player-key="${escapeHtml(g.guestKey)}">
+            <div class="picker-row-left">
+              <span class="swatch" style="${swatchStyle(g.familyMember)}"></span>
+              <div style="min-width:0">
+                <div class="picker-name">${escapeHtml(g.name)}</div>
+                <div class="picker-team">Team ${escapeHtml(g.familyMember)}${g.isFamily ? ' · Family' : ''}</div>
+              </div>
+            </div>
+            <span class="picker-tag">${escapeHtml(tag)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('player-pill-btn')?.addEventListener('click', () => openPlayerSelectModal(false));
+    document.getElementById('close-player-select-btn')?.addEventListener('click', closePlayerSelectModal);
+    document.getElementById('player-select-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget && activePlayer.guestKey) closePlayerSelectModal();
+    });
+    document.getElementById('player-select-search')?.addEventListener('input', renderPlayerSelectList);
+
+    document.getElementById('player-select-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-select-player-key]');
+      if (!btn) return;
+      const gKey = btn.getAttribute('data-select-player-key');
+      const guest = getCombinedGuestList().find((g) => g.guestKey === gKey);
+      if (!guest) return;
+      activePlayer = {
+        guestKey: guest.guestKey,
+        name: guest.name,
+        family: guest.familyMember
+      };
+      hadBingoBefore = false;
+      closePlayerSelectModal();
+      initializeCardForActivePlayer({ preferRemote: true });
+      showToast(`Playing as ${guest.name}`);
+    });
+
+    // ---------- Download Full-Resolution 1500x2000 HD Bingo Card JPG ----------
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines = 4) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+          if (lines.length >= maxLines - 1) break;
+        }
+      }
+      if (current && lines.length < maxLines) lines.push(current);
+      return lines;
+    }
+
+    let downloadingBingo = false;
+
+    async function downloadBingoCardJpg() {
+      if (downloadingBingo || !isValidPromptOrder(cardState.order)) return;
+      const btn = document.getElementById('download-bingo-btn');
+      const iconEl = document.getElementById('download-bingo-icon');
+      const labelEl = document.getElementById('download-bingo-label');
+      downloadingBingo = true;
+      if (btn) btn.disabled = true;
+      if (iconEl) iconEl.textContent = 'hourglass_top';
+      if (labelEl) labelEl.textContent = 'Saving...';
+
+      try {
+        if (document.fonts?.ready) {
+          await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+        }
+
+        const bgImg = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Could not load bingo template'));
+          img.src = './games/human-bingo-card.jpg';
+        });
+
+        const W = 1500;
+        const H = 2000;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.drawImage(bgImg, 0, 0, W, H);
+
+        const gridLeft = W * 0.07433;
+        const gridTop = H * 0.28125;
+        const cellW = (W * 0.85067) / 5;
+        const cellH = (H * 0.6375) / 5;
+        const winIndices = getWinningGridIndices();
+
+        for (let gIdx = 0; gIdx < 25; gIdx++) {
+          const col = gIdx % 5;
+          const row = Math.floor(gIdx / 5);
+          const cx = gridLeft + col * cellW + cellW / 2;
+          const cy = gridTop + row * cellH + cellH / 2;
+
+          if (gIdx === 12) {
+            if (cardState.locked) {
+              drawCanvasStamp(ctx, cx, cy, cellW * 0.36, winIndices.has(12));
+            }
+            continue;
+          }
+
+          const pid = gridIndexToPromptId(gIdx);
+          const prompt = PROMPT_BY_ID[pid];
+          const pick = cardState.picks[pid];
+          const isMarked = Boolean(cardState.locked && cardState.marks[pid]);
+
+          const innerW = cellW * 0.78;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          if (pick) {
+            // Prompt slightly higher, chosen name pill cleanly below
+            ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+            ctx.fillStyle = '#5c3f3b';
+            const lines = wrapCanvasLines(ctx, prompt.text, innerW, 4);
+            const lineH = 22;
+            const blockTop = cy - 26 - ((lines.length - 1) * lineH) / 2;
+            lines.forEach((ln, i) => ctx.fillText(ln, cx, blockTop + i * lineH));
+
+            // Name pill
+            const label = pick.shortName || pick.name;
+            let nameSize = 24;
+            ctx.font = `700 ${nameSize}px "Playfair Display", Georgia, serif`;
+            while (nameSize > 15 && ctx.measureText(label).width > innerW - 22) {
+              nameSize -= 1;
+              ctx.font = `700 ${nameSize}px "Playfair Display", Georgia, serif`;
+            }
+            const pillW = Math.min(innerW + 6, ctx.measureText(label).width + 28);
+            const pillH = 38;
+            const pillX = cx - pillW / 2;
+            const pillY = cy + 36;
+            ctx.save();
+            ctx.fillStyle = 'rgba(128, 14, 19, 0.11)';
+            ctx.strokeStyle = 'rgba(128, 14, 19, 0.35)';
+            ctx.lineWidth = 2;
+            drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 19);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#5b0006';
+            ctx.fillText(label, cx, pillY + pillH / 2 + 1);
+            ctx.restore();
+          } else {
+            ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillStyle = '#3a2320';
+            const lines = wrapCanvasLines(ctx, prompt.text, innerW, 5);
+            const lineH = 25;
+            const startY = cy - ((lines.length - 1) * lineH) / 2;
+            lines.forEach((ln, i) => ctx.fillText(ln, cx, startY + i * lineH));
+          }
+
+          if (isMarked) {
+            drawCanvasStamp(ctx, cx, cy, cellW * 0.36, winIndices.has(gIdx));
+          }
+        }
+
+        // Player Name on bottom line
+        if (activePlayer.name) {
+          let pSize = 36;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = '#5b0006';
+          ctx.font = `700 ${pSize}px "Playfair Display", Georgia, serif`;
+          while (pSize > 20 && ctx.measureText(activePlayer.name).width > W * 0.29) {
+            pSize -= 2;
+            ctx.font = `700 ${pSize}px "Playfair Display", Georgia, serif`;
+          }
+          ctx.fillText(activePlayer.name, W * 0.584, H * 0.952);
+        }
+
+        const slug = (activePlayer.name || 'Player')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'Player';
+        const filename = `Human-Bingo-2026-${slug}.jpg`;
+
+        const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.95));
+        const a = document.createElement('a');
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        } else {
+          a.href = canvas.toDataURL('image/jpeg', 0.95);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+
+        showToast('Saved Human Bingo card as HD JPG!');
+      } catch (err) {
+        console.error('Bingo JPG export error:', err);
+        showToast('Could not save JPG right now. Please try again.');
+      } finally {
+        downloadingBingo = false;
+        if (btn) btn.disabled = false;
+        if (iconEl) iconEl.textContent = 'download';
+        if (labelEl) labelEl.textContent = 'Save JPG';
+      }
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, radius);
+        return;
+      }
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawCanvasStamp(ctx, cx, cy, r, isWin) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = isWin ? 'rgba(201, 138, 18, 0.20)' : 'rgba(128, 14, 19, 0.16)';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = isWin ? 'rgba(180, 119, 9, 0.85)' : 'rgba(128, 14, 19, 0.78)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    document.getElementById('download-bingo-btn')?.addEventListener('click', downloadBingoCardJpg);
+
+    // ---------- Escape Key ----------
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeSquarePickerModal();
+      closeLockConfirmModal();
+      if (activePlayer.guestKey) closePlayerSelectModal();
+    });
+
+    // ---------- Live Firestore Subscriptions ----------
+    onSnapshot(
+      collection(db, 'rsvps'),
+      (snap) => {
+        liveRsvps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (activePickerPromptId) renderSquarePickerList();
+        if (document.getElementById('player-select-modal')?.classList.contains('is-open')) {
+          renderPlayerSelectList();
+        }
+      },
+      (err) => console.error('Bingo RSVPs listener error:', err)
+    );
+
+    let hasInitializedFromRemote = false;
+
+    onSnapshot(
+      BINGO_CARDS_QUERY,
+      (snap) => {
+        const nextMap = {};
+        snap.forEach((docSnap) => {
+          nextMap[docSnap.id] = docSnap.data() || {};
+        });
+        allBingoCardsMap = nextMap;
+        bingoCardsLoaded = true;
+
+        if (!hasInitializedFromRemote) {
+          hasInitializedFromRemote = true;
+          if (activePlayer.guestKey) {
+            initializeCardForActivePlayer({ preferRemote: true });
+          } else {
+            cardState.order = generateUniqueOrder(getOtherPlayersOrders());
+            renderAll();
+          }
+        } else {
+          // If my card was updated remotely (e.g. another tab locked it), stay synced
+          if (activePlayer.guestKey) {
+            const myRemote = allBingoCardsMap[makeBingoDocId(activePlayer.guestKey)];
+            if (myRemote && myRemote.locked && !cardState.locked && isValidPromptOrder(myRemote.order)) {
+              cardState.order = [...myRemote.order];
+              cardState.picks = { ...(myRemote.picks || {}) };
+              cardState.marks = { free: true, ...(myRemote.marks || {}) };
+              cardState.locked = true;
+              saveLocalCardCache();
+            }
+          }
+          renderAll();
+          if (document.getElementById('player-select-modal')?.classList.contains('is-open')) {
+            renderPlayerSelectList();
+          }
+        }
+      },
+      (err) => {
+        console.error('Bingo cards listener error:', err);
+        if (!hasInitializedFromRemote) {
+          hasInitializedFromRemote = true;
+          initializeCardForActivePlayer({ preferRemote: false });
+        }
+      }
+    );
+
+    // ---------- Initial Boot ----------
+    const savedHubIdentity = loadSavedHubIdentity();
+    if (savedHubIdentity) {
+      activePlayer = savedHubIdentity;
+      initializeCardForActivePlayer({ preferRemote: false });
+    } else {
+      cardState.order = generateUniqueOrder([]);
+      renderAll();
+      openPlayerSelectModal(true);
+    }
+  </script>
+</body>
+</html>

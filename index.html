@@ -5672,6 +5672,17 @@
               </div>
             ` : '';
 
+            const bingoActionHtml = game.id === 'g-r1-4'
+              ? `
+                <div style="margin-top:10px">
+                  <a href="./bingo.html" class="btn btn-primary" style="width:100%;padding:9px 14px;font-size:13px">
+                    <span class="material-symbols-outlined" style="font-size:17px">grid_view</span>
+                    <span>Build My Human Bingo Card</span>
+                  </a>
+                </div>
+              `
+              : '';
+
             return `
               <article class="game-card">
                 <div>
@@ -5682,6 +5693,7 @@
                   </div>
                   <h3 class="game-title">${escapeHtml(game.title)}</h3>
                   ${game.notes ? `<p class="game-notes">${escapeHtml(game.notes)}</p>` : ''}
+                  ${bingoActionHtml}
                   ${winnersHtml}
                 </div>
                 <div class="game-card-footer">
