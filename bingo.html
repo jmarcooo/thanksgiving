@@ -368,6 +368,84 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* Test Live Card Sandbox Banner */
+    .test-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-lg);
+      background: #fff6e5;
+      border: 1.5px solid #d9a441;
+      color: #5b3b00;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .test-mode-banner.is-visible { display: flex; }
+
+    .test-mode-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .test-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+      border: 1px solid rgba(154, 102, 11, 0.35);
+      color: #5b3b00;
+    }
+
+    .test-mode-btn:hover { background: #fdf0d5; }
+
+    .test-mode-btn--exit {
+      background: #5b3b00;
+      border-color: #5b3b00;
+      color: #fff;
+    }
+
+    .test-mode-btn--exit:hover { background: #3f2900; }
+
+    .bingo-util-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 2px;
+    }
+
+    .bingo-util-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+
+    .bingo-util-btn:hover {
+      color: var(--primary);
+      background: rgba(128, 14, 19, 0.07);
+    }
+
+    .bingo-util-btn--danger:hover {
+      color: #9e1b1b;
+      background: rgba(158, 27, 27, 0.09);
+    }
+
     /* Illustrated 3:4 Human Bingo Card Stage */
     .bingo-card-wrap {
       width: 100%;
@@ -941,6 +1019,27 @@
   </header>
 
   <main class="bingo-main">
+    <!-- Test Live Card Sandbox Banner -->
+    <div id="test-mode-banner" class="test-mode-banner" role="status" aria-live="polite">
+      <div style="min-width:0">
+        <div style="font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:5px">
+          <span class="material-symbols-outlined" style="font-size:17px">science</span>
+          <span>Test Live Card (Demo Mode)</span>
+        </div>
+        <div style="font-size:11.5px;opacity:0.86;margin-top:1px">Tap any square to stamp/un-stamp · Nothing is saved to Firestore.</div>
+      </div>
+      <div class="test-mode-actions">
+        <button type="button" id="new-test-card-btn" class="test-mode-btn">
+          <span class="material-symbols-outlined" style="font-size:15px">shuffle</span>
+          <span>New Card</span>
+        </button>
+        <button type="button" id="exit-test-card-btn" class="test-mode-btn test-mode-btn--exit">
+          <span class="material-symbols-outlined" style="font-size:15px">close</span>
+          <span>Exit Test</span>
+        </button>
+      </div>
+    </div>
+
     <!-- BINGO Celebration Banner -->
     <div id="bingo-win-banner" class="bingo-win-banner" role="status" aria-live="polite">
       <div>
@@ -1010,6 +1109,10 @@
           <span class="material-symbols-outlined" style="font-size:17px">shuffle</span>
           <span>Shuffle Layout</span>
         </button>
+        <button type="button" id="reset-marks-btn" class="btn btn-secondary" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:17px">restart_alt</span>
+          <span>Reset Marks</span>
+        </button>
         <button type="button" id="download-bingo-btn" class="btn btn-secondary">
           <span id="download-bingo-icon" class="material-symbols-outlined" style="font-size:17px">download</span>
           <span id="download-bingo-label">Save as JPG</span>
@@ -1019,6 +1122,21 @@
         <span class="material-symbols-outlined" style="font-size:18px">lock</span>
         <span id="lock-card-label">Save &amp; Lock-In Card (0/24)</span>
       </button>
+
+      <div class="bingo-util-links">
+        <button type="button" id="start-test-card-btn" class="bingo-util-btn">
+          <span class="material-symbols-outlined" style="font-size:15px">science</span>
+          <span>Try Test Live Card</span>
+        </button>
+        <button type="button" id="clear-draft-btn" class="bingo-util-btn bingo-util-btn--danger" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:15px">delete_sweep</span>
+          <span>Clear Draft Picks</span>
+        </button>
+        <button type="button" id="admin-unlock-card-btn" class="bingo-util-btn bingo-util-btn--danger" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:15px">lock_open</span>
+          <span>Admin: Reset Locked Card</span>
+        </button>
+      </div>
     </section>
 
     <p id="bingo-footer-note" class="bingo-footer-note">
@@ -1072,6 +1190,11 @@
 
       <input id="player-select-search" type="search" class="search-input" placeholder="Search your name..." autocomplete="off" />
       <div id="player-select-list" class="picker-list"></div>
+
+      <button type="button" id="modal-test-card-btn" class="btn btn-secondary" style="width:100%;margin-top:2px">
+        <span class="material-symbols-outlined" style="font-size:17px">science</span>
+        <span>Try Test Live Card (Demo)</span>
+      </button>
     </div>
   </div>
 
@@ -1100,13 +1223,38 @@
     </div>
   </div>
 
+  <!-- Reset Confirmation Modal (Marks / Draft / Admin Unlock) -->
+  <div id="reset-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+    <div class="modal-card" style="max-width:390px">
+      <div class="modal-head">
+        <div>
+          <p id="reset-confirm-eyebrow" class="modal-eyebrow">Reset Card</p>
+          <h2 id="reset-confirm-title" class="modal-title">Reset All Marks?</h2>
+        </div>
+        <button type="button" id="close-reset-confirm-btn" class="modal-close-btn" aria-label="Close">
+          <span class="material-symbols-outlined" style="font-size:19px">close</span>
+        </button>
+      </div>
+      <p id="reset-confirm-body" style="margin:0;font-size:13.5px;color:var(--ink-muted);line-height:1.5">
+        This will clear all stamped squares back to the center Free Space. Your locked names and card layout stay intact.
+      </p>
+      <div class="modal-footer-row" style="margin-top:4px">
+        <button type="button" id="cancel-reset-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-reset-btn" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:17px">restart_alt</span>
+          <span id="confirm-reset-label">Reset Marks</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   <div id="bingo-toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, collection, doc, setDoc, onSnapshot, query, where, serverTimestamp
+      initializeFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, where, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1439,6 +1587,7 @@
     let allBingoCardsMap = {}; // docId -> data
     let bingoCardsLoaded = false;
 
+    const ADMIN_SESSION_KEY = 'tg2026_admin_unlocked';
     let activePlayer = { guestKey: '', name: '', family: '' };
     let cardState = {
       order: [],
@@ -1447,11 +1596,52 @@
       locked: false
     };
 
+    let isTestMode = false;
+    let savedBeforeTest = null;
+    let pendingResetAction = ''; // 'marks' | 'draft' | 'admin_unlock'
+
     let activeViewMode = 'card'; // 'card' | 'list'
     let activePickerPromptId = '';
     let activePickerTeamOnly = false;
     let highlightPromptId = '';
     let hadBingoBefore = false;
+
+    function isAdminUnlocked() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    const FALLBACK_TEST_GUESTS = [
+      { name: 'Wally', familyMember: 'Wally & Joji', isFamily: true },
+      { name: 'Joji', familyMember: 'Wally & Joji', isFamily: true },
+      { name: 'James', familyMember: 'James & Hazel', isFamily: true },
+      { name: 'Hazel', familyMember: 'James & Hazel', isFamily: true },
+      { name: 'Jia', familyMember: 'James & Hazel', isFamily: true },
+      { name: 'Xavi', familyMember: 'James & Hazel', isFamily: true },
+      { name: 'Jamie', familyMember: 'Jamie', isFamily: true },
+      { name: 'Marco', familyMember: 'Marco & Chai', isFamily: true },
+      { name: 'Chai', familyMember: 'Marco & Chai', isFamily: true },
+      { name: 'Jeanne', familyMember: 'Jeanne', isFamily: true },
+      { name: 'Jan Marie', familyMember: 'Jan Marie', isFamily: true },
+      { name: 'Joanna', familyMember: 'Joanna & Ced', isFamily: true },
+      { name: 'Ced', familyMember: 'Joanna & Ced', isFamily: true },
+      { name: 'Janis', familyMember: 'Janis', isFamily: true },
+      { name: 'Alex Santos', familyMember: 'Wally & Joji', isFamily: false },
+      { name: 'Bea Cruz', familyMember: 'James & Hazel', isFamily: false },
+      { name: 'Carlo Reyes', familyMember: 'Jamie', isFamily: false },
+      { name: 'Dana Lim', familyMember: 'Marco & Chai', isFamily: false },
+      { name: 'Enzo Tan', familyMember: 'Jeanne', isFamily: false },
+      { name: 'Faye Garcia', familyMember: 'Jan Marie', isFamily: false },
+      { name: 'Gino Ramos', familyMember: 'Joanna & Ced', isFamily: false },
+      { name: 'Hanna Yu', familyMember: 'Janis', isFamily: false },
+      { name: 'Ian Mendoza', familyMember: 'Marco & Chai', isFamily: false },
+      { name: 'Joy Torres', familyMember: 'Jamie', isFamily: false },
+      { name: 'Kyle Perez', familyMember: 'Jeanne', isFamily: false },
+      { name: 'Lia Flores', familyMember: 'Jan Marie', isFamily: false }
+    ];
 
     function getCombinedGuestList() {
       const seen = new Set();
@@ -1516,7 +1706,7 @@
     }
 
     function saveLocalCardCache() {
-      if (!activePlayer.guestKey) return;
+      if (isTestMode || !activePlayer.guestKey) return;
       try {
         localStorage.setItem(BINGO_LOCAL_PREFIX + activePlayer.guestKey, JSON.stringify({
           order: cardState.order,
@@ -1537,6 +1727,114 @@
         if (parsed && isValidPromptOrder(parsed.order)) return parsed;
       } catch (_) {}
       return null;
+    }
+
+    function buildTestLiveCardData() {
+      const pool = [...getCombinedGuestList()];
+      const seenKeys = new Set(pool.map((g) => g.guestKey));
+      for (const fb of FALLBACK_TEST_GUESTS) {
+        const key = makeGuestKey(fb.name, fb.familyMember);
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        pool.push({
+          guestKey: key,
+          name: fb.name,
+          shortName: getShortDisplayName(fb.name, fb.isFamily),
+          familyMember: fb.familyMember,
+          isFamily: fb.isFamily
+        });
+      }
+
+      // Cryptographically shuffle pool so every test card picks fresh random guests
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const order = generateUniqueOrder(getOtherPlayersOrders());
+      const usedKeys = new Set();
+      const picks = {};
+
+      // Assign team-specific prompts first so every "Team ..." box matches its real team
+      const teamPrompts = BINGO_PROMPTS.filter((p) => p.teamFilter);
+      const otherPrompts = BINGO_PROMPTS.filter((p) => !p.teamFilter);
+
+      for (const prompt of teamPrompts) {
+        const match = pool.find((g) => !usedKeys.has(g.guestKey) && g.familyMember === prompt.teamFilter)
+          || pool.find((g) => !usedKeys.has(g.guestKey));
+        if (match) {
+          usedKeys.add(match.guestKey);
+          picks[prompt.id] = { ...match };
+        }
+      }
+      for (const prompt of otherPrompts) {
+        const match = pool.find((g) => !usedKeys.has(g.guestKey));
+        if (match) {
+          usedKeys.add(match.guestKey);
+          picks[prompt.id] = { ...match };
+        }
+      }
+
+      return {
+        order,
+        picks,
+        marks: { free: true },
+        locked: true
+      };
+    }
+
+    function enterTestMode({ announce = true } = {}) {
+      if (!isTestMode) {
+        savedBeforeTest = {
+          player: { ...activePlayer },
+          card: {
+            order: [...cardState.order],
+            picks: { ...cardState.picks },
+            marks: { ...cardState.marks },
+            locked: cardState.locked
+          }
+        };
+      }
+      isTestMode = true;
+      hadBingoBefore = false;
+      highlightPromptId = '';
+      document.getElementById('player-select-modal')?.classList.remove('is-open');
+      activePlayer = { guestKey: '__test_player__', name: 'Test Player', family: 'Marco & Chai' };
+      cardState = buildTestLiveCardData();
+      renderAll();
+      if (announce) {
+        showToast('Test Live Card ready! Tap any square to stamp/un-stamp.', 3600);
+      }
+    }
+
+    function exitTestMode() {
+      if (!isTestMode) return;
+      isTestMode = false;
+      hadBingoBefore = false;
+      highlightPromptId = '';
+      if (savedBeforeTest && savedBeforeTest.player?.guestKey) {
+        activePlayer = { ...savedBeforeTest.player };
+        savedBeforeTest = null;
+        initializeCardForActivePlayer({ preferRemote: true });
+      } else {
+        savedBeforeTest = null;
+        const savedHub = loadSavedHubIdentity();
+        if (savedHub) {
+          activePlayer = savedHub;
+          initializeCardForActivePlayer({ preferRemote: true });
+        } else {
+          activePlayer = { guestKey: '', name: '', family: '' };
+          cardState = {
+            order: generateUniqueOrder(getOtherPlayersOrders()),
+            picks: {},
+            marks: { free: true },
+            locked: false
+          };
+          renderAll();
+          openPlayerSelectModal(true);
+        }
+      }
+      showToast('Exited Test Mode');
     }
 
     function getOtherPlayersOrders() {
@@ -1560,7 +1858,7 @@
     // Writes to Firestore ONLY when locking in a completed card (1 write per player total).
     // All drafting, shuffling, picking, and live play stamping stay 100% local in localStorage.
     async function persistCardToFirestore({ immediateLock = false } = {}) {
-      if (!activePlayer.guestKey || !isValidPromptOrder(cardState.order)) return;
+      if (isTestMode || !activePlayer.guestKey || !isValidPromptOrder(cardState.order)) return;
       saveLocalCardCache();
       if (!cardState.locked && !immediateLock) return;
       const docId = makeBingoDocId(activePlayer.guestKey);
@@ -1712,6 +2010,10 @@
       if (pillNameEl) pillNameEl.textContent = activePlayer.name || 'Select Name';
       if (playerLineEl) playerLineEl.textContent = activePlayer.name || '';
 
+      // Test Mode banner
+      const testBanner = document.getElementById('test-mode-banner');
+      if (testBanner) testBanner.classList.toggle('is-visible', isTestMode);
+
       // Status & Card ID chips
       const statusChip = document.getElementById('status-chip');
       const statusText = document.getElementById('status-chip-text');
@@ -1719,12 +2021,20 @@
       const lockedCountText = document.getElementById('locked-count-text');
 
       if (statusChip && statusText) {
-        statusChip.className = `chip ${cardState.locked ? 'chip--locked' : 'chip--crimson'}`;
-        statusChip.querySelector('.material-symbols-outlined').textContent = cardState.locked ? 'verified' : 'edit_square';
-        statusText.textContent = cardState.locked ? 'Locked In · Play Mode' : 'Building Card';
+        if (isTestMode) {
+          statusChip.className = 'chip chip--olive';
+          statusChip.querySelector('.material-symbols-outlined').textContent = 'science';
+          statusText.textContent = 'Test Live Mode';
+        } else {
+          statusChip.className = `chip ${cardState.locked ? 'chip--locked' : 'chip--crimson'}`;
+          statusChip.querySelector('.material-symbols-outlined').textContent = cardState.locked ? 'verified' : 'edit_square';
+          statusText.textContent = cardState.locked ? 'Locked In · Play Mode' : 'Building Card';
+        }
       }
       if (cardIdText && isValidPromptOrder(cardState.order)) {
-        cardIdText.textContent = `Card #${hashOrderCode(cardState.order)}`;
+        cardIdText.textContent = isTestMode
+          ? `Demo #${hashOrderCode(cardState.order)}`
+          : `Card #${hashOrderCode(cardState.order)}`;
       }
       if (lockedCountText) {
         const lockedTotal = Object.values(allBingoCardsMap).filter((c) => c && c.locked).length;
@@ -1735,10 +2045,10 @@
       const progLabel = document.getElementById('progress-label');
       const progSub = document.getElementById('progress-sub');
       const progFill = document.getElementById('progress-fill');
+      const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
       if (cardState.locked) {
-        const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
         if (progLabel) progLabel.textContent = `${markedCount} / 24 stamped (+ Free Space)`;
-        if (progSub) progSub.textContent = hasBingo ? 'BINGO achieved!' : 'Tap called names to stamp';
+        if (progSub) progSub.textContent = hasBingo ? 'BINGO achieved!' : 'Tap any square to stamp or un-stamp';
         if (progFill) {
           progFill.style.width = `${Math.round((markedCount / 24) * 100)}%`;
           progFill.classList.add('is-complete');
@@ -1755,16 +2065,30 @@
       // Buttons
       const actionsRow = document.getElementById('bingo-actions-row');
       const shuffleBtn = document.getElementById('shuffle-layout-btn');
+      const resetMarksBtn = document.getElementById('reset-marks-btn');
       const lockBtn = document.getElementById('lock-card-btn');
       const lockLabel = document.getElementById('lock-card-label');
+      const startTestBtn = document.getElementById('start-test-card-btn');
+      const clearDraftBtn = document.getElementById('clear-draft-btn');
+      const adminUnlockBtn = document.getElementById('admin-unlock-card-btn');
+
       if (shuffleBtn) {
         shuffleBtn.style.display = cardState.locked ? 'none' : 'inline-flex';
       }
+      if (resetMarksBtn) {
+        resetMarksBtn.style.display = cardState.locked ? 'inline-flex' : 'none';
+        resetMarksBtn.disabled = markedCount === 0;
+      }
       if (actionsRow) {
-        actionsRow.classList.toggle('is-single', Boolean(cardState.locked));
+        actionsRow.classList.remove('is-single');
       }
       if (lockBtn && lockLabel) {
-        if (cardState.locked) {
+        if (isTestMode) {
+          lockBtn.className = 'btn btn-olive bingo-lock-btn';
+          lockBtn.disabled = true;
+          lockBtn.querySelector('.material-symbols-outlined').textContent = 'touch_app';
+          lockLabel.textContent = 'Test Live Card · Tap Squares to Mark';
+        } else if (cardState.locked) {
           lockBtn.className = 'btn btn-olive bingo-lock-btn';
           lockBtn.disabled = true;
           lockBtn.querySelector('.material-symbols-outlined').textContent = 'verified';
@@ -1777,6 +2101,16 @@
         }
       }
 
+      if (startTestBtn) {
+        startTestBtn.style.display = isTestMode ? 'none' : 'inline-flex';
+      }
+      if (clearDraftBtn) {
+        clearDraftBtn.style.display = (!isTestMode && !cardState.locked && filled > 0) ? 'inline-flex' : 'none';
+      }
+      if (adminUnlockBtn) {
+        adminUnlockBtn.style.display = (!isTestMode && cardState.locked && isAdminUnlocked()) ? 'inline-flex' : 'none';
+      }
+
       // Win banner
       const winBanner = document.getElementById('bingo-win-banner');
       if (winBanner) winBanner.classList.toggle('is-visible', hasBingo);
@@ -1784,9 +2118,13 @@
       // Footer note
       const footerNote = document.getElementById('bingo-footer-note');
       if (footerNote) {
-        footerNote.textContent = cardState.locked
-          ? 'Your card is locked in! Tap any square as names are called to stamp it. You can also save your card as an HD JPG anytime.'
-          : 'Every player gets a unique randomized board — no two cards share the same layout. Tap any square (or switch to Quick Fill) to choose 24 unique names.';
+        if (isTestMode) {
+          footerNote.textContent = 'Test Live Card: tap any square to stamp it (tap again to un-stamp), get 5 in a row for BINGO, or tap Reset Marks to clear your stamps.';
+        } else if (cardState.locked) {
+          footerNote.textContent = 'Your card is locked in! Tap any square as names are called to stamp it (tap again to un-stamp), or tap Reset Marks to start a fresh round.';
+        } else {
+          footerNote.textContent = 'Every player gets a unique randomized board — no two cards share the same layout. Tap any square (or switch to Quick Fill) to choose 24 unique names.';
+        }
       }
 
       renderGridOverlay(winIndices);
@@ -2251,6 +2589,8 @@
       const gKey = btn.getAttribute('data-select-player-key');
       const guest = getCombinedGuestList().find((g) => g.guestKey === gKey);
       if (!guest) return;
+      isTestMode = false;
+      savedBeforeTest = null;
       activePlayer = {
         guestKey: guest.guestKey,
         name: guest.name,
@@ -2260,6 +2600,128 @@
       closePlayerSelectModal();
       initializeCardForActivePlayer({ preferRemote: true });
       showToast(`Playing as ${guest.name}`);
+    });
+
+    // ---------- Test Live Card & Reset Controls ----------
+    document.getElementById('start-test-card-btn')?.addEventListener('click', () => enterTestMode({ announce: true }));
+    document.getElementById('modal-test-card-btn')?.addEventListener('click', () => enterTestMode({ announce: true }));
+    document.getElementById('new-test-card-btn')?.addEventListener('click', () => {
+      if (!isTestMode) return;
+      hadBingoBefore = false;
+      cardState = buildTestLiveCardData();
+      renderAll();
+      showToast(`Generated new Test Live Card #${hashOrderCode(cardState.order)}!`);
+    });
+    document.getElementById('exit-test-card-btn')?.addEventListener('click', exitTestMode);
+
+    function openResetConfirmModal(action) {
+      pendingResetAction = action;
+      const eyebrow = document.getElementById('reset-confirm-eyebrow');
+      const title = document.getElementById('reset-confirm-title');
+      const body = document.getElementById('reset-confirm-body');
+      const label = document.getElementById('confirm-reset-label');
+
+      if (action === 'marks') {
+        if (eyebrow) eyebrow.textContent = isTestMode ? 'Test Live Card' : 'Live Play';
+        if (title) title.textContent = 'Reset All Marks?';
+        if (body) body.textContent = 'This clears all stamped squares back to the center Free Space. Your locked names and card layout stay intact.';
+        if (label) label.textContent = 'Reset Marks';
+      } else if (action === 'draft') {
+        if (eyebrow) eyebrow.textContent = 'Draft Card';
+        if (title) title.textContent = 'Clear All Draft Picks?';
+        if (body) body.textContent = 'This removes all names you picked so far on this draft card so you can start filling fresh.';
+        if (label) label.textContent = 'Clear Picks';
+      } else if (action === 'admin_unlock') {
+        if (eyebrow) eyebrow.textContent = 'Admin Override';
+        if (title) title.textContent = `Unlock & Reset ${activePlayer.name || 'Player'}’s Card?`;
+        if (body) body.textContent = 'This unlocks this player’s saved card in Firestore and clears their picks so they can rebuild and lock in again.';
+        if (label) label.textContent = 'Unlock & Reset';
+      }
+
+      document.getElementById('reset-confirm-modal')?.classList.add('is-open');
+    }
+
+    function closeResetConfirmModal() {
+      pendingResetAction = '';
+      document.getElementById('reset-confirm-modal')?.classList.remove('is-open');
+    }
+
+    document.getElementById('reset-marks-btn')?.addEventListener('click', () => {
+      if (!cardState.locked) return;
+      const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
+      if (markedCount === 0) {
+        showToast('No stamped squares to reset.');
+        return;
+      }
+      openResetConfirmModal('marks');
+    });
+
+    document.getElementById('clear-draft-btn')?.addEventListener('click', () => {
+      if (isTestMode || cardState.locked) return;
+      openResetConfirmModal('draft');
+    });
+
+    document.getElementById('admin-unlock-card-btn')?.addEventListener('click', () => {
+      if (isTestMode || !cardState.locked || !isAdminUnlocked()) return;
+      openResetConfirmModal('admin_unlock');
+    });
+
+    document.getElementById('close-reset-confirm-btn')?.addEventListener('click', closeResetConfirmModal);
+    document.getElementById('cancel-reset-btn')?.addEventListener('click', closeResetConfirmModal);
+    document.getElementById('reset-confirm-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeResetConfirmModal();
+    });
+
+    document.getElementById('confirm-reset-btn')?.addEventListener('click', async () => {
+      const action = pendingResetAction;
+      if (!action) return;
+
+      if (action === 'marks') {
+        cardState.marks = { free: true };
+        hadBingoBefore = false;
+        saveLocalCardCache();
+        closeResetConfirmModal();
+        renderAll();
+        showToast('All marks cleared — ready to stamp again!');
+        return;
+      }
+
+      if (action === 'draft') {
+        cardState.picks = {};
+        cardState.marks = { free: true };
+        highlightPromptId = '';
+        saveLocalCardCache();
+        closeResetConfirmModal();
+        renderAll();
+        showToast('Cleared all draft picks.');
+        return;
+      }
+
+      if (action === 'admin_unlock' && activePlayer.guestKey && isAdminUnlocked()) {
+        const btn = document.getElementById('confirm-reset-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const docId = makeBingoDocId(activePlayer.guestKey);
+          await deleteDoc(doc(db, 'lucky_drops', docId));
+          try { localStorage.removeItem(BINGO_LOCAL_PREFIX + activePlayer.guestKey); } catch (_) {}
+          cardState = {
+            order: generateUniqueOrder(getOtherPlayersOrders()),
+            picks: {},
+            marks: { free: true },
+            locked: false
+          };
+          hadBingoBefore = false;
+          saveLocalCardCache();
+          closeResetConfirmModal();
+          renderAll();
+          showToast(`Admin reset complete for ${activePlayer.name}!`);
+        } catch (err) {
+          console.error('Admin bingo reset error:', err);
+          showToast('Could not reset locked card right now. Try again.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
     });
 
     // ---------- Download Full-Resolution 1500x2000 HD Bingo Card JPG ----------
@@ -2474,6 +2936,7 @@
       if (e.key !== 'Escape') return;
       closeSquarePickerModal();
       closeLockConfirmModal();
+      closeResetConfirmModal();
       if (activePlayer.guestKey) closePlayerSelectModal();
     });
 
@@ -2502,6 +2965,12 @@
         allBingoCardsMap = nextMap;
         bingoCardsLoaded = true;
 
+        if (isTestMode) {
+          hasInitializedFromRemote = true;
+          renderAll();
+          return;
+        }
+
         if (!hasInitializedFromRemote) {
           hasInitializedFromRemote = true;
           if (activePlayer.guestKey) {
@@ -2511,7 +2980,7 @@
             renderAll();
           }
         } else {
-          // If my card was updated remotely (e.g. another tab locked it), stay synced
+          // If my card was updated remotely (e.g. another tab locked it or admin reset it), stay synced
           if (activePlayer.guestKey) {
             const myRemote = allBingoCardsMap[makeBingoDocId(activePlayer.guestKey)];
             if (myRemote && myRemote.locked && !cardState.locked && isValidPromptOrder(myRemote.order)) {
@@ -2520,6 +2989,18 @@
               cardState.marks = { free: true, ...(myRemote.marks || {}) };
               cardState.locked = true;
               saveLocalCardCache();
+            } else if (!myRemote && cardState.locked) {
+              // Admin unlocked/deleted this player's locked card remotely
+              try { localStorage.removeItem(BINGO_LOCAL_PREFIX + activePlayer.guestKey); } catch (_) {}
+              cardState = {
+                order: generateUniqueOrder(getOtherPlayersOrders()),
+                picks: {},
+                marks: { free: true },
+                locked: false
+              };
+              hadBingoBefore = false;
+              saveLocalCardCache();
+              showToast('Your card was reset by an admin — you can build a new card now!', 3800);
             }
           }
           renderAll();
@@ -2532,20 +3013,27 @@
         console.error('Bingo cards listener error:', err);
         if (!hasInitializedFromRemote) {
           hasInitializedFromRemote = true;
-          initializeCardForActivePlayer({ preferRemote: false });
+          if (!isTestMode) initializeCardForActivePlayer({ preferRemote: false });
         }
       }
     );
 
     // ---------- Initial Boot ----------
-    const savedHubIdentity = loadSavedHubIdentity();
-    if (savedHubIdentity) {
-      activePlayer = savedHubIdentity;
-      initializeCardForActivePlayer({ preferRemote: false });
+    const urlParams = new URLSearchParams(window.location.search);
+    const launchTestMode = urlParams.get('test') === '1' || urlParams.get('demo') === '1';
+
+    if (launchTestMode) {
+      enterTestMode({ announce: true });
     } else {
-      cardState.order = generateUniqueOrder([]);
-      renderAll();
-      openPlayerSelectModal(true);
+      const savedHubIdentity = loadSavedHubIdentity();
+      if (savedHubIdentity) {
+        activePlayer = savedHubIdentity;
+        initializeCardForActivePlayer({ preferRemote: false });
+      } else {
+        cardState.order = generateUniqueOrder([]);
+        renderAll();
+        openPlayerSelectModal(true);
+      }
     }
   </script>
 </body>
