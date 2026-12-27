@@ -446,6 +446,151 @@
       background: rgba(158, 27, 27, 0.09);
     }
 
+    /* Full-Screen Live Play Mode */
+    .live-fs-bar {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 6px 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 0 0 auto;
+      z-index: 50;
+    }
+
+    .live-fs-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .live-fs-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 250, 244, 0.13);
+      border: 1px solid rgba(255, 250, 244, 0.22);
+      color: #fbf9f5;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .live-fs-pill--demo {
+      background: rgba(217, 164, 65, 0.24);
+      border-color: rgba(255, 216, 117, 0.45);
+      color: #ffe39b;
+    }
+
+    .live-fs-pill--bingo {
+      background: linear-gradient(135deg, #b47709, #d49b1d);
+      border-color: #ffe39b;
+      color: #fff;
+    }
+
+    .live-fs-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .live-fs-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 250, 244, 0.14);
+      border: 1px solid rgba(255, 250, 244, 0.22);
+      color: #fbf9f5;
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: background-color 140ms ease, transform 120ms ease, opacity 140ms ease;
+    }
+
+    .live-fs-btn:hover:not(:disabled) { background: rgba(255, 250, 244, 0.24); }
+    .live-fs-btn:active:not(:disabled) { transform: scale(0.96); }
+    .live-fs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .live-fs-btn--icon { width: 34px; padding: 0; }
+    .live-fs-btn--exit {
+      background: rgba(255, 250, 244, 0.92);
+      border-color: transparent;
+      color: var(--primary);
+    }
+    .live-fs-btn--exit:hover { background: #ffffff; }
+
+    body.is-live-fullscreen {
+      background: #1e1211;
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+
+    body.is-live-fullscreen .bingo-header,
+    body.is-live-fullscreen .test-mode-banner,
+    body.is-live-fullscreen .bingo-hud,
+    body.is-live-fullscreen .bingo-list-wrap,
+    body.is-live-fullscreen .bingo-bottom-actions,
+    body.is-live-fullscreen .bingo-footer-note {
+      display: none !important;
+    }
+
+    body.is-live-fullscreen .bingo-main {
+      max-width: none;
+      width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body.is-live-fullscreen .live-fs-bar {
+      display: flex;
+    }
+
+    body.is-live-fullscreen .bingo-card-wrap {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+
+    body.is-live-fullscreen .bingo-card-stage {
+      width: min(calc(100vw - 12px), calc((100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75));
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 14px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      border-color: rgba(255, 240, 220, 0.22);
+    }
+
+    body.is-live-fullscreen .bingo-win-banner.is-visible {
+      position: fixed;
+      top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100vw - 24px), 440px);
+      z-index: 65;
+      padding: 10px 14px;
+    }
+
     /* Illustrated 3:4 Human Bingo Card Stage */
     .bingo-card-wrap {
       width: 100%;
@@ -1019,6 +1164,38 @@
   </header>
 
   <main class="bingo-main">
+    <!-- Full-Screen Live Play Top Bar -->
+    <div id="live-fs-bar" class="live-fs-bar" aria-label="Full screen live controls">
+      <div class="live-fs-left">
+        <span id="live-fs-count-pill" class="live-fs-pill">
+          <span class="material-symbols-outlined" style="font-size:15px">check_circle</span>
+          <span id="live-fs-count-text">0 / 24</span>
+        </span>
+        <span id="live-fs-demo-pill" class="live-fs-pill live-fs-pill--demo" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:14px">science</span>
+          <span>Demo</span>
+        </span>
+      </div>
+      <div class="live-fs-actions">
+        <button type="button" id="live-fs-new-test-btn" class="live-fs-btn live-fs-btn--icon" title="New Test Card" aria-label="New Test Card" style="display:none">
+          <span class="material-symbols-outlined" style="font-size:18px">shuffle</span>
+        </button>
+        <button type="button" id="live-fs-reset-btn" class="live-fs-btn live-fs-btn--icon" title="Reset Marks" aria-label="Reset Marks">
+          <span class="material-symbols-outlined" style="font-size:18px">restart_alt</span>
+        </button>
+        <button type="button" id="live-fs-download-btn" class="live-fs-btn live-fs-btn--icon" title="Save as JPG" aria-label="Save as JPG">
+          <span class="material-symbols-outlined" style="font-size:18px">download</span>
+        </button>
+        <button type="button" id="live-fs-native-btn" class="live-fs-btn live-fs-btn--icon" title="Toggle Browser Fullscreen" aria-label="Toggle Browser Fullscreen" style="display:none">
+          <span id="live-fs-native-icon" class="material-symbols-outlined" style="font-size:18px">fullscreen</span>
+        </button>
+        <button type="button" id="live-fs-exit-btn" class="live-fs-btn live-fs-btn--exit" title="Exit Full Screen">
+          <span class="material-symbols-outlined" style="font-size:16px">fullscreen_exit</span>
+          <span>Exit</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Test Live Card Sandbox Banner -->
     <div id="test-mode-banner" class="test-mode-banner" role="status" aria-live="polite">
       <div style="min-width:0">
@@ -1600,6 +1777,10 @@
     let savedBeforeTest = null;
     let pendingResetAction = ''; // 'marks' | 'draft' | 'admin_unlock'
 
+    let liveFullscreenActive = false;
+    let liveFullscreenUserDismissed = false;
+    let nativeFullscreenAttempted = false;
+
     let activeViewMode = 'card'; // 'card' | 'list'
     let activePickerPromptId = '';
     let activePickerTeamOnly = false;
@@ -1612,6 +1793,78 @@
       } catch (_) {
         return false;
       }
+    }
+
+    function supportsNativeFullscreen() {
+      const root = document.documentElement;
+      return Boolean(
+        root
+        && (typeof root.requestFullscreen === 'function' || typeof root.webkitRequestFullscreen === 'function')
+        && (document.fullscreenEnabled !== false)
+      );
+    }
+
+    function isNativeFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncNativeFullscreenIcon() {
+      const btn = document.getElementById('live-fs-native-btn');
+      const icon = document.getElementById('live-fs-native-icon');
+      if (!btn || !icon) return;
+      const supported = supportsNativeFullscreen();
+      btn.style.display = supported ? 'inline-flex' : 'none';
+      icon.textContent = isNativeFullscreenActive() ? 'close_fullscreen' : 'fullscreen';
+    }
+
+    function tryNativeFullscreen() {
+      if (!supportsNativeFullscreen() || isNativeFullscreenActive()) return;
+      nativeFullscreenAttempted = true;
+      const root = document.documentElement;
+      try {
+        const res = typeof root.requestFullscreen === 'function'
+          ? root.requestFullscreen({ navigationUI: 'hide' })
+          : root.webkitRequestFullscreen?.();
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function exitNativeFullscreen() {
+      if (!isNativeFullscreenActive()) return;
+      try {
+        const res = typeof document.exitFullscreen === 'function'
+          ? document.exitFullscreen()
+          : document.webkitExitFullscreen?.();
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function updateThemeColor(color) {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', color);
+    }
+
+    function enterLiveFullscreen({ tryNative = false } = {}) {
+      liveFullscreenActive = true;
+      liveFullscreenUserDismissed = false;
+      if (activeViewMode !== 'card') setViewMode('card');
+      document.body.classList.add('is-live-fullscreen');
+      updateThemeColor('#1e1211');
+      syncNativeFullscreenIcon();
+      if (tryNative) tryNativeFullscreen();
+    }
+
+    function exitLiveFullscreen({ userDismissed = true } = {}) {
+      liveFullscreenActive = false;
+      if (userDismissed) liveFullscreenUserDismissed = true;
+      document.body.classList.remove('is-live-fullscreen');
+      updateThemeColor('#fbf9f5');
+      exitNativeFullscreen();
+      syncNativeFullscreenIcon();
     }
 
     const FALLBACK_TEST_GUESTS = [
@@ -1798,7 +2051,7 @@
       };
     }
 
-    function enterTestMode({ announce = true } = {}) {
+    function enterTestMode({ announce = true, tryNative = false } = {}) {
       if (!isTestMode) {
         savedBeforeTest = {
           player: { ...activePlayer },
@@ -1813,9 +2066,11 @@
       isTestMode = true;
       hadBingoBefore = false;
       highlightPromptId = '';
+      liveFullscreenUserDismissed = false;
       document.getElementById('player-select-modal')?.classList.remove('is-open');
       activePlayer = { guestKey: '__test_player__', name: 'Test Player', family: 'Marco & Chai' };
       cardState = buildTestLiveCardData();
+      enterLiveFullscreen({ tryNative });
       renderAll();
       if (announce) {
         showToast('Test Live Card ready! Tap any square to stamp/un-stamp.', 3600);
@@ -1827,6 +2082,8 @@
       isTestMode = false;
       hadBingoBefore = false;
       highlightPromptId = '';
+      liveFullscreenUserDismissed = false;
+      exitLiveFullscreen({ userDismissed: false });
       if (savedBeforeTest && savedBeforeTest.player?.guestKey) {
         activePlayer = { ...savedBeforeTest.player };
         savedBeforeTest = null;
@@ -2056,11 +2313,34 @@
         lockedCountText.textContent = `${lockedTotal} Locked In`;
       }
 
+      // Auto Full-Screen Live Play Mode whenever viewing a locked live card (unless user tapped Exit)
+      if (cardState.locked && !liveFullscreenUserDismissed && !liveFullscreenActive) {
+        enterLiveFullscreen({ tryNative: false });
+      } else if (!cardState.locked && liveFullscreenActive) {
+        exitLiveFullscreen({ userDismissed: false });
+      }
+
+      // Fullscreen Top Bar sync
+      const fsCountPill = document.getElementById('live-fs-count-pill');
+      const fsCountText = document.getElementById('live-fs-count-text');
+      const fsDemoPill = document.getElementById('live-fs-demo-pill');
+      const fsNewTestBtn = document.getElementById('live-fs-new-test-btn');
+      const fsResetBtn = document.getElementById('live-fs-reset-btn');
+      const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
+
+      if (fsCountPill && fsCountText) {
+        fsCountPill.classList.toggle('live-fs-pill--bingo', hasBingo);
+        fsCountText.textContent = hasBingo ? 'BINGO!' : `${markedCount} / 24`;
+      }
+      if (fsDemoPill) fsDemoPill.style.display = isTestMode ? 'inline-flex' : 'none';
+      if (fsNewTestBtn) fsNewTestBtn.style.display = isTestMode ? 'inline-flex' : 'none';
+      if (fsResetBtn) fsResetBtn.disabled = markedCount === 0;
+      syncNativeFullscreenIcon();
+
       // Progress bar
       const progLabel = document.getElementById('progress-label');
       const progSub = document.getElementById('progress-sub');
       const progFill = document.getElementById('progress-fill');
-      const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
       if (cardState.locked) {
         if (progLabel) progLabel.textContent = `${markedCount} / 24 stamped (+ Free Space)`;
         if (progSub) progSub.textContent = hasBingo ? 'BINGO achieved!' : 'Tap any square to stamp or un-stamp';
@@ -2098,16 +2378,11 @@
         actionsRow.classList.remove('is-single');
       }
       if (lockBtn && lockLabel) {
-        if (isTestMode) {
+        if (cardState.locked) {
           lockBtn.className = 'btn btn-olive bingo-lock-btn';
-          lockBtn.disabled = true;
-          lockBtn.querySelector('.material-symbols-outlined').textContent = 'touch_app';
-          lockLabel.textContent = 'Test Live Card · Tap Squares to Mark';
-        } else if (cardState.locked) {
-          lockBtn.className = 'btn btn-olive bingo-lock-btn';
-          lockBtn.disabled = true;
-          lockBtn.querySelector('.material-symbols-outlined').textContent = 'verified';
-          lockLabel.textContent = 'Card Saved & Locked In';
+          lockBtn.disabled = false;
+          lockBtn.querySelector('.material-symbols-outlined').textContent = 'fullscreen';
+          lockLabel.textContent = isTestMode ? 'Full Screen Test Card' : 'Enter Full Screen Play';
         } else {
           lockBtn.className = 'btn btn-primary bingo-lock-btn';
           lockBtn.disabled = false;
@@ -2261,6 +2536,9 @@
       }
 
       if (cardState.locked) {
+        if (liveFullscreenActive && !nativeFullscreenAttempted) {
+          tryNativeFullscreen();
+        }
         // Play mode: toggle stamp/daub locally (zero Firestore writes during live play)
         cardState.marks[promptId] = !cardState.marks[promptId];
         if (!cardState.marks[promptId]) delete cardState.marks[promptId];
@@ -2455,9 +2733,13 @@
       showToast(`Shuffled to unique Card #${hashOrderCode(cardState.order)}!`);
     });
 
-    // ---------- Lock In Card ----------
+    // ---------- Lock In Card / Re-enter Full Screen ----------
     document.getElementById('lock-card-btn')?.addEventListener('click', () => {
-      if (cardState.locked) return;
+      if (cardState.locked) {
+        enterLiveFullscreen({ tryNative: true });
+        renderAll();
+        return;
+      }
       if (!activePlayer.guestKey) {
         openPlayerSelectModal(true);
         return;
@@ -2524,6 +2806,7 @@
         highlightPromptId = '';
         await persistCardToFirestore({ immediateLock: true });
         closeLockConfirmModal();
+        enterLiveFullscreen({ tryNative: true });
         renderAll();
         fireConfetti();
         showToast(
@@ -2606,6 +2889,7 @@
       if (!guest) return;
       isTestMode = false;
       savedBeforeTest = null;
+      liveFullscreenUserDismissed = false;
       activePlayer = {
         guestKey: guest.guestKey,
         name: guest.name,
@@ -2614,13 +2898,57 @@
       saveLastBingoPlayer(activePlayer);
       hadBingoBefore = false;
       closePlayerSelectModal();
+      const willBeLocked = Boolean(
+        allBingoCardsMap[makeBingoDocId(guest.guestKey)]?.locked
+        || loadLocalCardCache(guest.guestKey)?.locked
+      );
+      if (willBeLocked) {
+        enterLiveFullscreen({ tryNative: true });
+      }
       initializeCardForActivePlayer({ preferRemote: true });
       showToast(`Playing as ${guest.name}`);
     });
 
+    // ---------- Full-Screen Live Play Top Bar Controls ----------
+    document.getElementById('live-fs-exit-btn')?.addEventListener('click', () => {
+      exitLiveFullscreen({ userDismissed: true });
+      renderAll();
+    });
+
+    document.getElementById('live-fs-reset-btn')?.addEventListener('click', () => {
+      if (!cardState.locked) return;
+      const markedCount = ALL_PROMPT_IDS.filter((id) => Boolean(cardState.marks[id])).length;
+      if (markedCount === 0) {
+        showToast('No stamped squares to reset.');
+        return;
+      }
+      openResetConfirmModal('marks');
+    });
+
+    document.getElementById('live-fs-download-btn')?.addEventListener('click', downloadBingoCardJpg);
+
+    document.getElementById('live-fs-new-test-btn')?.addEventListener('click', () => {
+      if (!isTestMode) return;
+      hadBingoBefore = false;
+      cardState = buildTestLiveCardData();
+      renderAll();
+      showToast(`Generated new Test Live Card #${hashOrderCode(cardState.order)}!`);
+    });
+
+    document.getElementById('live-fs-native-btn')?.addEventListener('click', () => {
+      if (isNativeFullscreenActive()) {
+        exitNativeFullscreen();
+      } else {
+        tryNativeFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', syncNativeFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', syncNativeFullscreenIcon);
+
     // ---------- Test Live Card & Reset Controls ----------
-    document.getElementById('start-test-card-btn')?.addEventListener('click', () => enterTestMode({ announce: true }));
-    document.getElementById('modal-test-card-btn')?.addEventListener('click', () => enterTestMode({ announce: true }));
+    document.getElementById('start-test-card-btn')?.addEventListener('click', () => enterTestMode({ announce: true, tryNative: true }));
+    document.getElementById('modal-test-card-btn')?.addEventListener('click', () => enterTestMode({ announce: true, tryNative: true }));
     document.getElementById('new-test-card-btn')?.addEventListener('click', () => {
       if (!isTestMode) return;
       hadBingoBefore = false;
