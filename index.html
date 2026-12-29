@@ -5195,9 +5195,19 @@
         <div class="drop-gift-badge" style="margin:0 auto 10px">
           <span class="material-symbols-outlined" style="font-size:32px">music_note</span>
         </div>
-        <p class="section-eyebrow" style="color:var(--primary-accent);margin:0 0 4px">Name That Tune · Live</p>
+        <p class="section-eyebrow" style="color:var(--primary-accent);margin:0 0 4px">Name That Tune · 10s Only</p>
         <h2 id="tune-modal-title" style="font-family:var(--font-serif);font-size:24px;font-weight:700;color:var(--primary);margin:0;line-height:1.15">Song #1</h2>
         <p id="tune-modal-player-tag" style="font-size:12.5px;color:var(--ink-muted);margin:6px 0 0">Fastest correct answer wins!</p>
+      </div>
+
+      <div id="tune-timer-wrap" style="margin:0 0 14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:5px">
+          <span>Time Remaining</span>
+          <span id="tune-timer-text" style="color:var(--primary-accent);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums">10s</span>
+        </div>
+        <div style="width:100%;height:7px;border-radius:999px;background:rgba(128,14,19,0.12);overflow:hidden">
+          <div id="tune-timer-bar" style="height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#b97517,#800e13);transition:width 0.1s linear"></div>
+        </div>
       </div>
 
       <form id="tune-answer-form" style="display:flex;flex-direction:column;gap:10px">
@@ -10448,11 +10458,30 @@
       }
     );
 
-    // ---------- Name That Tune Live Answer Pop-Out ----------
+    // ---------- Name That Tune Live Answer Pop-Out (10s Max) ----------
     const TUNE_STATE_REF = doc(db, 'lucky_drops', 'tune_current');
+    const TUNE_MAX_DURATION_SEC = 10;
     let liveTuneState = null;
-    let dismissedTuneRoundId = '';
+    let hasSeenInitialTuneSnap = false;
+    let dismissedTuneSessionKey = '';
+    let expiredTuneSessionKey = '';
+    let activeTuneTimerSessionKey = '';
+    let activeTuneLocalStart = 0;
+    let tuneCountdownInterval = null;
     let tuneSubmitting = false;
+
+    function getTuneSessionKey(state) {
+      if (!state || !state.roundId) return '';
+      return `${state.roundId}_${state.startedAtMs || 0}`;
+    }
+
+    function clearTuneCountdown() {
+      if (tuneCountdownInterval) {
+        clearInterval(tuneCountdownInterval);
+        tuneCountdownInterval = null;
+      }
+      activeTuneTimerSessionKey = '';
+    }
 
     function getSubmittedTuneKey(roundId) {
       return `tg2026_tune_ans_${roundId}`;
@@ -10476,16 +10505,21 @@
     }
 
     function closeTuneAnswerModal() {
-      if (liveTuneState?.roundId) {
-        dismissedTuneRoundId = liveTuneState.roundId;
+      clearTuneCountdown();
+      const sk = getTuneSessionKey(liveTuneState);
+      if (sk) {
+        dismissedTuneSessionKey = sk;
       }
       document.getElementById('tune-answer-modal')?.classList.remove('is-open');
     }
 
-    function renderTuneAnswerModal(state) {
+    function renderTuneAnswerModal(state, { isInitialSnap = false } = {}) {
       const modal = document.getElementById('tune-answer-modal');
       const titleEl = document.getElementById('tune-modal-title');
       const playerTagEl = document.getElementById('tune-modal-player-tag');
+      const timerWrap = document.getElementById('tune-timer-wrap');
+      const timerText = document.getElementById('tune-timer-text');
+      const timerBar = document.getElementById('tune-timer-bar');
       const formEl = document.getElementById('tune-answer-form');
       const nameWrap = document.getElementById('tune-guest-name-wrap');
       const nameInput = document.getElementById('tune-guest-name-input');
@@ -10496,21 +10530,32 @@
       if (!modal) return;
 
       if (!state || !state.active || !state.roundId) {
+        clearTuneCountdown();
         modal.classList.remove('is-open');
         return;
       }
 
-      const prevRoundId = modal.getAttribute('data-round-id') || '';
-      const isNewRound = prevRoundId !== state.roundId;
-      if (isNewRound) {
-        modal.setAttribute('data-round-id', state.roundId);
-        if (dismissedTuneRoundId !== state.roundId) {
-          dismissedTuneRoundId = '';
+      const sessionKey = getTuneSessionKey(state);
+      const durationSec = Math.min(TUNE_MAX_DURATION_SEC, Number(state.durationSec) || TUNE_MAX_DURATION_SEC);
+
+      if (isInitialSnap && !modal.classList.contains('is-open')) {
+        const refStartMs = toMillis(state.startedAt) || Number(state.startedAtMs) || 0;
+        if (refStartMs && (Date.now() - refStartMs) > (durationSec + 5) * 1000) {
+          dismissedTuneSessionKey = sessionKey;
+          return;
         }
+      }
+
+      const prevSessionKey = modal.getAttribute('data-session-key') || '';
+      if (prevSessionKey !== sessionKey) {
+        modal.setAttribute('data-session-key', sessionKey);
+        if (dismissedTuneSessionKey !== sessionKey) dismissedTuneSessionKey = '';
+        if (expiredTuneSessionKey !== sessionKey) expiredTuneSessionKey = '';
         if (answerInput) answerInput.value = '';
       }
 
-      if (dismissedTuneRoundId === state.roundId) {
+      if (dismissedTuneSessionKey === sessionKey || expiredTuneSessionKey === sessionKey) {
+        clearTuneCountdown();
         modal.classList.remove('is-open');
         return;
       }
@@ -10541,8 +10586,36 @@
         if (submittedBox) submittedBox.style.display = 'none';
       }
 
+      if (timerWrap) timerWrap.style.display = 'block';
+
       const wasOpen = modal.classList.contains('is-open');
       modal.classList.add('is-open');
+
+      if (activeTuneTimerSessionKey !== sessionKey) {
+        clearTuneCountdown();
+        activeTuneTimerSessionKey = sessionKey;
+        activeTuneLocalStart = Date.now();
+        const totalMs = durationSec * 1000;
+
+        const tickTune = () => {
+          const elapsed = Date.now() - activeTuneLocalStart;
+          const leftMs = Math.max(0, totalMs - elapsed);
+          const leftSec = Math.ceil(leftMs / 1000);
+          const pct = Math.max(0, Math.min(100, (leftMs / totalMs) * 100));
+          if (timerText) timerText.textContent = `${leftSec}s`;
+          if (timerBar) timerBar.style.width = `${pct.toFixed(1)}%`;
+
+          if (leftMs <= 0) {
+            clearTuneCountdown();
+            expiredTuneSessionKey = sessionKey;
+            modal.classList.remove('is-open');
+          }
+        };
+
+        tickTune();
+        tuneCountdownInterval = setInterval(tickTune, 100);
+      }
+
       if (!wasOpen && !submitted) {
         setTimeout(() => {
           if (profile && profile.name) answerInput?.focus();
@@ -10557,6 +10630,7 @@
     document.getElementById('tune-answer-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (tuneSubmitting || !liveTuneState?.active || !liveTuneState?.roundId) return;
+      if (expiredTuneSessionKey === getTuneSessionKey(liveTuneState)) return;
 
       const profile = typeof loadGuestProfile === 'function' ? loadGuestProfile() : null;
       const nameInput = document.getElementById('tune-guest-name-input');
@@ -10621,8 +10695,10 @@
     onSnapshot(
       TUNE_STATE_REF,
       (snap) => {
+        const isInitialSnap = !hasSeenInitialTuneSnap;
+        hasSeenInitialTuneSnap = true;
         liveTuneState = snap.exists() ? snap.data() : null;
-        renderTuneAnswerModal(liveTuneState);
+        renderTuneAnswerModal(liveTuneState, { isInitialSnap });
       },
       (err) => {
         console.error('Name That Tune listener error:', err);

@@ -932,10 +932,29 @@ import {
   // 2. NAME THAT TUNE LIVE ANSWER POP-OUT
   // ==========================================================
   const TUNE_STATE_REF = doc(db, 'lucky_drops', 'tune_current');
+  const TUNE_MAX_DURATION_SEC = 10;
   let liveTuneState = null;
-  let dismissedTuneRoundId = '';
-  let lastSoundedTuneRoundId = '';
+  let hasSeenInitialTuneSnap = false;
+  let dismissedTuneSessionKey = '';
+  let expiredTuneSessionKey = '';
+  let activeTuneTimerSessionKey = '';
+  let activeTuneLocalStart = 0;
+  let tuneCountdownInterval = null;
+  let lastSoundedTuneSessionKey = '';
   let tuneSubmitting = false;
+
+  function getTuneSessionKey(state) {
+    if (!state || !state.roundId) return '';
+    return `${state.roundId}_${state.startedAtMs || 0}`;
+  }
+
+  function clearTuneCountdown() {
+    if (tuneCountdownInterval) {
+      clearInterval(tuneCountdownInterval);
+      tuneCountdownInterval = null;
+    }
+    activeTuneTimerSessionKey = '';
+  }
 
   function getSubmittedTuneKey(roundId) {
     return `tg2026_tune_ans_${roundId}`;
@@ -959,17 +978,22 @@ import {
   }
 
   function closeTuneAnswerModal() {
-    if (liveTuneState?.roundId) {
-      dismissedTuneRoundId = liveTuneState.roundId;
+    clearTuneCountdown();
+    const sk = getTuneSessionKey(liveTuneState);
+    if (sk) {
+      dismissedTuneSessionKey = sk;
     }
     document.getElementById('tg-lp-tune-modal')?.classList.remove('is-open');
     syncScrollLock();
   }
 
-  function renderTuneAnswerModal(state) {
+  function renderTuneAnswerModal(state, { isInitialSnap = false } = {}) {
     const modal = document.getElementById('tg-lp-tune-modal');
     const titleEl = document.getElementById('tg-lp-tune-title');
     const playerTagEl = document.getElementById('tg-lp-tune-player-tag');
+    const timerWrap = document.getElementById('tg-lp-tune-timer-wrap');
+    const timerText = document.getElementById('tg-lp-tune-timer-text');
+    const timerBar = document.getElementById('tg-lp-tune-timer-bar');
     const formEl = document.getElementById('tg-lp-tune-form');
     const nameWrap = document.getElementById('tg-lp-tune-name-wrap');
     const nameInput = document.getElementById('tg-lp-tune-name-input');
@@ -980,22 +1004,33 @@ import {
     if (!modal) return;
 
     if (!state || !state.active || !state.roundId) {
+      clearTuneCountdown();
       modal.classList.remove('is-open');
       syncScrollLock();
       return;
     }
 
-    const prevRoundId = modal.getAttribute('data-round-id') || '';
-    const isNewRound = prevRoundId !== state.roundId;
-    if (isNewRound) {
-      modal.setAttribute('data-round-id', state.roundId);
-      if (dismissedTuneRoundId !== state.roundId) {
-        dismissedTuneRoundId = '';
+    const sessionKey = getTuneSessionKey(state);
+    const durationSec = Math.min(TUNE_MAX_DURATION_SEC, Number(state.durationSec) || TUNE_MAX_DURATION_SEC);
+
+    if (isInitialSnap && !modal.classList.contains('is-open')) {
+      const refStartMs = toMillis(state.startedAt) || Number(state.startedAtMs) || 0;
+      if (refStartMs && (Date.now() - refStartMs) > (durationSec + 5) * 1000) {
+        dismissedTuneSessionKey = sessionKey;
+        return;
       }
+    }
+
+    const prevSessionKey = modal.getAttribute('data-session-key') || '';
+    if (prevSessionKey !== sessionKey) {
+      modal.setAttribute('data-session-key', sessionKey);
+      if (dismissedTuneSessionKey !== sessionKey) dismissedTuneSessionKey = '';
+      if (expiredTuneSessionKey !== sessionKey) expiredTuneSessionKey = '';
       if (answerInput) answerInput.value = '';
     }
 
-    if (dismissedTuneRoundId === state.roundId) {
+    if (dismissedTuneSessionKey === sessionKey || expiredTuneSessionKey === sessionKey) {
+      clearTuneCountdown();
       modal.classList.remove('is-open');
       syncScrollLock();
       return;
@@ -1027,13 +1062,41 @@ import {
       if (submittedBox) submittedBox.style.display = 'none';
     }
 
+    if (timerWrap) timerWrap.style.display = 'block';
+
     const wasOpen = modal.classList.contains('is-open');
     modal.classList.add('is-open');
     syncScrollLock();
 
-    if (lastSoundedTuneRoundId !== state.roundId && !submitted) {
-      lastSoundedTuneRoundId = state.roundId;
+    if (lastSoundedTuneSessionKey !== sessionKey && !submitted) {
+      lastSoundedTuneSessionKey = sessionKey;
       playChime(false);
+    }
+
+    if (activeTuneTimerSessionKey !== sessionKey) {
+      clearTuneCountdown();
+      activeTuneTimerSessionKey = sessionKey;
+      activeTuneLocalStart = Date.now();
+      const totalMs = durationSec * 1000;
+
+      const tickTune = () => {
+        const elapsed = Date.now() - activeTuneLocalStart;
+        const leftMs = Math.max(0, totalMs - elapsed);
+        const leftSec = Math.ceil(leftMs / 1000);
+        const pct = Math.max(0, Math.min(100, (leftMs / totalMs) * 100));
+        if (timerText) timerText.textContent = `${leftSec}s`;
+        if (timerBar) timerBar.style.width = `${pct.toFixed(1)}%`;
+
+        if (leftMs <= 0) {
+          clearTuneCountdown();
+          expiredTuneSessionKey = sessionKey;
+          modal.classList.remove('is-open');
+          syncScrollLock();
+        }
+      };
+
+      tickTune();
+      tuneCountdownInterval = setInterval(tickTune, 100);
     }
 
     if (!wasOpen && !submitted) {
@@ -1050,6 +1113,7 @@ import {
   document.getElementById('tg-lp-tune-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (tuneSubmitting || !liveTuneState?.active || !liveTuneState?.roundId) return;
+    if (expiredTuneSessionKey === getTuneSessionKey(liveTuneState)) return;
 
     const profile = resolveGuestProfile();
     const nameInput = document.getElementById('tg-lp-tune-name-input');
@@ -1118,8 +1182,10 @@ import {
   onSnapshot(
     TUNE_STATE_REF,
     (snap) => {
+      const isInitialSnap = !hasSeenInitialTuneSnap;
+      hasSeenInitialTuneSnap = true;
       liveTuneState = snap.exists() ? snap.data() : null;
-      renderTuneAnswerModal(liveTuneState);
+      renderTuneAnswerModal(liveTuneState, { isInitialSnap });
     },
     (err) => {
       console.error('Name That Tune listener error:', err);

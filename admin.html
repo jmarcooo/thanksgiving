@@ -1153,45 +1153,63 @@
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="tune-toggle-hide-btn" title="Hide or reveal answer text" class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
+                  <button type="button" id="tune-toggle-hide-btn" title="Reveal or hide submitted answers" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-sm text-[11.5px] font-bold shadow-sm transition-colors">
                     <span id="tune-hide-icon" class="material-symbols-outlined text-[16px]">visibility</span>
-                    <span id="tune-hide-label">Hide</span>
+                    <span id="tune-hide-label">Reveal Answers</span>
                   </button>
-                  <button type="button" id="tune-tv-btn" title="Toggle Name That Tune TV Full Screen" class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
+                  <button type="button" id="tune-tv-btn" title="Toggle Name That Tune TV Full Screen" class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11.5px] transition-colors">
                     <span id="tune-tv-icon" class="material-symbols-outlined text-[16px]">fullscreen</span>
                     <span id="tune-tv-label">TV Mode</span>
                   </button>
                 </div>
               </div>
 
+              <!-- Live 10-Second Countdown Bar (visible while Pop-Out is active) -->
+              <div id="tune-host-timer-wrap" class="hidden rounded-2xl bg-primary-container/10 border border-primary-container/35 px-3.5 py-2.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="inline-flex items-center gap-1.5 font-label-sm text-[11.5px] uppercase tracking-wider font-bold text-primary">
+                    <span class="material-symbols-outlined text-[16px]">timer</span>
+                    <span>Answer Window Open (10s Max)</span>
+                  </span>
+                  <span id="tune-host-timer-text" class="tune-host-timer-num font-headline-sm text-[18px] font-bold text-primary tabular-nums">10s</span>
+                </div>
+                <div class="tune-host-timer-track w-full h-2.5 rounded-[9999px] bg-primary/15 overflow-hidden">
+                  <div id="tune-host-timer-bar" class="h-full w-full rounded-[9999px] bg-primary-container transition-all duration-100 ease-linear"></div>
+                </div>
+              </div>
+
               <!-- Host Pop-Out & Round Controls -->
               <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-3 flex flex-col gap-2.5 shadow-sm">
                 <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="tune-round-label-input" type="text" maxlength="60" placeholder="Round label (e.g. Song #1 · 90s Throwback)..." class="flex-1 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
+                  <input id="tune-round-label-input" type="text" maxlength="60" placeholder="Song #1 (optional title)..." class="flex-1 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
                   <button type="button" id="tune-popout-toggle-btn" class="py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0">
                     <span id="tune-popout-icon" class="material-symbols-outlined text-[18px]">campaign</span>
-                    <span id="tune-popout-label">Pop Out Answer Box</span>
+                    <span id="tune-popout-label">Pop Out (10s)</span>
                   </button>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <button type="button" id="tune-next-song-btn" class="py-2 px-3 rounded-xl bg-secondary-container/80 hover:bg-secondary-container text-secondary font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">skip_next</span>
-                    <span>Next Song &amp; Open</span>
+                    <span>Next Song (10s)</span>
                   </button>
                   <button type="button" id="tune-clear-round-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
                     <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
                     <span>Clear Answers</span>
                   </button>
+                  <button type="button" id="tune-reset-game-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                    <span>Reset to Song #1</span>
+                  </button>
                 </div>
               </div>
 
               <!-- Live Ranked Answers Header -->
-              <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center justify-between gap-2 px-1 flex-wrap">
                 <div class="flex items-center gap-2">
                   <span class="font-title-md text-[15px] font-bold text-primary">Fastest Answers</span>
                   <span id="tune-answers-count" class="px-2.5 py-0.5 rounded-[9999px] bg-primary-container/12 text-primary font-label-sm text-[11px] font-bold">0</span>
                 </div>
-                <span class="font-label-sm text-[11px] text-on-surface-variant">Sorted #1 fastest first · tap ✓ to mark winner</span>
+                <span id="tune-board-hint" class="font-label-sm text-[11px] text-on-surface-variant">Names appear live · tap Reveal Answers when ready</span>
               </div>
 
               <!-- Live First-to-Answer Ranked Board -->
@@ -4995,17 +5013,89 @@
     // =========================================================================
     // PANEL 7: NAME THAT TUNE — POP-OUT BUZZER & TV MODE LEADERBOARD
     // =========================================================================
+    const TUNE_MAX_DURATION_SEC = 10;
     let tuneState = {
       active: false,
       roundId: '',
       roundNumber: 1,
       promptLabel: 'Song #1',
+      durationSec: TUNE_MAX_DURATION_SEC,
       startedAtMs: 0
     };
     let allTuneAnswers = [];
-    let tuneHideAnswers = false;
+    let tuneHideAnswers = true;
     let tuneTvFullscreen = false;
     const tuneCorrectDocIds = new Set();
+    let tuneHostTimerInterval = null;
+    let tuneHostTimerKey = '';
+    let tuneHostTimerStartLocal = 0;
+    let tuneAutoClosingKey = '';
+
+    function clearTuneHostTimer() {
+      if (tuneHostTimerInterval) {
+        clearInterval(tuneHostTimerInterval);
+        tuneHostTimerInterval = null;
+      }
+      tuneHostTimerKey = '';
+      const wrap = document.getElementById('tune-host-timer-wrap');
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function syncTuneHostTimer() {
+      const wrap = document.getElementById('tune-host-timer-wrap');
+      const textEl = document.getElementById('tune-host-timer-text');
+      const barEl = document.getElementById('tune-host-timer-bar');
+      if (!tuneState.active || !tuneState.roundId) {
+        clearTuneHostTimer();
+        return;
+      }
+
+      const durationSec = Math.min(TUNE_MAX_DURATION_SEC, Number(tuneState.durationSec) || TUNE_MAX_DURATION_SEC);
+      const totalMs = durationSec * 1000;
+      const sessionKey = `${tuneState.roundId}_${tuneState.startedAtMs || 0}`;
+
+      if (wrap) wrap.classList.remove('hidden');
+
+      if (tuneHostTimerKey === sessionKey && tuneHostTimerInterval) return;
+
+      clearTuneHostTimer();
+      tuneHostTimerKey = sessionKey;
+      const now = Date.now();
+      const rawElapsed = tuneState.startedAtMs ? Math.max(0, now - tuneState.startedAtMs) : 0;
+      // If a stale active round was already open past 10s (e.g. after refresh), close immediately
+      if (rawElapsed >= totalMs) {
+        if (textEl) textEl.textContent = '0s';
+        if (barEl) barEl.style.width = '0%';
+        if (tuneAutoClosingKey !== sessionKey) {
+          tuneAutoClosingKey = sessionKey;
+          closeTunePopout({ autoExpired: true });
+        }
+        return;
+      }
+
+      tuneHostTimerStartLocal = now - rawElapsed;
+      if (wrap) wrap.classList.remove('hidden');
+
+      const tick = () => {
+        const elapsed = Date.now() - tuneHostTimerStartLocal;
+        const leftMs = Math.max(0, totalMs - elapsed);
+        const leftSec = Math.ceil(leftMs / 1000);
+        const pct = Math.max(0, Math.min(100, (leftMs / totalMs) * 100));
+        if (textEl) textEl.textContent = `${leftSec}s`;
+        if (barEl) barEl.style.width = `${pct.toFixed(1)}%`;
+
+        if (leftMs <= 0) {
+          clearTuneHostTimer();
+          if (tuneAutoClosingKey !== sessionKey) {
+            tuneAutoClosingKey = sessionKey;
+            closeTunePopout({ autoExpired: true });
+          }
+        }
+      };
+
+      tick();
+      tuneHostTimerInterval = setInterval(tick, 100);
+    }
 
     function toTuneMs(ans) {
       const ts = ans?.submittedAt;
@@ -5052,9 +5142,11 @@
       const popIcon = document.getElementById('tune-popout-icon');
       const popLabel = document.getElementById('tune-popout-label');
       const clearBtn = document.getElementById('tune-clear-round-btn');
+      const hideBtn = document.getElementById('tune-toggle-hide-btn');
       const hideIcon = document.getElementById('tune-hide-icon');
       const hideLabel = document.getElementById('tune-hide-label');
       const countEl = document.getElementById('tune-answers-count');
+      const hintEl = document.getElementById('tune-board-hint');
       const listEl = document.getElementById('tune-answers-list');
 
       const roundTitle = String(tuneState.promptLabel || `Song #${tuneState.roundNumber || 1}`).trim();
@@ -5067,32 +5159,56 @@
       if (statusPill) {
         if (tuneState.active) {
           statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[10.5px] uppercase tracking-wider font-bold';
-          statusPill.textContent = '● Live · Pop-Out Open';
+          statusPill.textContent = '● Live · 10s Timer';
         } else {
           statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px] uppercase tracking-wider';
           statusPill.textContent = 'Pop-Out Closed';
         }
       }
       if (subEl) {
-        subEl.textContent = tuneState.active
-          ? 'Answer box is LIVE on guests’ phones! Fastest answers appear at the top with exact timestamps.'
-          : 'Tap “Pop Out Answer Box” to show the answer input on guests’ phones.';
+        if (tuneState.active) {
+          subEl.textContent = tuneHideAnswers
+            ? '10s answer box is LIVE! Names appear as guests answer — answers stay hidden until you click Reveal Answers.'
+            : '10s answer box is LIVE! Fastest answers appear at the top with exact timestamps.';
+        } else if (roundAnswers.length > 0 && tuneHideAnswers) {
+          subEl.textContent = 'Time’s up! Click “Reveal Answers” to show everyone’s song guesses on screen.';
+        } else {
+          subEl.textContent = 'Tap “Pop Out (10s)” to open a 10-second answer box on guests’ phones.';
+        }
       }
       if (popBtn && popIcon && popLabel) {
         if (tuneState.active) {
           popBtn.className = 'py-2.5 px-4 rounded-xl bg-error hover:bg-primary text-on-error font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
           popIcon.textContent = 'stop_circle';
-          popLabel.textContent = 'Close Answer Pop-Out';
+          popLabel.textContent = 'Close Now';
         } else {
           popBtn.className = 'py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
           popIcon.textContent = 'campaign';
-          popLabel.textContent = 'Pop Out Answer Box';
+          popLabel.textContent = 'Pop Out (10s)';
         }
       }
       if (clearBtn) clearBtn.disabled = roundAnswers.length === 0;
-      if (hideIcon) hideIcon.textContent = tuneHideAnswers ? 'visibility_off' : 'visibility';
-      if (hideLabel) hideLabel.textContent = tuneHideAnswers ? 'Reveal' : 'Hide';
+      if (hideBtn && hideIcon && hideLabel) {
+        if (tuneHideAnswers) {
+          hideBtn.className = roundAnswers.length > 0
+            ? 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-sm text-[11.5px] font-bold shadow-sm transition-colors'
+            : 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11.5px] font-bold transition-colors';
+          hideIcon.textContent = 'visibility';
+          hideLabel.textContent = 'Reveal Answers';
+        } else {
+          hideBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11.5px] font-bold transition-colors';
+          hideIcon.textContent = 'visibility_off';
+          hideLabel.textContent = 'Hide Answers';
+        }
+      }
+      if (hintEl) {
+        hintEl.textContent = tuneHideAnswers
+          ? 'Names appear live · tap Reveal Answers to show answers'
+          : 'Answers revealed · tap ✓ to mark winner';
+      }
       if (countEl) countEl.textContent = String(roundAnswers.length);
+
+      syncTuneHostTimer();
 
       if (!listEl) return;
       if (roundAnswers.length === 0) {
@@ -5100,8 +5216,8 @@
           <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 p-6 text-center">
             <p class="font-body-md text-[14px] text-on-surface-variant">
               ${tuneState.active
-                ? 'Waiting for guests to submit their answers...'
-                : 'No answers yet. Tap <strong>Pop Out Answer Box</strong> or <strong>Next Song &amp; Open</strong> to start!'}
+                ? 'Waiting for guests to lock in their answers...'
+                : 'No answers yet. Tap <strong>Pop Out (10s)</strong> or <strong>Next Song (10s)</strong> to start!'}
             </p>
           </div>
         `;
@@ -5116,7 +5232,6 @@
         const clockStr = formatTuneClockTime(ms);
         const elapsedStr = formatTuneElapsed(ms, tuneState.startedAtMs);
         const swatchClass = FAMILY_COLORS[ans.playerFamily]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
-        const shownAnswer = tuneHideAnswers ? '••••••••••' : ans.answer;
 
         const cardStyle = isCorrect
           ? 'bg-[#e8f7ee] border-[#15803d] ring-2 ring-[#15803d]/25'
@@ -5130,6 +5245,32 @@
             ? 'bg-primary-container text-on-primary'
             : 'bg-surface-container text-on-surface-variant');
 
+        const mainBodyHtml = tuneHideAnswers
+          ? `
+            <div class="tune-answer-text flex items-center gap-2 flex-wrap font-headline-sm text-[18px] font-serif font-bold text-primary leading-snug">
+              <span class="w-3 h-3 rounded-full shrink-0 ${swatchClass}"></span>
+              <span>${escapeHtml(ans.playerName || 'Guest')}</span>
+              ${ans.playerFamily ? `<span class="tune-answer-player font-sans font-semibold text-[13px] text-on-surface-variant">· Team ${escapeHtml(ans.playerFamily)}</span>` : ''}
+            </div>
+            <div class="mt-1.5">
+              <span class="tune-hidden-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-semibold">
+                <span class="material-symbols-outlined text-[14px]">lock</span>
+                <span>Answer locked in · Tap Reveal Answers</span>
+              </span>
+            </div>
+          `
+          : `
+            <div class="tune-answer-text font-headline-sm text-[18px] font-serif font-bold ${isCorrect ? 'text-[#14532d]' : 'text-primary'} leading-snug break-words">
+              ${escapeHtml(ans.answer)}
+            </div>
+            <div class="tune-answer-player flex items-center gap-1.5 flex-wrap mt-1 text-[12.5px] text-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
+              <span class="font-bold text-on-surface">${escapeHtml(ans.playerName || 'Guest')}</span>
+              ${ans.playerFamily ? `<span>· Team ${escapeHtml(ans.playerFamily)}</span>` : ''}
+              ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct!</span>` : ''}
+            </div>
+          `;
+
         return `
           <article class="tune-answer-card rounded-2xl border p-3.5 shadow-sm transition-all flex items-center justify-between gap-3 ${cardStyle}">
             <div class="flex items-start gap-3 min-w-0 flex-1">
@@ -5137,15 +5278,7 @@
                 #${rank}
               </span>
               <div class="min-w-0 flex-1">
-                <div class="tune-answer-text font-headline-sm text-[18px] font-serif font-bold ${isCorrect ? 'text-[#14532d]' : 'text-primary'} leading-snug break-words">
-                  ${escapeHtml(shownAnswer)}
-                </div>
-                <div class="tune-answer-player flex items-center gap-1.5 flex-wrap mt-1 text-[12.5px] text-on-surface-variant">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
-                  <span class="font-bold text-on-surface">${escapeHtml(ans.playerName || 'Guest')}</span>
-                  ${ans.playerFamily ? `<span>· Team ${escapeHtml(ans.playerFamily)}</span>` : ''}
-                  ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct!</span>` : ''}
-                </div>
+                ${mainBodyHtml}
               </div>
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0">
@@ -5154,9 +5287,11 @@
               </div>
               <div class="flex items-center gap-1.5">
                 ${elapsedStr ? `<span class="px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px] tabular-nums">${escapeHtml(elapsedStr)}</span>` : ''}
-                <button type="button" data-tune-mark-correct="${escapeHtml(ans._docId)}" title="${isCorrect ? 'Unmark correct' : 'Mark as correct answer'}" class="w-8 h-8 rounded-full border transition-colors inline-flex items-center justify-center ${isCorrect ? 'bg-[#15803d] border-[#15803d] text-white' : 'bg-surface-container border-outline-variant/50 text-on-surface-variant hover:border-[#15803d] hover:text-[#15803d]'}">
-                  <span class="material-symbols-outlined text-[17px]">check</span>
-                </button>
+                ${!tuneHideAnswers ? `
+                  <button type="button" data-tune-mark-correct="${escapeHtml(ans._docId)}" title="${isCorrect ? 'Unmark correct' : 'Mark as correct answer'}" class="w-8 h-8 rounded-full border transition-colors inline-flex items-center justify-center ${isCorrect ? 'bg-[#15803d] border-[#15803d] text-white' : 'bg-surface-container border-outline-variant/50 text-on-surface-variant hover:border-[#15803d] hover:text-[#15803d]'}">
+                    <span class="material-symbols-outlined text-[17px]">check</span>
+                  </button>
+                ` : ''}
               </div>
             </div>
           </article>
@@ -5177,6 +5312,10 @@
         ? `tune_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
         : tuneState.roundId;
 
+      // Always keep answers hidden while the 10-second timer is running until admin clicks Reveal Answers
+      tuneHideAnswers = true;
+      tuneAutoClosingKey = '';
+
       if (increment) {
         tuneCorrectDocIds.clear();
         if (labelInput) labelInput.value = '';
@@ -5189,37 +5328,83 @@
           roundId,
           roundNumber: nextNum,
           promptLabel,
+          durationSec: TUNE_MAX_DURATION_SEC,
           startedAtMs: Date.now(),
+          startedAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         });
-        showToast(`Answer Pop-Out OPEN for ${promptLabel}!`);
+        showToast(`10s Answer Pop-Out OPEN for ${promptLabel}!`);
       } catch (err) {
         console.error('Open tune round error:', err);
         showToast('Could not open Name That Tune pop-out');
       }
     }
 
-    async function closeTunePopout() {
+    async function closeTunePopout({ autoExpired = false } = {}) {
+      clearTuneHostTimer();
       try {
         await setDoc(TUNE_STATE_REF, {
           type: 'tune_state',
           active: false,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        showToast('Answer Pop-Out closed');
+        showToast(autoExpired ? '10s time’s up! Tap Reveal Answers when ready.' : 'Answer Pop-Out closed');
       } catch (err) {
         console.error('Close tune popout error:', err);
         showToast('Could not close pop-out');
       }
     }
 
+    async function resetTuneGame() {
+      const totalAns = allTuneAnswers.length;
+      const ok = await confirmAction({
+        title: 'Reset to Song #1?',
+        message: `Reset Name That Tune back to Song #1, close any open pop-out${totalAns > 0 ? `, and clear ${totalAns} saved answer${totalAns === 1 ? '' : 's'}` : ''}?`,
+        confirmLabel: 'Reset to Song #1',
+        variant: 'danger',
+        icon: 'restart_alt'
+      });
+      if (!ok) return;
+
+      clearTuneHostTimer();
+      tuneAutoClosingKey = '';
+      tuneHideAnswers = true;
+      tuneCorrectDocIds.clear();
+      const labelInput = document.getElementById('tune-round-label-input');
+      if (labelInput) labelInput.value = '';
+
+      try {
+        await setDoc(TUNE_STATE_REF, {
+          type: 'tune_state',
+          active: false,
+          roundId: '',
+          roundNumber: 1,
+          promptLabel: 'Song #1',
+          durationSec: TUNE_MAX_DURATION_SEC,
+          startedAtMs: 0,
+          updatedAt: serverTimestamp()
+        });
+        if (allTuneAnswers.length > 0) {
+          await Promise.all(allTuneAnswers.map((a) => deleteDoc(doc(db, 'lucky_drops', a._docId))));
+        }
+        showToast('Reset Name That Tune back to Song #1!');
+      } catch (err) {
+        console.error('Reset tune game error:', err);
+        showToast('Could not reset Name That Tune');
+      }
+    }
+
     document.getElementById('tune-popout-toggle-btn')?.addEventListener('click', () => {
-      if (tuneState.active) closeTunePopout();
+      if (tuneState.active) closeTunePopout({ autoExpired: false });
       else openTuneRound({ increment: false });
     });
 
     document.getElementById('tune-next-song-btn')?.addEventListener('click', () => {
       openTuneRound({ increment: true });
+    });
+
+    document.getElementById('tune-reset-game-btn')?.addEventListener('click', () => {
+      resetTuneGame();
     });
 
     document.getElementById('tune-toggle-hide-btn')?.addEventListener('click', () => {
@@ -5282,10 +5467,18 @@
           roundId: String(d.roundId || ''),
           roundNumber: Number(d.roundNumber) || 1,
           promptLabel: String(d.promptLabel || `Song #${Number(d.roundNumber) || 1}`),
+          durationSec: Math.min(TUNE_MAX_DURATION_SEC, Number(d.durationSec) || TUNE_MAX_DURATION_SEC),
           startedAtMs: Number(d.startedAtMs) || 0
         };
       } else {
-        tuneState = { active: false, roundId: '', roundNumber: 1, promptLabel: 'Song #1', startedAtMs: 0 };
+        tuneState = {
+          active: false,
+          roundId: '',
+          roundNumber: 1,
+          promptLabel: 'Song #1',
+          durationSec: TUNE_MAX_DURATION_SEC,
+          startedAtMs: 0
+        };
       }
       renderAdminTune();
     }, () => {});
