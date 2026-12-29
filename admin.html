@@ -5440,10 +5440,81 @@
           updatedAt: serverTimestamp()
         });
         showToast(`10s Answer Pop-Out OPEN for ${promptLabel}!`);
+        return { roundId, roundNumber: nextNum };
       } catch (err) {
         console.error('Open tune round error:', err);
         showToast('Could not open Name That Tune pop-out');
+        return null;
       }
+    }
+
+    let tuneTestTimeouts = [];
+    function clearTuneTestTimeouts() {
+      tuneTestTimeouts.forEach((id) => clearTimeout(id));
+      tuneTestTimeouts = [];
+    }
+
+    async function seedTuneTestAnswers() {
+      clearTuneTestTimeouts();
+      let targetRoundId = tuneState.roundId;
+      let targetRoundNum = Number(tuneState.roundNumber) || 1;
+
+      if (!tuneState.active || !targetRoundId) {
+        const opened = await openTuneRound({ increment: false });
+        if (!opened?.roundId) return;
+        targetRoundId = opened.roundId;
+        targetRoundNum = opened.roundNumber;
+      }
+
+      const testScenarios = [
+        [
+          { name: 'Marco (Test)', family: 'Marco & Chai', answer: 'Dancing Queen — ABBA', delayMs: 450 },
+          { name: 'Joanna (Test)', family: 'Joanna & Ced', answer: 'Dancing Queen', delayMs: 1100 },
+          { name: 'James (Test)', family: 'James & Hazel', answer: 'Mamma Mia?', delayMs: 1750 },
+          { name: 'Jan Marie (Test)', family: 'Jan Marie', answer: 'Dancing Queen by ABBA', delayMs: 2450 },
+          { name: 'Janis (Test)', family: 'Janis', answer: 'Dancing Queen!', delayMs: 3200 }
+        ],
+        [
+          { name: 'Jan Marie (Test)', family: 'Jan Marie', answer: 'All I Want For Christmas Is You', delayMs: 500 },
+          { name: 'Jamie (Test)', family: 'Jamie', answer: 'All I Want For Christmas', delayMs: 1150 },
+          { name: 'Marco (Test)', family: 'Marco & Chai', answer: 'Last Christmas', delayMs: 1850 },
+          { name: 'Jeanne (Test)', family: 'Jeanne', answer: 'All I Want For Christmas Is You — Mariah', delayMs: 2550 },
+          { name: 'Wally (Test)', family: 'Wally & Joji', answer: 'All I Want For Christmas Is You!', delayMs: 3300 }
+        ],
+        [
+          { name: 'Joanna (Test)', family: 'Joanna & Ced', answer: 'Bohemian Rhapsody', delayMs: 400 },
+          { name: 'Wally (Test)', family: 'Wally & Joji', answer: 'Bohemian Rhapsody — Queen', delayMs: 1050 },
+          { name: 'Janis (Test)', family: 'Janis', answer: 'We Will Rock You', delayMs: 1700 },
+          { name: 'Jamie (Test)', family: 'Jamie', answer: 'Bohemian Rhapsody!', delayMs: 2400 },
+          { name: 'James (Test)', family: 'James & Hazel', answer: 'Bohemian Rhapsody', delayMs: 3150 }
+        ]
+      ];
+
+      const picks = testScenarios[(Math.max(1, targetRoundNum) - 1) % testScenarios.length];
+      showToast('Simulating 5 guests answering live...');
+
+      picks.forEach((p, idx) => {
+        const tid = setTimeout(async () => {
+          const guestKey = `${p.name.toLowerCase()}__${p.family.toLowerCase()}`;
+          const docId = `tune_ans_${targetRoundId}_test_${idx + 1}`;
+          try {
+            await setDoc(doc(db, 'lucky_drops', docId), {
+              type: 'tune_answer',
+              roundId: targetRoundId,
+              roundNumber: targetRoundNum,
+              guestKey,
+              playerName: p.name,
+              playerFamily: p.family,
+              answer: p.answer,
+              submittedAt: serverTimestamp(),
+              clientSubmittedAtMs: Date.now()
+            });
+          } catch (err) {
+            console.error('Seed test answer error:', err);
+          }
+        }, p.delayMs);
+        tuneTestTimeouts.push(tid);
+      });
     }
 
     async function closeTunePopout({ autoExpired = false } = {}) {
@@ -5472,6 +5543,7 @@
       });
       if (!ok) return;
 
+      clearTuneTestTimeouts();
       clearTuneHostTimer();
       tuneAutoClosingKey = '';
       const labelInput = document.getElementById('tune-round-label-input');
