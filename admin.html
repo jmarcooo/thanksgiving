@@ -2791,8 +2791,8 @@
                   <span>${isUploading ? 'Saving...' : (photoUrl ? 'Change' : 'Photo')}</span>
                 </button>
                 ${photoUrl ? `
-                  <button type="button" data-clear-photo-key="${escapeHtml(g.guestKey)}" title="Remove photo" aria-label="Remove photo for ${escapeHtml(displayName)}" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-error hover:text-on-error text-on-surface-variant transition-colors inline-flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  <button type="button" data-clear-photo-key="${escapeHtml(g.guestKey)}" title="Remove card photo only" aria-label="Remove photo for ${escapeHtml(displayName)}" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-error hover:text-on-error text-on-surface-variant transition-colors inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[16px]">no_photography</span>
                   </button>
                 ` : ''}
                 <button type="button" data-edit-name-key="${escapeHtml(g.guestKey)}" title="Edit display name" aria-label="Edit display name for ${escapeHtml(displayName)}" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface-variant transition-colors inline-flex items-center justify-center">
@@ -2812,12 +2812,21 @@
               </form>
             ` : ''}
 
-            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-outline-variant/25">
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-outline-variant/25 flex-wrap">
               <span class="font-label-sm text-[10.5px] uppercase tracking-wider text-on-surface-variant">Years Attended</span>
               <div class="flex items-center gap-1.5">
                 ${yearButtons}
               </div>
             </div>
+
+            ${!g.isFamily ? `
+              <div class="flex items-center justify-end pt-1.5 border-t border-outline-variant/20">
+                <button type="button" data-delete-attendee-key="${escapeHtml(g.guestKey)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-error-container/50 hover:bg-error text-on-error-container hover:text-on-error font-label-sm text-[11px] font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-[15px]">person_remove</span>
+                  <span>Remove Attendee</span>
+                </button>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -2902,6 +2911,106 @@
       if (e.target.closest('[data-cancel-name-edit]')) {
         adminEditingNameKey = '';
         renderAdminAttendees();
+        return;
+      }
+
+      const deleteAttendeeBtn = e.target.closest('[data-delete-attendee-key]');
+      if (deleteAttendeeBtn) {
+        const guestKey = deleteAttendeeBtn.getAttribute('data-delete-attendee-key');
+        const guest = getAdminCombinedAttendees().find((g) => g.guestKey === guestKey);
+        if (!guest || guest.isFamily) return;
+
+        const prof = adminAttendeeProfiles[guestKey] || {};
+        const displayName = (typeof prof.displayName === 'string' && prof.displayName.trim())
+          ? prof.displayName.trim()
+          : guest.name;
+
+        // Find all matching RSVP docs for this attendee
+        const matchingRsvps = adminRsvps.filter((r) => {
+          const rName = String(r.name || 'Guest').trim();
+          const rFam = String(r.familyMember || 'Guest').trim();
+          return makeGuestKey(rName, rFam) === guestKey;
+        });
+
+        // Find any synced RSVP potluck docs (rsvp_<id>)
+        const matchingPotluckIds = matchingRsvps
+          .map((r) => `rsvp_${r.id}`)
+          .filter((pid) => adminPotluckItems.some((item) => item.id === pid));
+
+        // Find any locked Bingo card belonging to this attendee
+        const gNameLower = guest.name.trim().toLowerCase();
+        const gFamLower = guest.familyMember.trim().toLowerCase();
+        const matchingBingoDocs = adminBingoCards.filter((c) => {
+          const pName = String(c.playerName || '').trim().toLowerCase();
+          const pFam = String(c.playerFamily || '').trim().toLowerCase();
+          return pName === gNameLower && (!pFam || pFam === gFamLower);
+        });
+
+        const details = [
+          { label: 'Attendee', value: displayName },
+          { label: 'Team', value: `Team ${guest.familyMember}` },
+          { label: 'RSVP Records', value: `${matchingRsvps.length} record${matchingRsvps.length === 1 ? '' : 's'}` }
+        ];
+        if (matchingPotluckIds.length > 0) {
+          details.push({ label: 'Potluck Entry', value: 'Synced RSVP dish will be removed' });
+        }
+        if (prof && (prof.photoUrl || prof.displayName || prof.yearsAttended || prof.cardMessage)) {
+          details.push({ label: 'Card Profile', value: 'Saved photo & card details will be removed' });
+        }
+        if (matchingBingoDocs.length > 0) {
+          details.push({ label: 'Bingo Card', value: 'Locked Human Bingo card will be removed' });
+        }
+
+        const ok = await confirmAction({
+          title: `Delete ${displayName}?`,
+          message: `Permanently delete ${displayName} from the database? This cannot be undone and removes them from Attendee Cards, Event Hub, Excel exports, and Human Bingo.`,
+          details,
+          confirmLabel: 'Delete Permanently',
+          variant: 'danger',
+          icon: 'person_remove'
+        });
+        if (!ok) return;
+
+        deleteAttendeeBtn.disabled = true;
+        try {
+          if (matchingRsvps.length === 0) {
+            showToast('No matching RSVP record found in database');
+            return;
+          }
+
+          // Delete primary RSVP document(s) from Firestore
+          await Promise.all(
+            matchingRsvps.map((r) => deleteDoc(doc(db, 'rsvps', r.id)))
+          );
+
+          // Clean up linked secondary records (profile, RSVP-synced potluck, bingo card)
+          const cleanupTasks = [];
+          cleanupTasks.push(
+            deleteDoc(doc(db, 'lucky_drops', makeProfileDocId(guestKey))).catch(() => {})
+          );
+          matchingPotluckIds.forEach((pid) => {
+            cleanupTasks.push(deleteDoc(doc(db, 'potluck', pid)).catch(() => {}));
+          });
+          matchingBingoDocs.forEach((bDoc) => {
+            if (bDoc._docId) {
+              cleanupTasks.push(deleteDoc(doc(db, 'lucky_drops', bDoc._docId)).catch(() => {}));
+            }
+          });
+          await Promise.all(cleanupTasks);
+
+          if (adminEditingNameKey === guestKey) adminEditingNameKey = '';
+          showToast(`Deleted ${displayName} from attendees & database`, 3400);
+        } catch (err) {
+          console.error('Delete attendee error:', err);
+          showToast(
+            err?.code === 'permission-denied'
+              ? 'Firestore rules blocked RSVP deletion — enable delete on rsvps.'
+              : 'Could not delete attendee right now. Try again.',
+            4200
+          );
+        } finally {
+          deleteAttendeeBtn.disabled = false;
+        }
       }
     });
 
