@@ -1152,7 +1152,11 @@
                     Host Controls — open TV Mode on your big screen, pop out the 10s buzzer, then tap Show Answers to enter the song title &amp; reveal.
                   </p>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                  <button type="button" id="tune-scoreboard-tv-btn" title="Switch TV Display to Full-Screen Total Scoreboard" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-[#fef7e4] hover:bg-[#fdecc0] text-[#9a5d0e] border border-[#b97517]/35 font-label-sm text-[11.5px] font-bold shadow-sm transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">emoji_events</span>
+                    <span id="tune-scoreboard-tv-label">TV Scoreboard</span>
+                  </button>
                   <button type="button" id="tune-open-tv-btn" title="Open dedicated Name That Tune TV Display in a new window" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-secondary-container/85 hover:bg-secondary-container text-secondary font-label-sm text-[11.5px] font-bold shadow-sm transition-colors">
                     <span class="material-symbols-outlined text-[16px]">tv</span>
                     <span>Open TV View</span>
@@ -1246,17 +1250,18 @@
                 </div>
               </div>
 
-              <!-- Live Cumulative Scoreboard (Top 3 Fastest Correct: +3 / +2 / +1) -->
+              <!-- Cumulative Total Scoreboard (Top 3 Fastest Correct: +3 / +2 / +1) -->
               <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-3 flex flex-col gap-2 shadow-sm">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 text-primary">
                     <span class="material-symbols-outlined text-[18px] text-[#b97517]">emoji_events</span>
-                    <span class="font-title-md text-[14px] font-bold">Live Scoreboard</span>
+                    <span class="font-title-md text-[14px] font-bold">Total Scoreboard</span>
+                    <span id="tune-admin-sb-songs-pill" class="px-2 py-0.5 rounded-[9999px] bg-primary-container/10 text-primary font-label-sm text-[10px] font-bold">0 Songs</span>
                   </div>
-                  <span class="font-label-sm text-[10.5px] text-on-surface-variant">Top 3 fastest correct: +3 · +2 · +1 pts</span>
+                  <span class="font-label-sm text-[10.5px] text-on-surface-variant">Top 3 fastest correct / song: +3 · +2 · +1 pts</span>
                 </div>
                 <div id="tune-admin-scoreboard-list" class="flex flex-col gap-1.5">
-                  <p class="font-body-md text-[12px] text-on-surface-variant text-center py-2">No points awarded yet. Mark correct answers with ✓ after revealing.</p>
+                  <p class="font-body-md text-[12px] text-on-surface-variant text-center py-2">No players yet — scores from every song add up here automatically.</p>
                 </div>
               </div>
             </div>
@@ -5317,6 +5322,111 @@
       }
       if (countEl) countEl.textContent = String(roundAnswers.length);
 
+      const sbTvBtn = document.getElementById('tune-scoreboard-tv-btn');
+      const sbTvLabel = document.getElementById('tune-scoreboard-tv-label');
+      if (sbTvBtn && sbTvLabel) {
+        if (tuneState.showScoreboard) {
+          sbTvBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-sm text-[11.5px] font-bold shadow-sm transition-colors';
+          sbTvLabel.textContent = 'Back to Song';
+        } else {
+          sbTvBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-[#fef7e4] hover:bg-[#fdecc0] text-[#9a5d0e] border border-[#b97517]/35 font-label-sm text-[11.5px] font-bold shadow-sm transition-colors';
+          sbTvLabel.textContent = 'TV Scoreboard';
+        }
+      }
+
+      const TUNE_POINTS_SCALE = [3, 2, 1];
+      const sbPlayers = new Map();
+      const correctByRound = new Map();
+      const allRoundIds = new Set();
+
+      allTuneAnswers.forEach((ans) => {
+        if (!ans || !ans.roundId || !String(ans.answer || '').trim()) return;
+        allRoundIds.add(ans.roundId);
+        const pid = String(ans.guestKey || `${String(ans.playerName || '').trim().toLowerCase()}__${String(ans.playerFamily || '').trim().toLowerCase()}`).toLowerCase();
+        const cur = sbPlayers.get(pid) || {
+          playerName: String(ans.playerName || 'Guest').trim(),
+          playerFamily: String(ans.playerFamily || '').trim(),
+          totalPoints: 0,
+          correctCount: 0,
+          firstPlaceCount: 0,
+          roundsPlayed: new Set()
+        };
+        if (!cur.playerFamily && ans.playerFamily) cur.playerFamily = String(ans.playerFamily).trim();
+        cur.roundsPlayed.add(ans.roundId);
+        sbPlayers.set(pid, cur);
+
+        const isCurrentRound = ans.roundId === tuneState.roundId;
+        const isMarked = Boolean(ans.correct) || (isCurrentRound && correctSet.has(ans._docId));
+        if (!isMarked) return;
+        if (isCurrentRound && !isRevealed) return;
+        if (!correctByRound.has(ans.roundId)) correctByRound.set(ans.roundId, []);
+        correctByRound.get(ans.roundId).push(ans);
+      });
+
+      const currentRoundPtsByDoc = new Map();
+      correctByRound.forEach((rList, rId) => {
+        rList.sort((a, b) => {
+          const ta = toTuneMs(a);
+          const tb = toTuneMs(b);
+          if (ta !== tb) return ta - tb;
+          return (Number(a.clientSubmittedAtMs) || 0) - (Number(b.clientSubmittedAtMs) || 0);
+        });
+        rList.forEach((ans, idx) => {
+          const pts = TUNE_POINTS_SCALE[idx] || 0;
+          const pid = String(ans.guestKey || `${String(ans.playerName || '').trim().toLowerCase()}__${String(ans.playerFamily || '').trim().toLowerCase()}`).toLowerCase();
+          const cur = sbPlayers.get(pid);
+          if (!cur) return;
+          cur.totalPoints += pts;
+          cur.correctCount += 1;
+          if (idx === 0) cur.firstPlaceCount += 1;
+          if (rId === tuneState.roundId && pts > 0) {
+            currentRoundPtsByDoc.set(ans._docId, pts);
+          }
+        });
+      });
+
+      const adminScoreboard = Array.from(sbPlayers.values())
+        .map((p) => ({ ...p, songsPlayedCount: p.roundsPlayed.size }))
+        .sort((a, b) => {
+          if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+          if (b.firstPlaceCount !== a.firstPlaceCount) return b.firstPlaceCount - a.firstPlaceCount;
+          if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+          if (b.songsPlayedCount !== a.songsPlayedCount) return b.songsPlayedCount - a.songsPlayedCount;
+          return a.playerName.localeCompare(b.playerName);
+        });
+
+      const adminSbSongsPill = document.getElementById('tune-admin-sb-songs-pill');
+      if (adminSbSongsPill) {
+        adminSbSongsPill.textContent = `${allRoundIds.size} ${allRoundIds.size === 1 ? 'Song' : 'Songs'}`;
+      }
+      const adminSbList = document.getElementById('tune-admin-scoreboard-list');
+      if (adminSbList) {
+        if (!adminScoreboard.length) {
+          adminSbList.innerHTML = `<p class="font-body-md text-[12px] text-on-surface-variant text-center py-2">No players yet — scores from every song add up here automatically.</p>`;
+        } else {
+          adminSbList.innerHTML = adminScoreboard.map((entry, idx) => {
+            const rank = idx + 1;
+            const hasPoints = entry.totalPoints > 0;
+            const medal = hasPoints && rank === 1 ? '🥇' : (hasPoints && rank === 2 ? '🥈' : (hasPoints && rank === 3 ? '🥉' : `#${rank}`));
+            const swatchClass = FAMILY_COLORS[entry.playerFamily]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${hasPoints && rank === 1 ? 'bg-[#fef7e4] border border-[#b97517]/40' : 'bg-surface-container-low border border-outline-variant/35'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-[13px] font-bold w-6 text-center shrink-0">${medal}</span>
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
+                  <span class="font-body-md text-[13px] font-bold text-on-surface truncate">${escapeHtml(entry.playerName)}</span>
+                  ${entry.playerFamily ? `<span class="font-label-sm text-[11px] text-on-surface-variant hidden sm:inline">· ${escapeHtml(entry.playerFamily)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-label-sm text-[10.5px] text-on-surface-variant">${entry.correctCount}✓</span>
+                  <span class="px-2.5 py-0.5 rounded-[9999px] ${hasPoints ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'} font-label-sm text-[11.5px] font-bold tabular-nums">${entry.totalPoints} ${entry.totalPoints === 1 ? 'pt' : 'pts'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
       syncTuneHostTimer();
 
       if (!listEl) return;
@@ -5336,10 +5446,12 @@
       listEl.innerHTML = roundAnswers.map((ans, idx) => {
         const rank = idx + 1;
         const isFirst = rank === 1;
-        const isCorrect = isRevealed && correctSet.has(ans._docId);
+        const isCorrect = isRevealed && (Boolean(ans.correct) || correctSet.has(ans._docId));
+        const earnedPts = isCorrect ? (currentRoundPtsByDoc.get(ans._docId) || 0) : 0;
         const ms = toTuneMs(ans);
         const clockStr = formatTuneClockTime(ms);
-        const speedStr = formatTuneSpeed(ms, tuneState.startedAtMs);
+        const speedBaseMs = tuneState.startedAtServerMs || tuneState.startedAtMs;
+        const speedStr = formatTuneSpeed(ms, speedBaseMs);
         const swatchClass = FAMILY_COLORS[ans.playerFamily]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
 
         const cardStyle = isCorrect
@@ -5363,7 +5475,8 @@
               <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
               <span class="font-bold text-on-surface">${escapeHtml(ans.playerName || 'Guest')}</span>
               ${ans.playerFamily ? `<span>· Team ${escapeHtml(ans.playerFamily)}</span>` : ''}
-              ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct!</span>` : ''}
+              ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct</span>` : ''}
+              ${earnedPts > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#d97706] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">+${earnedPts} ${earnedPts === 1 ? 'PT' : 'PTS'}</span>` : ''}
             </div>
           `
           : `
@@ -5394,7 +5507,7 @@
               <div class="flex items-center gap-1.5">
                 ${speedStr ? `<span class="inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-[9999px] bg-primary-container/12 text-primary font-label-sm text-[11.5px] font-bold tabular-nums"><span class="material-symbols-outlined text-[13px]">bolt</span>${escapeHtml(speedStr)}</span>` : ''}
                 ${isRevealed ? `
-                  <button type="button" data-tune-mark-correct="${escapeHtml(ans._docId)}" title="${isCorrect ? 'Unmark correct' : 'Mark as correct answer on TV'}" class="w-8 h-8 rounded-full border transition-colors inline-flex items-center justify-center ${isCorrect ? 'bg-[#15803d] border-[#15803d] text-white' : 'bg-surface-container border-outline-variant/50 text-on-surface-variant hover:border-[#15803d] hover:text-[#15803d]'}">
+                  <button type="button" data-tune-mark-correct="${escapeHtml(ans._docId)}" title="${isCorrect ? 'Unmark correct' : 'Mark as correct answer (awards Top 3 fastest points)'}" class="w-8 h-8 rounded-full border transition-colors inline-flex items-center justify-center ${isCorrect ? 'bg-[#15803d] border-[#15803d] text-white' : 'bg-surface-container border-outline-variant/50 text-on-surface-variant hover:border-[#15803d] hover:text-[#15803d]'}">
                     <span class="material-symbols-outlined text-[17px]">check</span>
                   </button>
                 ` : ''}
@@ -5437,6 +5550,7 @@
           revealed: false,
           officialTitle: '',
           correctDocIds: [],
+          showScoreboard: false,
           updatedAt: serverTimestamp()
         });
         showToast(`10s Answer Pop-Out OPEN for ${promptLabel}!`);
@@ -5561,6 +5675,7 @@
           revealed: false,
           officialTitle: '',
           correctDocIds: [],
+          showScoreboard: false,
           updatedAt: serverTimestamp()
         });
         if (allTuneAnswers.length > 0) {
@@ -5572,6 +5687,23 @@
         showToast('Could not reset Name That Tune');
       }
     }
+
+    document.getElementById('tune-scoreboard-tv-btn')?.addEventListener('click', async () => {
+      const nextShow = !tuneState.showScoreboard;
+      try {
+        await setDoc(TUNE_STATE_REF, {
+          type: 'tune_state',
+          showScoreboard: nextShow,
+          ...(nextShow ? { active: false } : {}),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        if (nextShow) clearTuneHostTimer();
+        showToast(nextShow ? 'TV Display switched to Full-Screen Total Scoreboard!' : 'TV Display back to Song View');
+      } catch (err) {
+        console.error('Toggle TV scoreboard error:', err);
+        showToast('Could not toggle TV Scoreboard');
+      }
+    });
 
     document.getElementById('tune-open-tv-btn')?.addEventListener('click', () => {
       window.open('./tune-tv.html', 'tg2026_tune_tv');
@@ -5646,6 +5778,7 @@
           type: 'tune_state',
           active: false,
           revealed: true,
+          showScoreboard: false,
           officialTitle,
           updatedAt: serverTimestamp()
         }, { merge: true });
@@ -5737,7 +5870,8 @@
           startedAtServerMs,
           revealed: Boolean(d.revealed),
           officialTitle: String(d.officialTitle || ''),
-          correctDocIds: Array.isArray(d.correctDocIds) ? d.correctDocIds : []
+          correctDocIds: Array.isArray(d.correctDocIds) ? d.correctDocIds : [],
+          showScoreboard: Boolean(d.showScoreboard)
         };
       } else {
         tuneState = {
@@ -5749,7 +5883,8 @@
           startedAtMs: 0,
           revealed: false,
           officialTitle: '',
-          correctDocIds: []
+          correctDocIds: [],
+          showScoreboard: false
         };
       }
       renderAdminTune();
