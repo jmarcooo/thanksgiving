@@ -1241,6 +1241,20 @@
                   <p class="font-body-md text-[13.5px] text-on-surface-variant">Tap <strong>Pop Out (10s)</strong> to open answers on guests’ phones.</p>
                 </div>
               </div>
+
+              <!-- Live Cumulative Scoreboard (Top 3 Fastest Correct: +3 / +2 / +1) -->
+              <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-3 flex flex-col gap-2 shadow-sm">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 text-primary">
+                    <span class="material-symbols-outlined text-[18px] text-[#b97517]">emoji_events</span>
+                    <span class="font-title-md text-[14px] font-bold">Live Scoreboard</span>
+                  </div>
+                  <span class="font-label-sm text-[10.5px] text-on-surface-variant">Top 3 fastest correct: +3 · +2 · +1 pts</span>
+                </div>
+                <div id="tune-admin-scoreboard-list" class="flex flex-col gap-1.5">
+                  <p class="font-body-md text-[12px] text-on-surface-variant text-center py-2">No points awarded yet. Mark correct answers with ✓ after revealing.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -5568,16 +5582,25 @@
       if (!btn) return;
       const docId = btn.getAttribute('data-tune-mark-correct');
       if (!docId) return;
+      const ansDoc = allTuneAnswers.find((a) => a._docId === docId);
       const nextSet = new Set(Array.isArray(tuneState.correctDocIds) ? tuneState.correctDocIds : []);
-      if (nextSet.has(docId)) nextSet.delete(docId);
-      else nextSet.add(docId);
+      const wasCorrect = Boolean(ansDoc?.correct) || nextSet.has(docId);
+      const isNowCorrect = !wasCorrect;
+      if (isNowCorrect) nextSet.add(docId);
+      else nextSet.delete(docId);
       const nextList = Array.from(nextSet);
       try {
-        await setDoc(TUNE_STATE_REF, {
-          type: 'tune_state',
-          correctDocIds: nextList,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        await Promise.all([
+          setDoc(doc(db, 'lucky_drops', docId), {
+            correct: isNowCorrect,
+            updatedAt: serverTimestamp()
+          }, { merge: true }),
+          setDoc(TUNE_STATE_REF, {
+            type: 'tune_state',
+            correctDocIds: nextList,
+            updatedAt: serverTimestamp()
+          }, { merge: true })
+        ]);
       } catch (err) {
         console.error('Toggle tune correct error:', err);
         showToast('Could not update correct mark');

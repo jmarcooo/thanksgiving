@@ -579,6 +579,255 @@
       100% { transform: translateY(105vh) rotate(640deg); opacity: 0; }
     }
 
+    /* Two-Column Broadcast Layout (Main Stage + Live Scoreboard) */
+    .tv-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: clamp(18px, 2.2vw, 30px);
+      align-items: start;
+    }
+
+    .tv-stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .tv-scoreboard-panel {
+      position: sticky;
+      top: 20px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 2px solid rgba(185, 117, 23, 0.34);
+      padding: clamp(18px, 2vw, 26px);
+      box-shadow: 0 14px 36px rgba(91, 0, 6, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tv-sb-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid rgba(91, 0, 6, 0.1);
+    }
+
+    .tv-sb-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tv-sb-title-row .material-symbols-outlined {
+      font-size: clamp(24px, 2.2vw, 32px);
+      color: var(--amber);
+      font-variation-settings: 'FILL' 1, 'wght' 600;
+    }
+
+    .tv-sb-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 2.1vw, 32px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .tv-sb-legend {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: clamp(12px, 1vw, 14.5px);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tv-sb-legend-chip {
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--surface-warm);
+      color: #8a5108;
+      border: 1px solid rgba(185, 117, 23, 0.3);
+      font-weight: 800;
+    }
+
+    .tv-sb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tv-sb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tv-sb-row.is-rank-1 {
+      background: linear-gradient(135deg, #fffcf2 0%, #fef0c7 100%);
+      border-color: rgba(185, 117, 23, 0.6);
+      box-shadow: 0 6px 18px rgba(185, 117, 23, 0.14);
+    }
+
+    .tv-sb-row.is-rank-2 {
+      background: linear-gradient(135deg, #fdfdfc 0%, #f1f3f6 100%);
+      border-color: rgba(100, 116, 139, 0.35);
+    }
+
+    .tv-sb-row.is-rank-3 {
+      background: linear-gradient(135deg, #fffbf7 0%, #f8e8dc 100%);
+      border-color: rgba(180, 83, 9, 0.35);
+    }
+
+    .tv-sb-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tv-sb-rank {
+      min-width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(15px, 1.3vw, 20px);
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .tv-sb-row.is-rank-1 .tv-sb-rank {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .tv-sb-row.is-rank-2 .tv-sb-rank {
+      background: #64748b;
+      color: #ffffff;
+    }
+
+    .tv-sb-row.is-rank-3 .tv-sb-rank {
+      background: #b45309;
+      color: #ffffff;
+    }
+
+    .tv-sb-player {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tv-sb-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .tv-sb-name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tv-sb-meta {
+      margin-top: 3px;
+      font-size: clamp(12px, 1vw, 14.5px);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .tv-sb-score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tv-sb-delta {
+      padding: 4px 9px;
+      border-radius: 9999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(21, 128, 61, 0.35);
+      font-size: clamp(12px, 1vw, 15px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      animation: tvFadeSlide 0.25s ease-out;
+    }
+
+    .tv-sb-pts {
+      min-width: 68px;
+      text-align: center;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tv-sb-row.is-rank-1 .tv-sb-pts {
+      background: linear-gradient(135deg, var(--accent), var(--amber));
+    }
+
+    .tv-sb-empty {
+      padding: 26px 14px;
+      text-align: center;
+      border-radius: 18px;
+      background: var(--bg);
+      border: 1.5px dashed rgba(91, 0, 6, 0.16);
+      color: var(--muted);
+      font-size: clamp(13.5px, 1.15vw, 16px);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .tv-pts-earned-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: clamp(12px, 1.05vw, 16px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1020px) {
+      .tv-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .tv-scoreboard-panel {
+        position: static;
+      }
+    }
+
     @media (max-width: 680px) {
       .tv-card {
         flex-direction: column;
@@ -617,52 +866,80 @@
       </div>
     </header>
 
-    <!-- Live 10s Timer Banner -->
-    <section id="tv-timer-banner" class="tv-stage-banner is-timer">
-      <div class="tv-timer-top">
-        <div class="tv-timer-label">
-          <span class="material-symbols-outlined">timer</span>
-          <span>Answer on your phones now!</span>
+    <div class="tv-main-grid">
+      <!-- Left Column: Current Song Stage & Fastest Answers -->
+      <div class="tv-stage-col">
+        <!-- Live 10s Timer Banner -->
+        <section id="tv-timer-banner" class="tv-stage-banner is-timer">
+          <div class="tv-timer-top">
+            <div class="tv-timer-label">
+              <span class="material-symbols-outlined">timer</span>
+              <span>Answer on your phones now!</span>
+            </div>
+            <div id="tv-timer-num" class="tv-timer-num">10s</div>
+          </div>
+          <div class="tv-timer-track">
+            <div id="tv-timer-bar" class="tv-timer-bar"></div>
+          </div>
+        </section>
+
+        <!-- Waiting for Reveal Banner -->
+        <section id="tv-waiting-banner" class="tv-stage-banner is-waiting">
+          <h2 class="tv-waiting-title">Time’s Up!</h2>
+          <p class="tv-waiting-sub">All answers are locked in — waiting for the host to reveal the song title &amp; answers.</p>
+        </section>
+
+        <!-- Official Song Title Reveal Banner -->
+        <section id="tv-reveal-banner" class="tv-stage-banner is-reveal">
+          <div class="tv-reveal-eyebrow">
+            <span class="material-symbols-outlined" style="font-size:18px;">library_music</span>
+            <span>Official Song Title</span>
+          </div>
+          <h2 id="tv-official-title" class="tv-reveal-song">Song Title</h2>
+        </section>
+
+        <!-- Leaderboard Header -->
+        <div class="tv-board-header">
+          <div class="tv-board-title-row">
+            <span class="tv-board-title">Fastest Answers</span>
+            <span id="tv-count-pill" class="tv-count-pill">0</span>
+          </div>
+          <span id="tv-board-caption" class="tv-board-caption">Sorted #1 fastest first</span>
         </div>
-        <div id="tv-timer-num" class="tv-timer-num">10s</div>
-      </div>
-      <div class="tv-timer-track">
-        <div id="tv-timer-bar" class="tv-timer-bar"></div>
-      </div>
-    </section>
 
-    <!-- Waiting for Reveal Banner -->
-    <section id="tv-waiting-banner" class="tv-stage-banner is-waiting">
-      <h2 class="tv-waiting-title">Time’s Up!</h2>
-      <p class="tv-waiting-sub">All answers are locked in — waiting for the host to reveal the song title &amp; answers.</p>
-    </section>
-
-    <!-- Official Song Title Reveal Banner -->
-    <section id="tv-reveal-banner" class="tv-stage-banner is-reveal">
-      <div class="tv-reveal-eyebrow">
-        <span class="material-symbols-outlined" style="font-size:18px;">library_music</span>
-        <span>Official Song Title</span>
+        <!-- Live Ranked Board -->
+        <main id="tv-answers-list" class="tv-answers-list">
+          <div class="tv-empty">
+            <span class="material-symbols-outlined">headphones</span>
+            <h3 class="tv-empty-title">Get Ready for Name That Tune!</h3>
+            <p class="tv-empty-sub">When the host pops out the 10-second answer box, player names and speed will appear here live.</p>
+          </div>
+        </main>
       </div>
-      <h2 id="tv-official-title" class="tv-reveal-song">Song Title</h2>
-    </section>
 
-    <!-- Leaderboard Header -->
-    <div class="tv-board-header">
-      <div class="tv-board-title-row">
-        <span class="tv-board-title">Fastest Answers</span>
-        <span id="tv-count-pill" class="tv-count-pill">0</span>
-      </div>
-      <span id="tv-board-caption" class="tv-board-caption">Sorted #1 fastest first</span>
+      <!-- Right Column: Cumulative Player Scoreboard -->
+      <aside class="tv-scoreboard-panel" aria-label="Player Scoreboard">
+        <div class="tv-sb-header">
+          <div>
+            <div class="tv-sb-title-row">
+              <span class="material-symbols-outlined">emoji_events</span>
+              <h2 class="tv-sb-title">Scoreboard</h2>
+            </div>
+            <div class="tv-sb-legend">
+              <span>Top 3 fastest correct:</span>
+              <span class="tv-sb-legend-chip">1st +3</span>
+              <span class="tv-sb-legend-chip">2nd +2</span>
+              <span class="tv-sb-legend-chip">3rd +1</span>
+            </div>
+          </div>
+        </div>
+        <div id="tv-scoreboard-list" class="tv-sb-list">
+          <div class="tv-sb-empty">
+            No points yet — the 3 fastest correct answers each song earn +3, +2, and +1 pts!
+          </div>
+        </div>
+      </aside>
     </div>
-
-    <!-- Live Ranked Board -->
-    <main id="tv-answers-list" class="tv-answers-list">
-      <div class="tv-empty">
-        <span class="material-symbols-outlined">headphones</span>
-        <h3 class="tv-empty-title">Get Ready for Name That Tune!</h3>
-        <p class="tv-empty-sub">When the host pops out the 10-second answer box, player names and speed will appear here live.</p>
-      </div>
-    </main>
   </div>
 
   <script type="module">
@@ -868,6 +1145,126 @@
       return true;
     }
 
+    const TUNE_POINTS_SCALE = [3, 2, 1];
+
+    function normalizePlayerId(ans) {
+      const key = String(ans?.guestKey || '').trim().toLowerCase();
+      if (key) return key;
+      const name = String(ans?.playerName || '').trim().toLowerCase();
+      const fam = String(ans?.playerFamily || '').trim().toLowerCase();
+      return `${name}__${fam}`;
+    }
+
+    function computeScoreboardData(isCurrentRevealed) {
+      const currentCorrectSet = new Set(Array.isArray(tuneState.correctDocIds) ? tuneState.correctDocIds : []);
+      const byRound = new Map();
+
+      allTuneAnswers.forEach((ans) => {
+        if (!ans || !ans.roundId || !String(ans.answer || '').trim()) return;
+        const isCurrentRound = ans.roundId === tuneState.roundId;
+        const isMarkedCorrect = Boolean(ans.correct) || (isCurrentRound && currentCorrectSet.has(ans._docId));
+        if (!isMarkedCorrect) return;
+        // Never leak points for the current round before answers are revealed
+        if (isCurrentRound && !isCurrentRevealed) return;
+        if (!byRound.has(ans.roundId)) byRound.set(ans.roundId, []);
+        byRound.get(ans.roundId).push(ans);
+      });
+
+      const players = new Map();
+      const currentRoundPointsByDocId = new Map();
+      const currentRoundPointsByPlayer = new Map();
+
+      byRound.forEach((roundList, roundId) => {
+        roundList.sort((a, b) => {
+          const ta = toTuneMs(a);
+          const tb = toTuneMs(b);
+          if (ta !== tb) return ta - tb;
+          return (Number(a.clientSubmittedAtMs) || 0) - (Number(b.clientSubmittedAtMs) || 0);
+        });
+
+        roundList.forEach((ans, idx) => {
+          const pts = TUNE_POINTS_SCALE[idx] || 0;
+          const pid = normalizePlayerId(ans);
+          const existing = players.get(pid) || {
+            playerId: pid,
+            playerName: String(ans.playerName || 'Guest').trim(),
+            playerFamily: String(ans.playerFamily || '').trim(),
+            totalPoints: 0,
+            correctCount: 0,
+            firstPlaceCount: 0
+          };
+          if (!existing.playerFamily && ans.playerFamily) {
+            existing.playerFamily = String(ans.playerFamily).trim();
+          }
+          existing.totalPoints += pts;
+          existing.correctCount += 1;
+          if (idx === 0) existing.firstPlaceCount += 1;
+          players.set(pid, existing);
+
+          if (roundId === tuneState.roundId && pts > 0) {
+            currentRoundPointsByDocId.set(ans._docId, pts);
+            currentRoundPointsByPlayer.set(pid, (currentRoundPointsByPlayer.get(pid) || 0) + pts);
+          }
+        });
+      });
+
+      const scoreboard = Array.from(players.values())
+        .filter((p) => p.totalPoints > 0 || p.correctCount > 0)
+        .sort((a, b) => {
+          if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+          if (b.firstPlaceCount !== a.firstPlaceCount) return b.firstPlaceCount - a.firstPlaceCount;
+          if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+          return a.playerName.localeCompare(b.playerName);
+        });
+
+      return { scoreboard, currentRoundPointsByDocId, currentRoundPointsByPlayer };
+    }
+
+    function renderScoreboard(scoreboard, currentRoundPointsByPlayer) {
+      const sbList = document.getElementById('tv-scoreboard-list');
+      if (!sbList) return;
+      if (!scoreboard.length) {
+        sbList.innerHTML = `
+          <div class="tv-sb-empty">
+            No points yet — the 3 fastest correct answers each song earn <strong>+3</strong>, <strong>+2</strong>, and <strong>+1 pts</strong>!
+          </div>
+        `;
+        return;
+      }
+
+      sbList.innerHTML = scoreboard.map((entry, idx) => {
+        const rank = idx + 1;
+        const rankClass = rank <= 3 ? `is-rank-${rank}` : '';
+        const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+        const swatchStyle = FAMILY_SWATCH[entry.playerFamily] || 'background:#e8e1d5;border:1.5px solid #cfc6b8;';
+        const roundDelta = currentRoundPointsByPlayer.get(entry.playerId) || 0;
+        const metaParts = [
+          entry.playerFamily ? `Team ${entry.playerFamily}` : '',
+          `${entry.correctCount} correct`,
+          entry.firstPlaceCount > 0 ? `${entry.firstPlaceCount}× #1 fastest` : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <div class="tv-sb-row ${rankClass}">
+            <div class="tv-sb-left">
+              <span class="tv-sb-rank">${medal}</span>
+              <div class="tv-sb-player">
+                <div class="tv-sb-name">
+                  <span class="tv-swatch" style="${swatchStyle}"></span>
+                  <span class="tv-sb-name-text">${escapeHtml(entry.playerName)}</span>
+                </div>
+                <div class="tv-sb-meta">${escapeHtml(metaParts)}</div>
+              </div>
+            </div>
+            <div class="tv-sb-score-wrap">
+              ${roundDelta > 0 ? `<span class="tv-sb-delta">+${roundDelta}</span>` : ''}
+              <span class="tv-sb-pts">${entry.totalPoints} ${entry.totalPoints === 1 ? 'pt' : 'pts'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderTv() {
       const headingEl = document.getElementById('tv-heading');
       const statusPill = document.getElementById('tv-status-pill');
@@ -883,6 +1280,13 @@
       const isRevealed = Boolean(tuneState.revealed && String(tuneState.officialTitle || '').trim());
       const correctSet = new Set(Array.isArray(tuneState.correctDocIds) ? tuneState.correctDocIds : []);
 
+      const {
+        scoreboard,
+        currentRoundPointsByDocId,
+        currentRoundPointsByPlayer
+      } = computeScoreboardData(isRevealed);
+      renderScoreboard(scoreboard, currentRoundPointsByPlayer);
+
       if (headingEl) headingEl.textContent = `Name That Tune · ${roundTitle}`;
       if (countPill) countPill.textContent = String(roundAnswers.length);
 
@@ -896,7 +1300,7 @@
           statusPill.className = 'tv-status-pill is-revealed';
           statusPill.textContent = '✓ Answers Revealed';
         }
-        if (boardCaption) boardCaption.textContent = 'All answers revealed · ranked #1 fastest first';
+        if (boardCaption) boardCaption.textContent = 'Top 3 fastest correct answers earn +3, +2 & +1 pts';
 
         const revealKey = `${tuneState.roundId}_${tuneState.officialTitle}`;
         if (lastCelebratedRevealKey !== revealKey) {
@@ -949,7 +1353,8 @@
       listEl.innerHTML = roundAnswers.map((ans, idx) => {
         const rank = idx + 1;
         const isFirst = rank === 1;
-        const isCorrect = isRevealed && correctSet.has(ans._docId);
+        const isCorrect = isRevealed && (Boolean(ans.correct) || correctSet.has(ans._docId));
+        const earnedPts = isCorrect ? (currentRoundPointsByDocId.get(ans._docId) || 0) : 0;
         const ms = toTuneMs(ans);
         const clockStr = formatClockTime(ms);
         const speedBaseMs = tuneState.startedAtServerMs || tuneState.startedAtMs;
@@ -961,11 +1366,16 @@
           isCorrect ? 'is-correct' : (isFirst ? 'is-first' : '')
         ].filter(Boolean).join(' ');
 
+        const pointsBadgeHtml = earnedPts > 0
+          ? `<span class="tv-pts-earned-badge">+${earnedPts} ${earnedPts === 1 ? 'PT' : 'PTS'}</span>`
+          : '';
+
         const bodyHtml = isRevealed
           ? `
             <div class="tv-primary-line">
               <span>${escapeHtml(ans.answer)}</span>
-              ${isCorrect ? `<span class="tv-correct-badge"><span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>Correct!</span>` : ''}
+              ${isCorrect ? `<span class="tv-correct-badge"><span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>Correct</span>` : ''}
+              ${pointsBadgeHtml}
             </div>
             <div class="tv-secondary-line">
               <span class="tv-swatch" style="${swatchStyle}"></span>
