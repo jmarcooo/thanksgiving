@@ -252,39 +252,170 @@
       100% { transform: translateY(105vh) rotate(680deg); opacity: 0; }
     }
 
-    /* Full-Screen TV Stage Mode for Roulette */
+    /* Full Attendee Card Reveal inside Roulette */
+    .roulette-tv-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .roulette-winner-card-wrap {
+      width: min(100%, 248px);
+      margin: 6px auto 4px;
+    }
+
+    .roulette-winner-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fbf8f0;
+      border: 1px solid rgba(128, 14, 19, 0.18);
+      box-shadow: 0 14px 36px rgba(74, 38, 23, 0.18);
+      container-type: inline-size;
+    }
+
+    .roulette-winner-card-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .roulette-winner-card-medallion {
+      position: absolute;
+      left: 50%;
+      top: 48.2%;
+      transform: translate(-50%, -50%);
+      width: 48.5%;
+      height: 34%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .roulette-winner-card-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .roulette-winner-card-monogram {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(24px, 18cqi, 52px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .roulette-winner-card-role {
+      margin-top: 4px;
+      font-size: clamp(8px, 4.4cqi, 13px);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    .roulette-winner-card-nameplate {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 74.2%;
+      height: 11.8%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .roulette-winner-card-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(13px, 7.6cqi, 24px);
+      font-weight: 700;
+      line-height: 1.08;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .roulette-winner-card-years {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(8px, 4.5cqi, 13px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+
+    /* Full-Screen TV Stage Mode for Roulette (Light Warm Cream Theme) */
     .roulette-stage-shell.is-tv-fullscreen {
       position: fixed;
       inset: 0;
       z-index: 80;
       border-radius: 0 !important;
       border: 0 !important;
-      background: #1f1211 !important;
-      color: #fbf9f5 !important;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) 16px !important;
+      background: #fbf9f5 !important;
+      color: #1b1c1a !important;
+      padding: max(16px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom)) 20px !important;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
       overflow-y: auto;
     }
     .roulette-stage-shell.is-tv-fullscreen .roulette-stage-inner {
       width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
+      max-width: 1040px;
+      margin: auto;
     }
     .roulette-stage-shell.is-tv-fullscreen .roulette-wheel-box {
-      width: min(86vw, 52vh, 420px);
+      width: min(84vw, 52vh, 420px);
     }
-    .roulette-stage-shell.is-tv-fullscreen .roulette-tv-invert {
-      color: #fbf9f5 !important;
+    .roulette-stage-shell.is-tv-fullscreen .roulette-winner-card-wrap {
+      width: min(74vw, 44vh, 330px);
     }
-    .roulette-stage-shell.is-tv-fullscreen .roulette-tv-muted {
-      color: rgba(251, 249, 245, 0.72) !important;
-    }
-    .roulette-stage-shell.is-tv-fullscreen .roulette-tv-card {
-      background: rgba(255, 250, 244, 0.1) !important;
-      border-color: rgba(255, 250, 244, 0.2) !important;
+    @media (min-width: 820px) {
+      .roulette-stage-shell.is-tv-fullscreen .roulette-tv-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: center;
+        gap: 28px;
+        padding-top: 8px;
+      }
+      .roulette-stage-shell.is-tv-fullscreen .roulette-tv-wheel-col {
+        order: 1;
+      }
+      .roulette-stage-shell.is-tv-fullscreen .roulette-tv-reveal-col {
+        order: 2;
+      }
+      .roulette-stage-shell.is-tv-fullscreen .roulette-wheel-box {
+        width: min(44vw, 62vh, 450px);
+      }
+      .roulette-stage-shell.is-tv-fullscreen .roulette-winner-card-wrap {
+        width: min(36vw, 56vh, 360px);
+      }
     }
   </style>
 </head>
@@ -741,45 +872,52 @@
                   </span>
                 </div>
 
-                <!-- Latest Drawn Winner Stage Reveal -->
-                <div id="roulette-reveal-box" class="roulette-tv-card rounded-2xl bg-surface-container-lowest border border-outline-variant/50 px-4 py-3 text-center flex flex-col items-center gap-1 shadow-sm">
-                  <span id="roulette-reveal-eyebrow" class="font-label-sm text-[10px] uppercase tracking-[0.14em] text-primary-container font-bold">
-                    Ready to Draw
-                  </span>
-                  <div id="roulette-reveal-name" class="font-headline-md text-[26px] sm:text-[30px] text-primary roulette-tv-invert font-serif leading-tight break-words">
-                    Spin the Wheel!
+                <div class="roulette-tv-layout">
+                  <!-- Latest Drawn Winner Stage Reveal (Full Attendee Card) -->
+                  <div class="roulette-tv-reveal-col">
+                    <div id="roulette-reveal-box" class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 px-4 py-3 text-center flex flex-col items-center gap-1.5 shadow-sm">
+                      <span id="roulette-reveal-eyebrow" class="font-label-sm text-[10px] uppercase tracking-[0.14em] text-primary-container font-bold">
+                        Ready to Draw
+                      </span>
+                      <div id="roulette-winner-card-slot" class="roulette-winner-card-wrap hidden"></div>
+                      <div id="roulette-reveal-name" class="font-headline-md text-[26px] sm:text-[30px] text-primary font-serif leading-tight break-words">
+                        Spin the Wheel!
+                      </div>
+                      <div id="roulette-reveal-meta" class="font-label-sm text-[11.5px] text-on-surface-variant flex items-center justify-center gap-1.5 flex-wrap">
+                        Drawn names are automatically removed from the pool
+                      </div>
+                    </div>
                   </div>
-                  <div id="roulette-reveal-meta" class="font-label-sm text-[11.5px] text-on-surface-variant roulette-tv-muted flex items-center justify-center gap-1.5 flex-wrap">
-                    Drawn names are automatically removed from the pool
-                  </div>
-                </div>
 
-                <!-- Spinning Canvas Roulette Wheel -->
-                <div class="py-2">
-                  <div class="roulette-wheel-box">
-                    <div id="roulette-pointer" class="roulette-pointer" aria-hidden="true"></div>
-                    <canvas id="bingo-roulette-canvas" class="w-full h-full block"></canvas>
-                    <button type="button" id="roulette-center-spin-btn" class="roulette-center-btn" aria-label="Spin roulette wheel">
-                      Spin
-                    </button>
-                  </div>
-                </div>
+                  <!-- Spinning Canvas Roulette Wheel + Controls -->
+                  <div class="roulette-tv-wheel-col flex flex-col gap-3">
+                    <div class="py-1">
+                      <div class="roulette-wheel-box">
+                        <div id="roulette-pointer" class="roulette-pointer" aria-hidden="true"></div>
+                        <canvas id="bingo-roulette-canvas" class="w-full h-full block"></canvas>
+                        <button type="button" id="roulette-center-spin-btn" class="roulette-center-btn" aria-label="Spin roulette wheel">
+                          Spin
+                        </button>
+                      </div>
+                    </div>
 
-                <!-- Primary Spin & Undo/Reset Controls -->
-                <div class="flex flex-col gap-2">
-                  <button type="button" id="roulette-spin-btn" class="w-full py-3 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[14.5px] shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                    <span class="material-symbols-outlined text-[20px]">play_circle</span>
-                    <span id="roulette-spin-label">Spin Roulette</span>
-                  </button>
-                  <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="roulette-undo-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
-                      <span class="material-symbols-outlined text-[16px]">undo</span>
-                      <span>Undo Last</span>
-                    </button>
-                    <button type="button" id="roulette-reset-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
-                      <span class="material-symbols-outlined text-[16px]">restart_alt</span>
-                      <span>Reset Draw</span>
-                    </button>
+                    <!-- Primary Spin & Undo/Reset Controls -->
+                    <div class="flex flex-col gap-2">
+                      <button type="button" id="roulette-spin-btn" class="w-full py-3 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[14.5px] shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-outlined text-[20px]">play_circle</span>
+                        <span id="roulette-spin-label">Spin Roulette</span>
+                      </button>
+                      <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="roulette-undo-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                          <span class="material-symbols-outlined text-[16px]">undo</span>
+                          <span>Undo Last</span>
+                        </button>
+                        <button type="button" id="roulette-reset-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                          <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                          <span>Reset Draw</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2855,6 +2993,9 @@
       });
       adminAttendeeProfiles = nextMap;
       renderAdminAttendees();
+      if (typeof renderBingoRoulette === 'function' && !rouletteSpinning) {
+        renderBingoRoulette();
+      }
     }, () => {});
 
     // ---------- Single-Use Invite-Only RSVP Manager ----------
@@ -3817,6 +3958,77 @@
       ctx.restore();
     }
 
+    const ROULETTE_TEAM_CARD_FRAMES = {
+      'Wally & Joji': './cards/hd/wally-joji.jpg',
+      'James & Hazel': './cards/hd/james-hazel.jpg',
+      'Jamie': './cards/hd/jamie.jpg',
+      'Marco & Chai': './cards/hd/marco-chai.jpg',
+      'Jeanne': './cards/hd/jeanne.jpg',
+      'Jan Marie': './cards/hd/jan-marie.jpg',
+      'Joanna & Ced': './cards/hd/joanna-ced.jpg',
+      'Janis': './cards/hd/janis.jpg'
+    };
+
+    const ROULETTE_TEAM_THEMES = {
+      'Wally & Joji': '#7d151b',
+      'James & Hazel': '#1d468c',
+      'Jamie': '#a31621',
+      'Marco & Chai': '#555d66',
+      'Jeanne': '#642b8e',
+      'Jan Marie': '#c7326e',
+      'Joanna & Ced': '#1e1d1c',
+      'Janis': '#147441'
+    };
+
+    function renderRouletteWinnerCardHtml(winner) {
+      const fam = String(winner?.familyMember || '').trim();
+      const frameSrc = ROULETTE_TEAM_CARD_FRAMES[fam] || './cards/hd/wally-joji.jpg';
+      const accentColor = ROULETTE_TEAM_THEMES[fam] || '#5b0006';
+      const profile = adminAttendeeProfiles[winner?.guestKey] || {};
+      const isFamily = DEFAULT_FAMILY_GUESTS.some(
+        (f) => makeGuestKey(f.name, f.familyMember) === winner?.guestKey
+      );
+      const rawName = String(profile.displayName || winner?.name || 'Guest').trim();
+      const cardName = isFamily ? rawName : (rawName.split(/\s+/)[0] || rawName);
+      const years = Number(profile.yearsAttended) || (isFamily ? 5 : 1);
+      const yearsLabel = formatYearsAttended(years);
+      const photoSrc = String(profile.photoDataUrl || profile.photoUrl || '').trim();
+      const roleLabel = isFamily ? 'Odoño Family' : 'Guest';
+
+      const medallionHtml = photoSrc
+        ? `
+          <img
+            src="${escapeHtml(photoSrc)}"
+            alt="${escapeHtml(rawName)}"
+            class="roulette-winner-card-photo"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+          />
+          <div style="display:none;flex-direction:column;align-items:center;justify-content:center;color:${accentColor}">
+            <span class="roulette-winner-card-monogram">${escapeHtml(getInitials(rawName))}</span>
+            <span class="roulette-winner-card-role">${escapeHtml(roleLabel)}</span>
+          </div>
+        `
+        : `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:${accentColor}">
+            <span class="roulette-winner-card-monogram">${escapeHtml(getInitials(rawName))}</span>
+            <span class="roulette-winner-card-role">${escapeHtml(roleLabel)}</span>
+          </div>
+        `;
+
+      return `
+        <div class="roulette-winner-card">
+          <img src="${escapeHtml(frameSrc)}" alt="${escapeHtml(fam || 'Thanksgiving 2026')} Card" class="roulette-winner-card-frame" />
+          <div class="roulette-winner-card-medallion">
+            ${medallionHtml}
+          </div>
+          <div class="roulette-winner-card-nameplate">
+            <div class="roulette-winner-card-name" style="color:${accentColor}">${escapeHtml(cardName)}</div>
+            <div class="roulette-winner-card-years" style="color:${accentColor}">${escapeHtml(yearsLabel)}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderBingoRoulette() {
       const remaining = getRouletteRemainingPool();
       const drawnCount = rouletteDrawn.length;
@@ -3864,9 +4076,10 @@
       if (undoBtn) undoBtn.disabled = rouletteSpinning || drawnCount === 0;
       if (resetBtn) resetBtn.disabled = rouletteSpinning || (drawnCount === 0 && rouletteExcludedKeys.size === 0);
 
-      // Update Reveal Box with latest called winner (when not spinning)
+      // Update Reveal Box with latest called winner's FULL illustrated attendee card (when not spinning)
       if (!rouletteSpinning) {
         const eyebrowEl = document.getElementById('roulette-reveal-eyebrow');
+        const cardSlotEl = document.getElementById('roulette-winner-card-slot');
         const nameEl = document.getElementById('roulette-reveal-name');
         const metaEl = document.getElementById('roulette-reveal-meta');
         const latest = rouletteDrawn[rouletteDrawn.length - 1];
@@ -3874,6 +4087,10 @@
           const swatchClass = FAMILY_COLORS[latest.familyMember]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
           const liveCardCount = getRouletteCardCountsMap().get(latest.guestKey) ?? latest.cardCount ?? 0;
           if (eyebrowEl) eyebrowEl.textContent = `Draw #${drawnCount} · Called & Removed`;
+          if (cardSlotEl) {
+            cardSlotEl.innerHTML = renderRouletteWinnerCardHtml(latest);
+            cardSlotEl.classList.remove('hidden');
+          }
           if (nameEl) nameEl.textContent = latest.name;
           if (metaEl) {
             metaEl.innerHTML = `
@@ -3883,6 +4100,10 @@
           }
         } else {
           if (eyebrowEl) eyebrowEl.textContent = 'Ready to Draw';
+          if (cardSlotEl) {
+            cardSlotEl.innerHTML = '';
+            cardSlotEl.classList.add('hidden');
+          }
           if (nameEl) nameEl.textContent = remaining.length > 0 ? 'Spin the Wheel!' : 'Waiting for Cards';
           if (metaEl) {
             metaEl.textContent = remaining.length > 0
@@ -3998,8 +4219,10 @@
 
       const pointerEl = document.getElementById('roulette-pointer');
       const eyebrowEl = document.getElementById('roulette-reveal-eyebrow');
+      const cardSlotEl = document.getElementById('roulette-winner-card-slot');
       const nameEl = document.getElementById('roulette-reveal-name');
       const metaEl = document.getElementById('roulette-reveal-meta');
+      if (cardSlotEl) cardSlotEl.classList.add('hidden');
       if (eyebrowEl) eyebrowEl.textContent = `Spinning Draw #${rouletteDrawn.length + 1}...`;
       if (metaEl) metaEl.textContent = 'Selecting a random name from the pool...';
 
