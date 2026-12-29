@@ -25,6 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -329,6 +330,18 @@
           </div>
         </div>
 
+        <!-- Excel Export Quick Bar (Attendees & Potluck) -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="admin-export-attendees-btn" class="py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-primary font-label-lg text-[12px] shadow-sm transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-secondary">table_view</span>
+            <span id="admin-export-attendees-label" class="truncate">Export Attendees (.xlsx)</span>
+          </button>
+          <button type="button" id="admin-export-potluck-btn" class="py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-primary font-label-lg text-[12px] shadow-sm transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-primary-container">restaurant</span>
+            <span id="admin-export-potluck-label" class="truncate">Export Potluck (.xlsx)</span>
+          </button>
+        </div>
+
         <!-- Mode Tabs: Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards vs Human Bingo (Invites tab kept & hidden) -->
         <div class="grid grid-cols-5 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
           <button type="button" data-games-tab="list" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[11px] sm:text-[11.5px] shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
@@ -580,7 +593,13 @@
                 <span class="font-title-md text-[16px] font-semibold text-primary">Attendee Cards</span>
                 <span id="admin-attendees-count" class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px]">0</span>
               </div>
-              <span id="admin-attendees-photos-stat" class="inline-flex items-center px-2.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider">0 photos set</span>
+              <div class="flex items-center gap-1.5">
+                <span id="admin-attendees-photos-stat" class="inline-flex items-center px-2.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider">0 photos set</span>
+                <button type="button" id="admin-attendees-panel-export-btn" title="Export attendees list to Excel (.xlsx)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[10.5px] transition-colors">
+                  <span class="material-symbols-outlined text-[14px]">download</span>
+                  <span>Excel</span>
+                </button>
+              </div>
             </div>
             <p class="font-body-md text-[12px] text-on-surface-variant leading-relaxed">
               Upload center circular portrait photos, set <strong>Years Attended (1–5)</strong>, or edit display names for every Odoño Family member &amp; attending RSVP guest. Changes sync live to <code>main.html</code>.
@@ -2821,6 +2840,9 @@
       if (typeof renderBingoRoulette === 'function' && !rouletteSpinning) {
         renderBingoRoulette();
       }
+      if (typeof updateAdminExportLabels === 'function') {
+        updateAdminExportLabels();
+      }
     }, () => {});
 
     onSnapshot(ATTENDEE_PROFILES_QUERY, (snap) => {
@@ -4159,6 +4181,312 @@
       }
     });
 
+    // =========================================================================
+    // EXCEL (.XLSX) EXPORTS — ATTENDEES & POTLUCK
+    // =========================================================================
+    let adminPotluckItems = [];
+    let adminPotluckLoaded = false;
+
+    function normalizePotluckCategoryForExport(raw) {
+      const cleaned = String(raw || '').trim();
+      const lower = cleaned.toLowerCase();
+      if (!lower) return 'Mains';
+      if (lower === 'mains' || lower === 'main' || lower === 'main dish' || lower === 'main dishes' || lower.startsWith('main')) return 'Mains';
+      if (lower === 'sides' || lower === 'side' || lower === 'side dish' || lower === 'side dishes' || lower.startsWith('side') || lower.includes('salad') || lower.includes('appetizer') || lower.includes('starter')) return 'Sides';
+      if (lower === 'desserts' || lower === 'dessert' || lower.includes('sweet')) return 'Desserts';
+      if (lower.includes('drink') || lower.includes('booze') || lower.includes('beverage')) return 'Drinks / Booze';
+      return cleaned;
+    }
+
+    function formatExportTimestamp(ts) {
+      if (!ts) return '';
+      try {
+        const d = typeof ts.toDate === 'function'
+          ? ts.toDate()
+          : (typeof ts.seconds === 'number' ? new Date(ts.seconds * 1000) : new Date(ts));
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function getExportDateStamp() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function autoFitWorksheetCols(rows, headers) {
+      return headers.map((h) => {
+        let maxLen = String(h).length;
+        rows.forEach((row) => {
+          const val = String(row[h] ?? '');
+          if (val.length > maxLen) maxLen = val.length;
+        });
+        return { wch: Math.min(Math.max(maxLen + 3, 10), 48) };
+      });
+    }
+
+    function buildSheetFromObjects(rows, headers) {
+      const ws = window.XLSX.utils.json_to_sheet(rows, { header: headers });
+      ws['!cols'] = autoFitWorksheetCols(rows, headers);
+      return ws;
+    }
+
+    function updateAdminExportLabels() {
+      const attLabel = document.getElementById('admin-export-attendees-label');
+      const potLabel = document.getElementById('admin-export-potluck-label');
+      if (attLabel) {
+        const count = getAdminCombinedAttendees().length;
+        attLabel.textContent = count > 0 ? `Attendees (${count}) .xlsx` : 'Export Attendees (.xlsx)';
+      }
+      if (potLabel) {
+        potLabel.textContent = adminPotluckLoaded
+          ? `Potluck (${adminPotluckItems.length}) .xlsx`
+          : 'Export Potluck (.xlsx)';
+      }
+    }
+
+    function findAttendeePotluckDishes(guest, rsvp) {
+      const dishes = [];
+      const seen = new Set();
+      const addDish = (dishName, cat) => {
+        const clean = String(dishName || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        dishes.push(cat ? `${clean} (${cat})` : clean);
+      };
+
+      if (rsvp && rsvp.dish) {
+        addDish(rsvp.dish, rsvp.dishCategory ? normalizePotluckCategoryForExport(rsvp.dishCategory) : '');
+      }
+
+      const ownRsvpPotluckId = rsvp?.id ? `rsvp_${rsvp.id}` : '';
+      const gNameLower = String(guest.name || '').trim().toLowerCase();
+      const profile = adminAttendeeProfiles[guest.guestKey] || {};
+      const displayLower = String(profile.displayName || '').trim().toLowerCase();
+
+      adminPotluckItems.forEach((item) => {
+        if (!item?.dish) return;
+        if (ownRsvpPotluckId && item.id === ownRsvpPotluckId) {
+          addDish(item.dish, normalizePotluckCategoryForExport(item.category));
+          return;
+        }
+        if (String(item.id || '').startsWith('rsvp_')) return;
+
+        const rawGuest = String(item.guest || '').trim();
+        const guestBeforeSlash = rawGuest.split('/')[0].trim();
+        const potluckName = String(item.guestName || guestBeforeSlash).trim().toLowerCase();
+        if (!potluckName) return;
+
+        const exactMatch = potluckName === gNameLower || (displayLower && potluckName === displayLower);
+        const familyFirstNameMatch = Boolean(guest.isFamily) && !gNameLower.includes(' ') && potluckName.startsWith(`${gNameLower} `);
+        if (exactMatch || familyFirstNameMatch) {
+          addDish(item.dish, normalizePotluckCategoryForExport(item.category));
+        }
+      });
+
+      return dishes.join('; ');
+    }
+
+    function exportAttendeesExcel() {
+      if (!window.XLSX) {
+        showToast('Excel library is still loading — please try again in a moment.');
+        return;
+      }
+
+      const familyRank = (fam) => {
+        const idx = FAMILY_MEMBERS.indexOf(fam);
+        return idx === -1 ? FAMILY_MEMBERS.length : idx;
+      };
+
+      const rsvpByKey = new Map();
+      adminRsvps
+        .filter((r) => r.attending !== false && r.status !== 'declined')
+        .forEach((r) => {
+          const key = makeGuestKey(r.name || 'Guest', r.familyMember || 'Guest');
+          if (!rsvpByKey.has(key)) rsvpByKey.set(key, r);
+        });
+
+      const attendees = getAdminCombinedAttendees().sort((a, b) => {
+        const fa = familyRank(a.familyMember);
+        const fb = familyRank(b.familyMember);
+        if (fa !== fb) return fa - fb;
+        if (a.isFamily !== b.isFamily) return a.isFamily ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+
+      const attendeeHeaders = [
+        '#',
+        'Name',
+        'Display Name',
+        'Team / Family Circle',
+        'Role',
+        'Years Attended',
+        'Bringing to Potluck',
+        'Dietary Notes',
+        'Message',
+        'Photo Set',
+        'RSVP Time'
+      ];
+
+      const attendeeRows = attendees.map((g, idx) => {
+        const profile = adminAttendeeProfiles[g.guestKey] || {};
+        const rsvp = rsvpByKey.get(g.guestKey) || null;
+        const years = Number(profile.yearsAttended) || (g.isFamily ? 5 : 1);
+        const hasPhoto = Boolean(profile.photoDataUrl || profile.photoUrl);
+        return {
+          '#': idx + 1,
+          'Name': g.name,
+          'Display Name': String(profile.displayName || '').trim() || g.name,
+          'Team / Family Circle': g.familyMember || 'Guest',
+          'Role': g.isFamily ? 'Odoño Family' : 'Guest',
+          'Years Attended': years,
+          'Bringing to Potluck': findAttendeePotluckDishes(g, rsvp),
+          'Dietary Notes': String(rsvp?.dietary || '').trim(),
+          'Message': String(rsvp?.message || '').trim(),
+          'Photo Set': hasPhoto ? 'Yes' : 'No',
+          'RSVP Time': rsvp ? formatExportTimestamp(rsvp.createdAt || rsvp.updatedAt) : (g.isFamily ? 'Family Roster' : '')
+        };
+      });
+
+      // Sheet 2: Team Summary
+      const teamCounts = new Map();
+      FAMILY_MEMBERS.forEach((fam) => teamCounts.set(fam, { family: 0, guests: 0 }));
+      attendees.forEach((g) => {
+        const fam = g.familyMember || 'Guest';
+        if (!teamCounts.has(fam)) teamCounts.set(fam, { family: 0, guests: 0 });
+        const bucket = teamCounts.get(fam);
+        if (g.isFamily) bucket.family += 1;
+        else bucket.guests += 1;
+      });
+
+      const summaryHeaders = ['Team / Family Circle', 'Family Members', 'Guests', 'Total Attending'];
+      const summaryRows = [...teamCounts.entries()].map(([team, c]) => ({
+        'Team / Family Circle': team,
+        'Family Members': c.family,
+        'Guests': c.guests,
+        'Total Attending': c.family + c.guests
+      }));
+      const totalFamily = attendees.filter((g) => g.isFamily).length;
+      const totalGuests = attendees.length - totalFamily;
+      summaryRows.push({
+        'Team / Family Circle': 'GRAND TOTAL',
+        'Family Members': totalFamily,
+        'Guests': totalGuests,
+        'Total Attending': attendees.length
+      });
+
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, buildSheetFromObjects(attendeeRows, attendeeHeaders), 'Attendees');
+      window.XLSX.utils.book_append_sheet(wb, buildSheetFromObjects(summaryRows, summaryHeaders), 'Team Summary');
+
+      // Optional Sheet 3: Declined RSVPs (only if any exist)
+      const declinedRsvps = adminRsvps.filter((r) => r.attending === false || r.status === 'declined');
+      if (declinedRsvps.length > 0) {
+        const decHeaders = ['#', 'Name', 'Team / Family Circle', 'Message', 'Updated Time'];
+        const decRows = declinedRsvps.map((r, idx) => ({
+          '#': idx + 1,
+          'Name': String(r.name || 'Guest').trim(),
+          'Team / Family Circle': String(r.familyMember || '').trim(),
+          'Message': String(r.message || '').trim(),
+          'Updated Time': formatExportTimestamp(r.updatedAt || r.createdAt)
+        }));
+        window.XLSX.utils.book_append_sheet(wb, buildSheetFromObjects(decRows, decHeaders), 'Declined');
+      }
+
+      const filename = `Thanksgiving-2026-Attendees-${getExportDateStamp()}.xlsx`;
+      window.XLSX.writeFile(wb, filename);
+      showToast(`Exported ${attendees.length} attendees to ${filename}`);
+    }
+
+    function exportPotluckExcel() {
+      if (!window.XLSX) {
+        showToast('Excel library is still loading — please try again in a moment.');
+        return;
+      }
+
+      const catOrder = ['Mains', 'Sides', 'Desserts', 'Drinks / Booze'];
+      const catRank = (cat) => {
+        const idx = catOrder.indexOf(cat);
+        return idx === -1 ? catOrder.length : idx;
+      };
+
+      const sorted = [...adminPotluckItems]
+        .map((item) => {
+          const category = normalizePotluckCategoryForExport(item.category);
+          const rawGuest = String(item.guest || '').trim();
+          const parts = rawGuest.split('/').map((s) => s.trim());
+          const broughtBy = String(item.guestName || parts[0] || rawGuest || 'Guest').trim();
+          const teamRaw = String(item.team || parts[1] || '').trim().replace(/^Team\s+/i, '');
+          return {
+            category,
+            dish: String(item.dish || 'Untitled Dish').trim(),
+            broughtBy,
+            team: teamRaw || 'Guest',
+            notes: String(item.notes || '').trim(),
+            addedTime: formatExportTimestamp(item.createdAt || item.updatedAt)
+          };
+        })
+        .sort((a, b) => {
+          const ca = catRank(a.category);
+          const cb = catRank(b.category);
+          if (ca !== cb) return ca - cb;
+          return a.dish.localeCompare(b.dish);
+        });
+
+      const menuHeaders = ['#', 'Category', 'Dish Name', 'Brought By', 'Team / Family Circle', 'Notes', 'Added Time'];
+      const menuRows = sorted.map((item, idx) => ({
+        '#': idx + 1,
+        'Category': item.category,
+        'Dish Name': item.dish,
+        'Brought By': item.broughtBy,
+        'Team / Family Circle': item.team,
+        'Notes': item.notes,
+        'Added Time': item.addedTime
+      }));
+
+      // Sheet 2: Category Summary
+      const catMap = new Map();
+      catOrder.forEach((c) => catMap.set(c, 0));
+      sorted.forEach((item) => {
+        catMap.set(item.category, (catMap.get(item.category) || 0) + 1);
+      });
+      const sumHeaders = ['Category', 'Dish Count'];
+      const sumRows = [...catMap.entries()].map(([cat, count]) => ({
+        'Category': cat,
+        'Dish Count': count
+      }));
+      sumRows.push({ 'Category': 'TOTAL DISHES', 'Dish Count': sorted.length });
+
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, buildSheetFromObjects(menuRows, menuHeaders), 'Potluck Menu');
+      window.XLSX.utils.book_append_sheet(wb, buildSheetFromObjects(sumRows, sumHeaders), 'Category Summary');
+
+      const filename = `Thanksgiving-2026-Potluck-${getExportDateStamp()}.xlsx`;
+      window.XLSX.writeFile(wb, filename);
+      showToast(`Exported ${sorted.length} potluck dish${sorted.length === 1 ? '' : 'es'} to ${filename}`);
+    }
+
+    document.getElementById('admin-export-attendees-btn')?.addEventListener('click', exportAttendeesExcel);
+    document.getElementById('admin-attendees-panel-export-btn')?.addEventListener('click', exportAttendeesExcel);
+    document.getElementById('admin-export-potluck-btn')?.addEventListener('click', exportPotluckExcel);
+
+    onSnapshot(collection(db, 'potluck'), (snap) => {
+      adminPotluckItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      adminPotluckLoaded = true;
+      updateAdminExportLabels();
+    }, (err) => {
+      console.error('Admin Potluck listener error:', err);
+      adminPotluckLoaded = true;
+      updateAdminExportLabels();
+    });
+
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
       document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
@@ -4172,6 +4500,7 @@
     renderAdminInvites();
     renderAdminBingoStats();
     renderBingoRoulette();
+    updateAdminExportLabels();
     renderTestUsersToggle();
     renderAdminGames();
   </script>
