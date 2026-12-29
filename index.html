@@ -5184,6 +5184,48 @@
     </div>
   </div>
 
+  <!-- Name That Tune Live Answer Pop-Out Modal -->
+  <div id="tune-answer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tune-modal-title">
+    <div class="drop-card" style="text-align:left;max-width:420px;padding:24px 22px 20px">
+      <button type="button" id="close-tune-modal-btn" class="drop-close-btn" aria-label="Close Name That Tune popup">
+        <span class="material-symbols-outlined" style="font-size:20px">close</span>
+      </button>
+
+      <div style="text-align:center;margin-bottom:14px">
+        <div class="drop-gift-badge" style="margin:0 auto 10px">
+          <span class="material-symbols-outlined" style="font-size:32px">music_note</span>
+        </div>
+        <p class="section-eyebrow" style="color:var(--primary-accent);margin:0 0 4px">Name That Tune · Live</p>
+        <h2 id="tune-modal-title" style="font-family:var(--font-serif);font-size:24px;font-weight:700;color:var(--primary);margin:0;line-height:1.15">Song #1</h2>
+        <p id="tune-modal-player-tag" style="font-size:12.5px;color:var(--ink-muted);margin:6px 0 0">Fastest correct answer wins!</p>
+      </div>
+
+      <form id="tune-answer-form" style="display:flex;flex-direction:column;gap:10px">
+        <div id="tune-guest-name-wrap" style="display:none">
+          <label for="tune-guest-name-input" style="display:block;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:4px">Your Name</label>
+          <input id="tune-guest-name-input" type="text" maxlength="50" autocomplete="name" placeholder="Enter your name..." style="width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--border-strong);background:var(--surface-lowest);font:inherit;font-size:14.5px;color:var(--ink);outline:none" />
+        </div>
+        <div>
+          <label for="tune-answer-input" style="display:block;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:4px">Your Answer (Song Title / Artist)</label>
+          <input id="tune-answer-input" type="text" maxlength="120" required autocomplete="off" placeholder="Type the song title fast..." style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--primary-accent);background:var(--surface-lowest);font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);outline:none" />
+        </div>
+        <button type="submit" id="tune-submit-btn" class="drop-claim-cta" style="margin-top:4px;min-height:48px;font-size:15px">
+          <span class="material-symbols-outlined" style="font-size:20px">send</span>
+          <span id="tune-submit-label">Submit Answer</span>
+        </button>
+      </form>
+
+      <div id="tune-submitted-state" style="display:none;text-align:center;padding:8px 0 2px">
+        <div style="background:rgba(21,128,61,0.1);border:1.5px solid rgba(21,128,61,0.35);border-radius:14px;padding:14px 12px;margin-bottom:12px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#15803d;margin-bottom:4px">Answer Sent!</div>
+          <div id="tune-submitted-answer" style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--primary);line-height:1.2;word-break:break-word"></div>
+          <div id="tune-submitted-time" style="font-size:12px;font-weight:600;color:var(--ink-muted);margin-top:6px"></div>
+        </div>
+        <button type="button" id="tune-done-btn" class="btn btn-secondary" style="width:100%">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Background Upload Pill -->
   <div id="upload-queue-pill" class="upload-pill" role="status" aria-live="polite">
     <div id="upload-pill-thumb" class="upload-pill-thumb">
@@ -10403,6 +10445,187 @@
       },
       (err) => {
         console.error('Lucky drop listener error:', err);
+      }
+    );
+
+    // ---------- Name That Tune Live Answer Pop-Out ----------
+    const TUNE_STATE_REF = doc(db, 'lucky_drops', 'tune_current');
+    let liveTuneState = null;
+    let dismissedTuneRoundId = '';
+    let tuneSubmitting = false;
+
+    function getSubmittedTuneKey(roundId) {
+      return `tg2026_tune_ans_${roundId}`;
+    }
+
+    function readSubmittedTuneRecord(roundId) {
+      if (!roundId) return null;
+      try {
+        const raw = sessionStorage.getItem(getSubmittedTuneKey(roundId));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveSubmittedTuneRecord(roundId, rec) {
+      if (!roundId) return;
+      try {
+        sessionStorage.setItem(getSubmittedTuneKey(roundId), JSON.stringify(rec));
+      } catch (_) {}
+    }
+
+    function closeTuneAnswerModal() {
+      if (liveTuneState?.roundId) {
+        dismissedTuneRoundId = liveTuneState.roundId;
+      }
+      document.getElementById('tune-answer-modal')?.classList.remove('is-open');
+    }
+
+    function renderTuneAnswerModal(state) {
+      const modal = document.getElementById('tune-answer-modal');
+      const titleEl = document.getElementById('tune-modal-title');
+      const playerTagEl = document.getElementById('tune-modal-player-tag');
+      const formEl = document.getElementById('tune-answer-form');
+      const nameWrap = document.getElementById('tune-guest-name-wrap');
+      const nameInput = document.getElementById('tune-guest-name-input');
+      const answerInput = document.getElementById('tune-answer-input');
+      const submittedBox = document.getElementById('tune-submitted-state');
+      const submittedAnsEl = document.getElementById('tune-submitted-answer');
+      const submittedTimeEl = document.getElementById('tune-submitted-time');
+      if (!modal) return;
+
+      if (!state || !state.active || !state.roundId) {
+        modal.classList.remove('is-open');
+        return;
+      }
+
+      const prevRoundId = modal.getAttribute('data-round-id') || '';
+      const isNewRound = prevRoundId !== state.roundId;
+      if (isNewRound) {
+        modal.setAttribute('data-round-id', state.roundId);
+        if (dismissedTuneRoundId !== state.roundId) {
+          dismissedTuneRoundId = '';
+        }
+        if (answerInput) answerInput.value = '';
+      }
+
+      if (dismissedTuneRoundId === state.roundId) {
+        modal.classList.remove('is-open');
+        return;
+      }
+
+      if (titleEl) {
+        titleEl.textContent = String(state.promptLabel || `Song #${state.roundNumber || 1}`).trim();
+      }
+
+      const profile = typeof loadGuestProfile === 'function' ? loadGuestProfile() : null;
+      if (profile && profile.name) {
+        if (nameWrap) nameWrap.style.display = 'none';
+        if (playerTagEl) {
+          playerTagEl.textContent = `Answering as ${profile.name}${profile.family ? ` (Team ${profile.family})` : ''}`;
+        }
+      } else {
+        if (nameWrap) nameWrap.style.display = 'block';
+        if (playerTagEl) playerTagEl.textContent = 'Enter your name and song guess fast!';
+      }
+
+      const submitted = readSubmittedTuneRecord(state.roundId);
+      if (submitted) {
+        if (formEl) formEl.style.display = 'none';
+        if (submittedBox) submittedBox.style.display = 'block';
+        if (submittedAnsEl) submittedAnsEl.textContent = submitted.answer || '';
+        if (submittedTimeEl) submittedTimeEl.textContent = submitted.timeLabel ? `Submitted at ${submitted.timeLabel}` : 'Submitted!';
+      } else {
+        if (formEl) formEl.style.display = 'flex';
+        if (submittedBox) submittedBox.style.display = 'none';
+      }
+
+      const wasOpen = modal.classList.contains('is-open');
+      modal.classList.add('is-open');
+      if (!wasOpen && !submitted) {
+        setTimeout(() => {
+          if (profile && profile.name) answerInput?.focus();
+          else nameInput?.focus();
+        }, 90);
+      }
+    }
+
+    document.getElementById('close-tune-modal-btn')?.addEventListener('click', closeTuneAnswerModal);
+    document.getElementById('tune-done-btn')?.addEventListener('click', closeTuneAnswerModal);
+
+    document.getElementById('tune-answer-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (tuneSubmitting || !liveTuneState?.active || !liveTuneState?.roundId) return;
+
+      const profile = typeof loadGuestProfile === 'function' ? loadGuestProfile() : null;
+      const nameInput = document.getElementById('tune-guest-name-input');
+      const answerInput = document.getElementById('tune-answer-input');
+      const submitBtn = document.getElementById('tune-submit-btn');
+      const submitLabel = document.getElementById('tune-submit-label');
+
+      const playerName = String(profile?.name || nameInput?.value || '').trim();
+      const playerFamily = String(profile?.family || '').trim();
+      const answer = String(answerInput?.value || '').trim();
+
+      if (!playerName) {
+        showToast('Please enter your name first!');
+        nameInput?.focus();
+        return;
+      }
+      if (!answer) {
+        showToast('Type your song answer first!');
+        answerInput?.focus();
+        return;
+      }
+
+      const roundId = liveTuneState.roundId;
+      const guestKey = String(profile?.guestKey || `${playerName.toLowerCase()}__${playerFamily.toLowerCase()}`);
+      const slug = guestKey.toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/_+/g, '_').slice(0, 64) || 'guest';
+      const docId = `tune_ans_${roundId}_${slug}`;
+
+      tuneSubmitting = true;
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending...';
+
+      try {
+        const nowMs = Date.now();
+        await setDoc(doc(db, 'lucky_drops', docId), {
+          type: 'tune_answer',
+          roundId,
+          roundNumber: Number(liveTuneState.roundNumber) || 1,
+          guestKey,
+          playerName,
+          playerFamily,
+          answer,
+          submittedAt: serverTimestamp(),
+          clientSubmittedAtMs: nowMs
+        });
+        const d = new Date(nowMs);
+        const baseTime = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+        const tenths = Math.floor((nowMs % 1000) / 100);
+        const timeLabel = baseTime.replace(/(\d{2}:\d{2}:\d{2})/, `$1.${tenths}`);
+        saveSubmittedTuneRecord(roundId, { answer, timeLabel });
+        renderTuneAnswerModal(liveTuneState);
+        showToast('Answer submitted!');
+      } catch (err) {
+        console.error('Submit tune answer error:', err);
+        showToast('Signal hiccup — tap Submit Answer again!');
+      } finally {
+        tuneSubmitting = false;
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Submit Answer';
+      }
+    });
+
+    onSnapshot(
+      TUNE_STATE_REF,
+      (snap) => {
+        liveTuneState = snap.exists() ? snap.data() : null;
+        renderTuneAnswerModal(liveTuneState);
+      },
+      (err) => {
+        console.error('Name That Tune listener error:', err);
       }
     );
 

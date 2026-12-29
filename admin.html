@@ -369,7 +369,7 @@
       white-space: nowrap;
     }
 
-    /* Full-Screen TV Stage Mode for Roulette (Light Warm Cream Theme) */
+    /* Full-Screen TV Stage Mode for Roulette (Light Warm Cream Theme, ~150% Native Scale) */
     .roulette-stage-shell.is-tv-fullscreen {
       position: fixed;
       inset: 0;
@@ -378,7 +378,7 @@
       border: 0 !important;
       background: #fbf9f5 !important;
       color: #1b1c1a !important;
-      padding: max(16px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom)) 20px !important;
+      padding: max(18px, env(safe-area-inset-top)) 28px max(22px, env(safe-area-inset-bottom)) 28px !important;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
@@ -387,22 +387,64 @@
     }
     .roulette-stage-shell.is-tv-fullscreen .roulette-stage-inner {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1420px;
       margin: auto;
+      gap: 16px;
+    }
+    .roulette-stage-shell.is-tv-fullscreen h2 {
+      font-size: clamp(26px, 2.6vw, 38px) !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen #roulette-pool-summary {
+      font-size: clamp(14px, 1.3vw, 19px) !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-pool-btn,
+    .roulette-stage-shell.is-tv-fullscreen #roulette-counts-badge {
+      font-size: clamp(13px, 1.1vw, 16px) !important;
+      padding: 6px 14px !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen #roulette-reveal-eyebrow {
+      font-size: clamp(13px, 1.15vw, 16px) !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen #roulette-reveal-name {
+      font-size: clamp(32px, 3.3vw, 50px) !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen #roulette-reveal-meta {
+      font-size: clamp(15px, 1.35vw, 20px) !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen #roulette-spin-btn {
+      font-size: clamp(18px, 1.5vw, 22px) !important;
+      padding: 15px 24px !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen #roulette-undo-btn,
+    .roulette-stage-shell.is-tv-fullscreen #roulette-reset-btn {
+      font-size: clamp(14px, 1.2vw, 17px) !important;
+      padding: 11px 16px !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-center-btn {
+      width: clamp(78px, 6.2vw, 102px);
+      height: clamp(78px, 6.2vw, 102px);
+      font-size: clamp(14px, 1.25vw, 18px);
+      border-width: 5px;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-pointer {
+      top: -12px;
+      border-left-width: 18px;
+      border-right-width: 18px;
+      border-top-width: 36px;
     }
     .roulette-stage-shell.is-tv-fullscreen .roulette-wheel-box {
-      width: min(84vw, 52vh, 420px);
+      width: min(88vw, 56vh, 520px);
     }
     .roulette-stage-shell.is-tv-fullscreen .roulette-winner-card-wrap {
-      width: min(74vw, 44vh, 330px);
+      width: min(76vw, 48vh, 380px);
     }
     @media (min-width: 820px) {
       .roulette-stage-shell.is-tv-fullscreen .roulette-tv-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
         align-items: center;
-        gap: 28px;
-        padding-top: 8px;
+        gap: clamp(28px, 3vw, 48px);
+        padding-top: 6px;
       }
       .roulette-stage-shell.is-tv-fullscreen .roulette-tv-wheel-col {
         order: 1;
@@ -411,11 +453,60 @@
         order: 2;
       }
       .roulette-stage-shell.is-tv-fullscreen .roulette-wheel-box {
-        width: min(44vw, 62vh, 450px);
+        width: min(46vw, 68vh, 620px);
       }
       .roulette-stage-shell.is-tv-fullscreen .roulette-winner-card-wrap {
-        width: min(36vw, 56vh, 360px);
+        width: min(36vw, 62vh, 450px);
       }
+    }
+
+    /* Full-Screen TV Stage Mode for Name That Tune (Light Warm Cream Theme, ~150% Native Scale) */
+    .tune-stage-shell.is-tv-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      border-radius: 0 !important;
+      border: 0 !important;
+      background: #fbf9f5 !important;
+      color: #1b1c1a !important;
+      padding: max(20px, env(safe-area-inset-top)) 28px max(24px, env(safe-area-inset-bottom)) 28px !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-stage-inner {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      gap: 18px;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-tv-title {
+      font-size: clamp(28px, 3vw, 44px) !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-tv-sub {
+      font-size: clamp(15px, 1.3vw, 19px) !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-answer-card {
+      padding: 18px 22px !important;
+      border-radius: 18px !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-answer-rank {
+      font-size: clamp(16px, 1.4vw, 22px) !important;
+      padding: 6px 14px !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-answer-text {
+      font-size: clamp(22px, 2.3vw, 34px) !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-answer-player {
+      font-size: clamp(15px, 1.3vw, 20px) !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-answer-time {
+      font-size: clamp(14px, 1.25vw, 19px) !important;
+    }
+    .tune-stage-shell.is-tv-fullscreen .tune-answers-list {
+      max-height: none !important;
+      gap: 12px !important;
     }
   </style>
 </head>
@@ -473,8 +564,8 @@
           </button>
         </div>
 
-        <!-- Mode Tabs: Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards vs Human Bingo (Invites tab kept & hidden) -->
-        <div class="grid grid-cols-5 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
+        <!-- Mode Tabs: Program Games vs Lucky Drops vs Live Gallery vs Attendee Cards vs Human Bingo vs Name That Tune -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-surface-container rounded-xl p-1" id="games-mode-tabs" role="tablist">
           <button type="button" data-games-tab="list" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[11px] sm:text-[11.5px] shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">casino</span>
             <span>Games</span>
@@ -494,6 +585,10 @@
           <button type="button" data-games-tab="bingo" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">grid_view</span>
             <span>Bingo</span>
+          </button>
+          <button type="button" data-games-tab="tune" class="games-mode-tab-btn py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+            <span class="material-symbols-outlined text-[15px]">music_note</span>
+            <span>Tune</span>
           </button>
           <button type="button" data-games-tab="invites" class="games-mode-tab-btn hidden py-1.5 sm:py-2 px-1 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[11px] sm:text-[11.5px] transition-all flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
             <span class="material-symbols-outlined text-[15px]">confirmation_number</span>
@@ -1038,6 +1133,76 @@
             </div>
           </div>
         </div>
+
+        <!-- PANEL 7: NAME THAT TUNE (POP-OUT ANSWER BUZZER + TV MODE) -->
+        <div id="games-panel-tune" class="hidden flex-col gap-space-md">
+          <div id="tune-stage-shell" class="tune-stage-shell bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 shadow-sm">
+            <div class="tune-stage-inner flex flex-col gap-space-sm">
+              <!-- Header + Live Status + TV Mode Toggle -->
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 text-primary flex-wrap">
+                    <span class="material-symbols-outlined text-[22px] text-primary-container">music_note</span>
+                    <h2 id="tune-stage-heading" class="tune-tv-title font-headline-sm text-[20px] font-serif leading-tight">Name That Tune · Song #1</h2>
+                    <span id="tune-live-status-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px] uppercase tracking-wider">
+                      Pop-Out Closed
+                    </span>
+                  </div>
+                  <p id="tune-stage-sub" class="tune-tv-sub font-body-md text-[12.5px] text-on-surface-variant mt-0.5">
+                    Pop out the answer input on guests’ phones — answers appear live sorted by who answered first.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="tune-toggle-hide-btn" title="Hide or reveal answer text" class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
+                    <span id="tune-hide-icon" class="material-symbols-outlined text-[16px]">visibility</span>
+                    <span id="tune-hide-label">Hide</span>
+                  </button>
+                  <button type="button" id="tune-tv-btn" title="Toggle Name That Tune TV Full Screen" class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
+                    <span id="tune-tv-icon" class="material-symbols-outlined text-[16px]">fullscreen</span>
+                    <span id="tune-tv-label">TV Mode</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Host Pop-Out & Round Controls -->
+              <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-3 flex flex-col gap-2.5 shadow-sm">
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="tune-round-label-input" type="text" maxlength="60" placeholder="Round label (e.g. Song #1 · 90s Throwback)..." class="flex-1 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
+                  <button type="button" id="tune-popout-toggle-btn" class="py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0">
+                    <span id="tune-popout-icon" class="material-symbols-outlined text-[18px]">campaign</span>
+                    <span id="tune-popout-label">Pop Out Answer Box</span>
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="tune-next-song-btn" class="py-2 px-3 rounded-xl bg-secondary-container/80 hover:bg-secondary-container text-secondary font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">skip_next</span>
+                    <span>Next Song &amp; Open</span>
+                  </button>
+                  <button type="button" id="tune-clear-round-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                    <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+                    <span>Clear Answers</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Ranked Answers Header -->
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title-md text-[15px] font-bold text-primary">Fastest Answers</span>
+                  <span id="tune-answers-count" class="px-2.5 py-0.5 rounded-[9999px] bg-primary-container/12 text-primary font-label-sm text-[11px] font-bold">0</span>
+                </div>
+                <span class="font-label-sm text-[11px] text-on-surface-variant">Sorted #1 fastest first · tap ✓ to mark winner</span>
+              </div>
+
+              <!-- Live First-to-Answer Ranked Board -->
+              <div id="tune-answers-list" class="tune-answers-list flex flex-col gap-2 max-h-[420px] overflow-y-auto">
+                <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 p-6 text-center">
+                  <p class="font-body-md text-[13.5px] text-on-surface-variant">Tap <strong>Pop Out Answer Box</strong> to open answers on guests’ phones.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -1107,6 +1272,11 @@
     const BINGO_CARDS_QUERY = query(
       collection(db, 'lucky_drops'),
       where('type', '==', 'bingo_card')
+    );
+    const TUNE_STATE_REF = doc(db, 'lucky_drops', 'tune_current');
+    const TUNE_ANSWERS_QUERY = query(
+      collection(db, 'lucky_drops'),
+      where('type', '==', 'tune_answer')
     );
     const DRIVE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw42_t9CINYiTHB5Nurl_EO_HCoeeblP6EtNdqUj6m8cvOaIsbr7sS0TKBMRsqOMyvJ/exec';
 
@@ -1571,6 +1741,7 @@
         gallery: document.getElementById('games-panel-gallery'),
         attendees: document.getElementById('games-panel-attendees'),
         bingo: document.getElementById('games-panel-bingo'),
+        tune: document.getElementById('games-panel-tune'),
         invites: document.getElementById('games-panel-invites')
       };
 
@@ -4020,7 +4191,9 @@
       }
 
       const sliceAngle = (Math.PI * 2) / count;
-      const fontSize = count <= 10 ? 13.5 : (count <= 18 ? 11.5 : (count <= 28 ? 9.8 : (count <= 40 ? 8.5 : 7.4)));
+      const scaleFactor = Math.max(1, cssSize / 340);
+      const baseFontSize = count <= 10 ? 13.5 : (count <= 18 ? 11.5 : (count <= 28 ? 9.8 : (count <= 40 ? 8.5 : 7.4)));
+      const fontSize = Math.round(baseFontSize * scaleFactor * 10) / 10;
 
       for (let i = 0; i < count; i++) {
         const startA = angleRad + i * sliceAngle;
@@ -4047,7 +4220,7 @@
         ctx.fillStyle = palette.fg;
         ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
         const label = getRouletteShortLabel(pool[i].name);
-        ctx.fillText(label, outerR - 13, 0, outerR - 58);
+        ctx.fillText(label, outerR - Math.round(14 * scaleFactor), 0, outerR - Math.round(62 * scaleFactor));
         ctx.restore();
       }
 
@@ -4819,6 +4992,309 @@
       updateAdminExportLabels();
     });
 
+    // =========================================================================
+    // PANEL 7: NAME THAT TUNE — POP-OUT BUZZER & TV MODE LEADERBOARD
+    // =========================================================================
+    let tuneState = {
+      active: false,
+      roundId: '',
+      roundNumber: 1,
+      promptLabel: 'Song #1',
+      startedAtMs: 0
+    };
+    let allTuneAnswers = [];
+    let tuneHideAnswers = false;
+    let tuneTvFullscreen = false;
+    const tuneCorrectDocIds = new Set();
+
+    function toTuneMs(ans) {
+      const ts = ans?.submittedAt;
+      if (ts && typeof ts.toMillis === 'function') return ts.toMillis();
+      if (ts && typeof ts.seconds === 'number') {
+        return ts.seconds * 1000 + Math.floor((ts.nanoseconds || 0) / 1e6);
+      }
+      return Number(ans?.clientSubmittedAtMs) || 0;
+    }
+
+    function formatTuneClockTime(ms) {
+      if (!ms || !Number.isFinite(ms)) return '—';
+      const d = new Date(ms);
+      const base = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      const tenths = Math.floor((ms % 1000) / 100);
+      return base.replace(/(\d{2}:\d{2}:\d{2})/, `$1.${tenths}`);
+    }
+
+    function formatTuneElapsed(ms, startedAtMs) {
+      if (!ms || !startedAtMs || ms < startedAtMs) return '';
+      const sec = (ms - startedAtMs) / 1000;
+      if (sec > 3600) return '';
+      return `+${sec.toFixed(2)}s`;
+    }
+
+    function getCurrentRoundTuneAnswers() {
+      if (!tuneState.roundId) return [];
+      return allTuneAnswers
+        .filter((a) => a && a.roundId === tuneState.roundId && String(a.answer || '').trim())
+        .sort((a, b) => {
+          const ta = toTuneMs(a);
+          const tb = toTuneMs(b);
+          if (ta !== tb) return ta - tb;
+          return (Number(a.clientSubmittedAtMs) || 0) - (Number(b.clientSubmittedAtMs) || 0);
+        });
+    }
+
+    function renderAdminTune() {
+      const headingEl = document.getElementById('tune-stage-heading');
+      const statusPill = document.getElementById('tune-live-status-pill');
+      const subEl = document.getElementById('tune-stage-sub');
+      const labelInput = document.getElementById('tune-round-label-input');
+      const popBtn = document.getElementById('tune-popout-toggle-btn');
+      const popIcon = document.getElementById('tune-popout-icon');
+      const popLabel = document.getElementById('tune-popout-label');
+      const clearBtn = document.getElementById('tune-clear-round-btn');
+      const hideIcon = document.getElementById('tune-hide-icon');
+      const hideLabel = document.getElementById('tune-hide-label');
+      const countEl = document.getElementById('tune-answers-count');
+      const listEl = document.getElementById('tune-answers-list');
+
+      const roundTitle = String(tuneState.promptLabel || `Song #${tuneState.roundNumber || 1}`).trim();
+      const roundAnswers = getCurrentRoundTuneAnswers();
+
+      if (headingEl) headingEl.textContent = `Name That Tune · ${roundTitle}`;
+      if (labelInput && document.activeElement !== labelInput) {
+        labelInput.placeholder = `Song #${tuneState.roundNumber || 1} (optional title)...`;
+      }
+      if (statusPill) {
+        if (tuneState.active) {
+          statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[10.5px] uppercase tracking-wider font-bold';
+          statusPill.textContent = '● Live · Pop-Out Open';
+        } else {
+          statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px] uppercase tracking-wider';
+          statusPill.textContent = 'Pop-Out Closed';
+        }
+      }
+      if (subEl) {
+        subEl.textContent = tuneState.active
+          ? 'Answer box is LIVE on guests’ phones! Fastest answers appear at the top with exact timestamps.'
+          : 'Tap “Pop Out Answer Box” to show the answer input on guests’ phones.';
+      }
+      if (popBtn && popIcon && popLabel) {
+        if (tuneState.active) {
+          popBtn.className = 'py-2.5 px-4 rounded-xl bg-error hover:bg-primary text-on-error font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
+          popIcon.textContent = 'stop_circle';
+          popLabel.textContent = 'Close Answer Pop-Out';
+        } else {
+          popBtn.className = 'py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
+          popIcon.textContent = 'campaign';
+          popLabel.textContent = 'Pop Out Answer Box';
+        }
+      }
+      if (clearBtn) clearBtn.disabled = roundAnswers.length === 0;
+      if (hideIcon) hideIcon.textContent = tuneHideAnswers ? 'visibility_off' : 'visibility';
+      if (hideLabel) hideLabel.textContent = tuneHideAnswers ? 'Reveal' : 'Hide';
+      if (countEl) countEl.textContent = String(roundAnswers.length);
+
+      if (!listEl) return;
+      if (roundAnswers.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 p-6 text-center">
+            <p class="font-body-md text-[14px] text-on-surface-variant">
+              ${tuneState.active
+                ? 'Waiting for guests to submit their answers...'
+                : 'No answers yet. Tap <strong>Pop Out Answer Box</strong> or <strong>Next Song &amp; Open</strong> to start!'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = roundAnswers.map((ans, idx) => {
+        const rank = idx + 1;
+        const isFirst = rank === 1;
+        const isCorrect = tuneCorrectDocIds.has(ans._docId);
+        const ms = toTuneMs(ans);
+        const clockStr = formatTuneClockTime(ms);
+        const elapsedStr = formatTuneElapsed(ms, tuneState.startedAtMs);
+        const swatchClass = FAMILY_COLORS[ans.playerFamily]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
+        const shownAnswer = tuneHideAnswers ? '••••••••••' : ans.answer;
+
+        const cardStyle = isCorrect
+          ? 'bg-[#e8f7ee] border-[#15803d] ring-2 ring-[#15803d]/25'
+          : (isFirst
+            ? 'bg-primary-container/10 border-primary-container/40'
+            : 'bg-surface-container-lowest border-outline-variant/45');
+
+        const rankStyle = isCorrect
+          ? 'bg-[#15803d] text-white'
+          : (isFirst
+            ? 'bg-primary-container text-on-primary'
+            : 'bg-surface-container text-on-surface-variant');
+
+        return `
+          <article class="tune-answer-card rounded-2xl border p-3.5 shadow-sm transition-all flex items-center justify-between gap-3 ${cardStyle}">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              <span class="tune-answer-rank px-2.5 py-1 rounded-[9999px] font-label-sm text-[12px] font-bold shrink-0 mt-0.5 ${rankStyle}">
+                #${rank}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="tune-answer-text font-headline-sm text-[18px] font-serif font-bold ${isCorrect ? 'text-[#14532d]' : 'text-primary'} leading-snug break-words">
+                  ${escapeHtml(shownAnswer)}
+                </div>
+                <div class="tune-answer-player flex items-center gap-1.5 flex-wrap mt-1 text-[12.5px] text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
+                  <span class="font-bold text-on-surface">${escapeHtml(ans.playerName || 'Guest')}</span>
+                  ${ans.playerFamily ? `<span>· Team ${escapeHtml(ans.playerFamily)}</span>` : ''}
+                  ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct!</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <div class="tune-answer-time font-label-lg text-[12px] font-bold ${isCorrect ? 'text-[#15803d]' : 'text-primary'} tabular-nums whitespace-nowrap">
+                ${escapeHtml(clockStr)}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${elapsedStr ? `<span class="px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px] tabular-nums">${escapeHtml(elapsedStr)}</span>` : ''}
+                <button type="button" data-tune-mark-correct="${escapeHtml(ans._docId)}" title="${isCorrect ? 'Unmark correct' : 'Mark as correct answer'}" class="w-8 h-8 rounded-full border transition-colors inline-flex items-center justify-center ${isCorrect ? 'bg-[#15803d] border-[#15803d] text-white' : 'bg-surface-container border-outline-variant/50 text-on-surface-variant hover:border-[#15803d] hover:text-[#15803d]'}">
+                  <span class="material-symbols-outlined text-[17px]">check</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function openTuneRound({ increment = false } = {}) {
+      const labelInput = document.getElementById('tune-round-label-input');
+      const nextNum = increment
+        ? (Number(tuneState.roundNumber) || 0) + 1
+        : (Number(tuneState.roundNumber) || 1);
+      const customLabel = (labelInput?.value || '').trim();
+      const promptLabel = (!increment && customLabel)
+        ? customLabel
+        : `Song #${nextNum}`;
+      const roundId = (increment || !tuneState.roundId)
+        ? `tune_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+        : tuneState.roundId;
+
+      if (increment) {
+        tuneCorrectDocIds.clear();
+        if (labelInput) labelInput.value = '';
+      }
+
+      try {
+        await setDoc(TUNE_STATE_REF, {
+          type: 'tune_state',
+          active: true,
+          roundId,
+          roundNumber: nextNum,
+          promptLabel,
+          startedAtMs: Date.now(),
+          updatedAt: serverTimestamp()
+        });
+        showToast(`Answer Pop-Out OPEN for ${promptLabel}!`);
+      } catch (err) {
+        console.error('Open tune round error:', err);
+        showToast('Could not open Name That Tune pop-out');
+      }
+    }
+
+    async function closeTunePopout() {
+      try {
+        await setDoc(TUNE_STATE_REF, {
+          type: 'tune_state',
+          active: false,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast('Answer Pop-Out closed');
+      } catch (err) {
+        console.error('Close tune popout error:', err);
+        showToast('Could not close pop-out');
+      }
+    }
+
+    document.getElementById('tune-popout-toggle-btn')?.addEventListener('click', () => {
+      if (tuneState.active) closeTunePopout();
+      else openTuneRound({ increment: false });
+    });
+
+    document.getElementById('tune-next-song-btn')?.addEventListener('click', () => {
+      openTuneRound({ increment: true });
+    });
+
+    document.getElementById('tune-toggle-hide-btn')?.addEventListener('click', () => {
+      tuneHideAnswers = !tuneHideAnswers;
+      renderAdminTune();
+    });
+
+    document.getElementById('tune-tv-btn')?.addEventListener('click', () => {
+      const shell = document.getElementById('tune-stage-shell');
+      const icon = document.getElementById('tune-tv-icon');
+      const label = document.getElementById('tune-tv-label');
+      tuneTvFullscreen = !tuneTvFullscreen;
+      shell?.classList.toggle('is-tv-fullscreen', tuneTvFullscreen);
+      if (icon) icon.textContent = tuneTvFullscreen ? 'fullscreen_exit' : 'fullscreen';
+      if (label) label.textContent = tuneTvFullscreen ? 'Exit TV' : 'TV Mode';
+    });
+
+    document.getElementById('tune-answers-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tune-mark-correct]');
+      if (!btn) return;
+      const docId = btn.getAttribute('data-tune-mark-correct');
+      if (!docId) return;
+      if (tuneCorrectDocIds.has(docId)) tuneCorrectDocIds.delete(docId);
+      else tuneCorrectDocIds.add(docId);
+      renderAdminTune();
+    });
+
+    document.getElementById('tune-clear-round-btn')?.addEventListener('click', async () => {
+      const roundAnswers = getCurrentRoundTuneAnswers();
+      if (roundAnswers.length === 0) return;
+      const ok = await confirmAction({
+        title: 'Clear Round Answers?',
+        message: `Remove all ${roundAnswers.length} submitted answer${roundAnswers.length === 1 ? '' : 's'} for ${tuneState.promptLabel || 'this song'}?`,
+        confirmLabel: 'Clear Answers',
+        variant: 'danger',
+        icon: 'delete_sweep'
+      });
+      if (!ok) return;
+      try {
+        await Promise.all(roundAnswers.map((a) => deleteDoc(doc(db, 'lucky_drops', a._docId))));
+        tuneCorrectDocIds.clear();
+        showToast('Cleared answers for this round');
+      } catch (err) {
+        console.error('Clear tune answers error:', err);
+        showToast('Could not clear answers');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tuneTvFullscreen) {
+        document.getElementById('tune-tv-btn')?.click();
+      }
+    });
+
+    onSnapshot(TUNE_STATE_REF, (snap) => {
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        tuneState = {
+          active: Boolean(d.active),
+          roundId: String(d.roundId || ''),
+          roundNumber: Number(d.roundNumber) || 1,
+          promptLabel: String(d.promptLabel || `Song #${Number(d.roundNumber) || 1}`),
+          startedAtMs: Number(d.startedAtMs) || 0
+        };
+      } else {
+        tuneState = { active: false, roundId: '', roundNumber: 1, promptLabel: 'Song #1', startedAtMs: 0 };
+      }
+      renderAdminTune();
+    }, () => {});
+
+    onSnapshot(TUNE_ANSWERS_QUERY, (snap) => {
+      allTuneAnswers = snap.docs.map((d) => ({ _docId: d.id, ...d.data() }));
+      renderAdminTune();
+    }, () => {});
+
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
       document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
@@ -4832,6 +5308,7 @@
     renderAdminInvites();
     renderAdminBingoStats();
     renderBingoRoulette();
+    renderAdminTune();
     updateAdminExportLabels();
     renderTestUsersToggle();
     renderAdminGames();
