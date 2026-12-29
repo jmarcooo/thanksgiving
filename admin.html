@@ -168,6 +168,123 @@
     #toast-banner {
       transition: opacity 220ms ease, transform 220ms ease;
     }
+
+    /* Human Bingo Roulette Stage */
+    .roulette-stage-shell {
+      position: relative;
+    }
+    .roulette-wheel-box {
+      position: relative;
+      width: min(100%, 340px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+    .roulette-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 26px solid #5b0006;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+      transition: transform 80ms ease;
+    }
+    .roulette-pointer.is-tick {
+      transform: translateX(-50%) rotate(-10deg);
+    }
+    .roulette-center-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 28%, #ffe39b, #c98a12 68%, #8e5d04 100%);
+      border: 4px solid #fbf9f5;
+      color: #421008;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(74, 38, 23, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+    .roulette-center-btn:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.06); }
+    .roulette-center-btn:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.95); }
+    .roulette-center-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    @keyframes roulettePop {
+      0% { transform: scale(0.9); opacity: 0.25; }
+      60% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .roulette-reveal-pop {
+      animation: roulettePop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .roulette-confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+      overflow: hidden;
+    }
+    .roulette-confetti-bit {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: rouletteConfettiFall 2.1s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+    }
+    @keyframes rouletteConfettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(680deg); opacity: 0; }
+    }
+
+    /* Full-Screen TV Stage Mode for Roulette */
+    .roulette-stage-shell.is-tv-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      border-radius: 0 !important;
+      border: 0 !important;
+      background: #1f1211 !important;
+      color: #fbf9f5 !important;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) 16px !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-stage-inner {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-wheel-box {
+      width: min(86vw, 52vh, 420px);
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-tv-invert {
+      color: #fbf9f5 !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-tv-muted {
+      color: rgba(251, 249, 245, 0.72) !important;
+    }
+    .roulette-stage-shell.is-tv-fullscreen .roulette-tv-card {
+      background: rgba(255, 250, 244, 0.1) !important;
+      border-color: rgba(255, 250, 244, 0.2) !important;
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
@@ -554,82 +671,212 @@
           </div>
         </div>
 
-        <!-- PANEL 6: HUMAN BINGO STATISTICS -->
+        <!-- PANEL 6: HUMAN BINGO (LIVE DRAW ROULETTE & CATEGORY STATS) -->
         <div id="games-panel-bingo" class="hidden flex-col gap-space-md">
-          <!-- Summary Header Card -->
-          <div class="bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-space-sm">
-            <div class="flex items-start justify-between gap-2 flex-wrap">
-              <div>
-                <div class="flex items-center gap-1.5 text-primary">
-                  <span class="material-symbols-outlined text-[20px] text-primary-container">insights</span>
-                  <h2 class="font-headline-sm text-[19px] font-serif leading-tight">Human Bingo Stats</h2>
-                </div>
-                <p class="font-body-md text-[12.5px] text-on-surface-variant mt-0.5">
-                  Live breakdown of who was picked the most in every Human Bingo category.
-                </p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <a href="./bingo.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
-                  <span class="material-symbols-outlined text-[14px]">grid_view</span>
-                  <span>Open Bingo</span>
-                </a>
-                <a href="./bingo.html?test=1" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-secondary-container/70 hover:bg-secondary-container text-secondary font-label-sm text-[11px] transition-colors">
-                  <span class="material-symbols-outlined text-[14px]">science</span>
-                  <span>Test Card</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- 3 KPI Mini-Cards -->
-            <div class="grid grid-cols-3 gap-2">
-              <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-2.5 flex flex-col gap-0.5">
-                <span class="font-label-sm text-[9.5px] text-on-surface-variant uppercase tracking-wider">Locked Cards</span>
-                <span id="admin-bingo-locked-count" class="font-headline-sm text-[20px] text-primary font-serif leading-tight">0</span>
-              </div>
-              <div class="bg-secondary-container/50 border border-secondary/20 rounded-xl p-2.5 flex flex-col gap-0.5">
-                <span class="font-label-sm text-[9.5px] text-secondary uppercase tracking-wider">Most Picked</span>
-                <span id="admin-bingo-top-overall" class="font-headline-sm text-[15px] text-primary font-serif leading-tight truncate">—</span>
-                <span id="admin-bingo-top-overall-sub" class="font-label-sm text-[10px] text-on-surface-variant truncate">0 total picks</span>
-              </div>
-              <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-2.5 flex flex-col gap-0.5">
-                <span class="font-label-sm text-[9.5px] text-on-surface-variant uppercase tracking-wider">Total Picks</span>
-                <span id="admin-bingo-total-picks" class="font-headline-sm text-[20px] text-primary font-serif leading-tight">0</span>
-              </div>
-            </div>
-
-            <!-- Search + Category Filter -->
-            <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input id="admin-bingo-search" type="search" placeholder="Search category or person's name..." class="flex-1 bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-3 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
-              <div class="flex items-center gap-1" id="admin-bingo-filter-row">
-                <button type="button" data-bingo-filter="all" class="bingo-filter-btn px-2.5 py-1.5 rounded-[9999px] bg-primary text-on-primary font-label-sm text-[11px]">All (24)</button>
-                <button type="button" data-bingo-filter="fun" class="bingo-filter-btn px-2.5 py-1.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[11px]">Superlatives (16)</button>
-                <button type="button" data-bingo-filter="teams" class="bingo-filter-btn px-2.5 py-1.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[11px]">Teams (8)</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Per-Category Statistics List -->
-          <div id="admin-bingo-stats-list" class="flex flex-col gap-2.5">
-            <div class="bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 text-center">
-              <p class="font-body-md text-[13px] text-on-surface-variant">Loading Human Bingo statistics...</p>
-            </div>
-          </div>
-
-          <!-- Collapsible Locked Cards Manager -->
-          <div id="admin-bingo-cards-drawer" class="faq-item bg-surface-container-low rounded-2xl shadow-sm border border-outline-variant/40 overflow-hidden" data-open="false">
-            <button type="button" id="admin-bingo-cards-toggle" aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-sm text-left">
-              <div class="flex items-center gap-space-xs text-primary">
-                <span class="material-symbols-outlined text-[20px] text-primary-container">fact_check</span>
-                <div>
-                  <span class="font-title-md text-[15px] font-bold block">Locked Player Cards</span>
-                  <span id="admin-bingo-cards-sub" class="font-label-sm text-[11px] text-on-surface-variant">0 players locked in · tap to manage or reset</span>
-                </div>
-              </div>
-              <span class="faq-chevron material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+          <!-- Sub-Tabs: Live Draw Roulette vs Category Stats -->
+          <div class="grid grid-cols-2 gap-1 bg-surface-container-high/70 rounded-xl p-1" id="bingo-sub-tabs" role="tablist">
+            <button type="button" data-bingo-subtab="draw" class="bingo-subtab-btn py-2 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[12px] shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">casino</span>
+              <span>Live Draw Roulette</span>
             </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner px-space-md pb-space-md pt-0">
-                <div id="admin-bingo-locked-list" class="flex flex-col gap-2"></div>
+            <button type="button" data-bingo-subtab="stats" class="bingo-subtab-btn py-2 px-2 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">insights</span>
+              <span>Category Stats</span>
+            </button>
+          </div>
+
+          <!-- SUB-PANEL A: LIVE DRAW ROULETTE -->
+          <div id="bingo-subpanel-draw" class="flex flex-col gap-space-md">
+            <div id="roulette-stage-shell" class="roulette-stage-shell bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 shadow-sm">
+              <div class="roulette-stage-inner flex flex-col gap-space-sm">
+                <!-- Roulette Header + Pool Mode + TV Fullscreen -->
+                <div class="flex items-start justify-between gap-2 flex-wrap">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-primary roulette-tv-invert">
+                      <span class="material-symbols-outlined text-[20px] text-primary-container">cyclone</span>
+                      <h2 class="font-headline-sm text-[19px] font-serif leading-tight">Human Bingo Draw</h2>
+                    </div>
+                    <p id="roulette-pool-summary" class="font-body-md text-[12px] text-on-surface-variant roulette-tv-muted mt-0.5">
+                      0 remaining in draw pool · 0 called
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="roulette-sound-btn" title="Toggle wheel sound" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary transition-colors">
+                      <span id="roulette-sound-icon" class="material-symbols-outlined text-[17px]">volume_up</span>
+                    </button>
+                    <button type="button" id="roulette-tv-btn" title="Toggle TV Full Screen" class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
+                      <span id="roulette-tv-icon" class="material-symbols-outlined text-[16px]">fullscreen</span>
+                      <span id="roulette-tv-label">TV Mode</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Pool Source Pills -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1" id="roulette-pool-mode-row">
+                    <button type="button" data-roulette-pool="cards" class="roulette-pool-btn px-2.5 py-1 rounded-[9999px] bg-primary text-on-primary font-label-sm text-[10.5px]">Card Participants</button>
+                    <button type="button" data-roulette-pool="all" class="roulette-pool-btn px-2.5 py-1 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px]">All Guests (Test)</button>
+                  </div>
+                  <span id="roulette-counts-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[9999px] bg-secondary-container/70 text-secondary font-label-sm text-[10.5px]">
+                    0 left · 0 drawn
+                  </span>
+                </div>
+
+                <!-- Latest Drawn Winner Stage Reveal -->
+                <div id="roulette-reveal-box" class="roulette-tv-card rounded-2xl bg-surface-container-lowest border border-outline-variant/50 px-4 py-3 text-center flex flex-col items-center gap-1 shadow-sm">
+                  <span id="roulette-reveal-eyebrow" class="font-label-sm text-[10px] uppercase tracking-[0.14em] text-primary-container font-bold">
+                    Ready to Draw
+                  </span>
+                  <div id="roulette-reveal-name" class="font-headline-md text-[26px] sm:text-[30px] text-primary roulette-tv-invert font-serif leading-tight break-words">
+                    Spin the Wheel!
+                  </div>
+                  <div id="roulette-reveal-meta" class="font-label-sm text-[11.5px] text-on-surface-variant roulette-tv-muted flex items-center justify-center gap-1.5 flex-wrap">
+                    Drawn names are automatically removed from the pool
+                  </div>
+                </div>
+
+                <!-- Spinning Canvas Roulette Wheel -->
+                <div class="py-2">
+                  <div class="roulette-wheel-box">
+                    <div id="roulette-pointer" class="roulette-pointer" aria-hidden="true"></div>
+                    <canvas id="bingo-roulette-canvas" class="w-full h-full block"></canvas>
+                    <button type="button" id="roulette-center-spin-btn" class="roulette-center-btn" aria-label="Spin roulette wheel">
+                      Spin
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Primary Spin & Undo/Reset Controls -->
+                <div class="flex flex-col gap-2">
+                  <button type="button" id="roulette-spin-btn" class="w-full py-3 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[14.5px] shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span class="material-symbols-outlined text-[20px]">play_circle</span>
+                    <span id="roulette-spin-label">Spin Roulette</span>
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="roulette-undo-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                      <span class="material-symbols-outlined text-[16px]">undo</span>
+                      <span>Undo Last</span>
+                    </button>
+                    <button type="button" id="roulette-reset-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                      <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                      <span>Reset Draw</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Called Names History (with fast BINGO verifier search) -->
+            <div class="bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-space-sm">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 text-primary">
+                  <span class="material-symbols-outlined text-[19px] text-primary-container">history</span>
+                  <h3 class="font-title-md text-[15px] font-bold">Called Names</h3>
+                  <span id="roulette-history-count" class="px-2 py-0.5 rounded-[9999px] bg-primary-container/12 text-primary font-label-sm text-[10.5px]">0</span>
+                </div>
+                <span class="font-label-sm text-[10.5px] text-on-surface-variant">Removed from pool · search to verify BINGO</span>
+              </div>
+              <input id="roulette-history-search" type="search" placeholder="Verify a called name..." class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-3 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
+              <div id="roulette-history-list" class="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto"></div>
+            </div>
+
+            <!-- Collapsible Remaining Draw Pool -->
+            <div id="roulette-pool-drawer" class="faq-item bg-surface-container-low rounded-2xl shadow-sm border border-outline-variant/40 overflow-hidden" data-open="false">
+              <button type="button" id="roulette-pool-toggle" aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-sm text-left">
+                <div class="flex items-center gap-space-xs text-primary">
+                  <span class="material-symbols-outlined text-[20px] text-secondary">groups</span>
+                  <div>
+                    <span class="font-title-md text-[15px] font-bold block">Remaining Draw Pool</span>
+                    <span id="roulette-pool-drawer-sub" class="font-label-sm text-[11px] text-on-surface-variant">0 names still in the wheel</span>
+                  </div>
+                </div>
+                <span class="faq-chevron material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner px-space-md pb-space-md pt-0">
+                  <div id="roulette-remaining-list" class="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL B: CATEGORY STATS & LOCKED CARDS -->
+          <div id="bingo-subpanel-stats" class="hidden flex-col gap-space-md">
+            <!-- Summary Header Card -->
+            <div class="bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 shadow-sm flex flex-col gap-space-sm">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-1.5 text-primary">
+                    <span class="material-symbols-outlined text-[20px] text-primary-container">insights</span>
+                    <h2 class="font-headline-sm text-[19px] font-serif leading-tight">Human Bingo Stats</h2>
+                  </div>
+                  <p class="font-body-md text-[12.5px] text-on-surface-variant mt-0.5">
+                    Live breakdown of who was picked the most in every Human Bingo category.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <a href="./bingo.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[11px] transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">grid_view</span>
+                    <span>Open Bingo</span>
+                  </a>
+                  <a href="./bingo.html?test=1" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-secondary-container/70 hover:bg-secondary-container text-secondary font-label-sm text-[11px] transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">science</span>
+                    <span>Test Card</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- 3 KPI Mini-Cards -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-2.5 flex flex-col gap-0.5">
+                  <span class="font-label-sm text-[9.5px] text-on-surface-variant uppercase tracking-wider">Locked Cards</span>
+                  <span id="admin-bingo-locked-count" class="font-headline-sm text-[20px] text-primary font-serif leading-tight">0</span>
+                </div>
+                <div class="bg-secondary-container/50 border border-secondary/20 rounded-xl p-2.5 flex flex-col gap-0.5">
+                  <span class="font-label-sm text-[9.5px] text-secondary uppercase tracking-wider">Most Picked</span>
+                  <span id="admin-bingo-top-overall" class="font-headline-sm text-[15px] text-primary font-serif leading-tight truncate">—</span>
+                  <span id="admin-bingo-top-overall-sub" class="font-label-sm text-[10px] text-on-surface-variant truncate">0 total picks</span>
+                </div>
+                <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-2.5 flex flex-col gap-0.5">
+                  <span class="font-label-sm text-[9.5px] text-on-surface-variant uppercase tracking-wider">Total Picks</span>
+                  <span id="admin-bingo-total-picks" class="font-headline-sm text-[20px] text-primary font-serif leading-tight">0</span>
+                </div>
+              </div>
+
+              <!-- Search + Category Filter -->
+              <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                <input id="admin-bingo-search" type="search" placeholder="Search category or person's name..." class="flex-1 bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-3 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
+                <div class="flex items-center gap-1" id="admin-bingo-filter-row">
+                  <button type="button" data-bingo-filter="all" class="bingo-filter-btn px-2.5 py-1.5 rounded-[9999px] bg-primary text-on-primary font-label-sm text-[11px]">All (24)</button>
+                  <button type="button" data-bingo-filter="fun" class="bingo-filter-btn px-2.5 py-1.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[11px]">Superlatives (16)</button>
+                  <button type="button" data-bingo-filter="teams" class="bingo-filter-btn px-2.5 py-1.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[11px]">Teams (8)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Per-Category Statistics List -->
+            <div id="admin-bingo-stats-list" class="flex flex-col gap-2.5">
+              <div class="bg-surface-container-low rounded-2xl p-space-md border border-outline-variant/40 text-center">
+                <p class="font-body-md text-[13px] text-on-surface-variant">Loading Human Bingo statistics...</p>
+              </div>
+            </div>
+
+            <!-- Collapsible Locked Cards Manager -->
+            <div id="admin-bingo-cards-drawer" class="faq-item bg-surface-container-low rounded-2xl shadow-sm border border-outline-variant/40 overflow-hidden" data-open="false">
+              <button type="button" id="admin-bingo-cards-toggle" aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-sm text-left">
+                <div class="flex items-center gap-space-xs text-primary">
+                  <span class="material-symbols-outlined text-[20px] text-primary-container">fact_check</span>
+                  <div>
+                    <span class="font-title-md text-[15px] font-bold block">Locked Player Cards</span>
+                    <span id="admin-bingo-cards-sub" class="font-label-sm text-[11px] text-on-surface-variant">0 players locked in · tap to manage or reset</span>
+                  </div>
+                </div>
+                <span class="faq-chevron material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner px-space-md pb-space-md pt-0">
+                  <div id="admin-bingo-locked-list" class="flex flex-col gap-2"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -637,6 +884,7 @@
       </section>
     </div>
   </main>
+  <div id="roulette-confetti-layer" class="roulette-confetti-layer" aria-hidden="true"></div>
 
   <!-- Reusable Confirmation Modal -->
   <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-[70] bg-inverse-surface/50 backdrop-blur-sm items-center justify-center p-4">
@@ -1184,6 +1432,12 @@
         b.classList.toggle('text-on-surface-variant', !active);
         b.classList.toggle('hover:text-primary', !active);
       });
+
+      if (tab === 'bingo') {
+        requestAnimationFrame(() => {
+          if (typeof renderBingoRoulette === 'function') renderBingoRoulette();
+        });
+      }
     });
 
     // Collapsible Add Game form
@@ -2564,6 +2818,9 @@
     onSnapshot(collection(db, 'rsvps'), (snap) => {
       adminRsvps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderAdminAttendees();
+      if (typeof renderBingoRoulette === 'function' && !rouletteSpinning) {
+        renderBingoRoulette();
+      }
     }, () => {});
 
     onSnapshot(ATTENDEE_PROFILES_QUERY, (snap) => {
@@ -3208,10 +3465,698 @@
         .sort((a, b) => toMs(b.lockedAt || b.updatedAt) - toMs(a.lockedAt || a.updatedAt));
       adminBingoLoaded = true;
       renderAdminBingoStats();
+      if (!rouletteSpinning) renderBingoRoulette();
     }, (err) => {
       console.error('Admin Bingo stats listener error:', err);
       adminBingoLoaded = true;
       renderAdminBingoStats();
+      if (!rouletteSpinning) renderBingoRoulette();
+    });
+
+    // =========================================================================
+    // HUMAN BINGO LIVE DRAWING ROULETTE ENGINE
+    // =========================================================================
+    const ROULETTE_STORAGE_KEY = 'tg2026_admin_bingo_draw_v1';
+    const ROULETTE_SLICE_COLORS = [
+      { bg: '#800e13', fg: '#fbf9f5' },
+      { bg: '#f4ebda', fg: '#2b1614' },
+      { bg: '#5d6044', fg: '#fbf9f5' },
+      { bg: '#c98a12', fg: '#261306' },
+      { bg: '#5b0006', fg: '#fbf9f5' },
+      { bg: '#e5dbc7', fg: '#2b1614' }
+    ];
+
+    let roulettePoolMode = 'cards'; // 'cards' | 'all'
+    let rouletteDrawn = [];         // [{ guestKey, name, familyMember, cardCount, drawnAtMs }]
+    let rouletteExcludedKeys = new Set();
+    let rouletteRotation = 0;       // current angle in radians
+    let rouletteSpinning = false;
+    let rouletteSoundEnabled = true;
+    let rouletteTvFullscreen = false;
+    let rouletteAudioCtx = null;
+
+    function loadRouletteState() {
+      try {
+        const raw = localStorage.getItem(ROULETTE_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.poolMode === 'cards' || parsed.poolMode === 'all')) {
+          roulettePoolMode = parsed.poolMode;
+        }
+        if (Array.isArray(parsed?.drawn)) {
+          rouletteDrawn = parsed.drawn.filter((item) => item && item.guestKey && item.name);
+        }
+        if (Array.isArray(parsed?.excluded)) {
+          rouletteExcludedKeys = new Set(parsed.excluded.filter(Boolean));
+        }
+      } catch (_) {}
+    }
+
+    function saveRouletteState() {
+      try {
+        localStorage.setItem(ROULETTE_STORAGE_KEY, JSON.stringify({
+          poolMode: roulettePoolMode,
+          drawn: rouletteDrawn,
+          excluded: [...rouletteExcludedKeys]
+        }));
+      } catch (_) {}
+    }
+
+    function rouletteCryptoRandInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const buf = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        let v = 0;
+        do {
+          window.crypto.getRandomValues(buf);
+          v = buf[0];
+        } while (v >= limit);
+        return v % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function ensureRouletteAudio() {
+      if (!rouletteSoundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!rouletteAudioCtx) {
+        try { rouletteAudioCtx = new Ctx(); } catch (_) { return null; }
+      }
+      if (rouletteAudioCtx.state === 'suspended') {
+        rouletteAudioCtx.resume().catch(() => {});
+      }
+      return rouletteAudioCtx;
+    }
+
+    function playRouletteTick() {
+      const ctx = ensureRouletteAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.025);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.032);
+      } catch (_) {}
+    }
+
+    function playRouletteWinChime() {
+      const ctx = ensureRouletteAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const start = now + i * 0.085;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.45);
+        });
+      } catch (_) {}
+    }
+
+    function fireRouletteConfetti() {
+      const layer = document.getElementById('roulette-confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#800e13', '#d49b1d', '#5d6044', '#e07a5f', '#fbf9f5', '#c7326e'];
+      for (let i = 0; i < 42; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'roulette-confetti-bit';
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.background = colors[i % colors.length];
+        bit.style.animationDelay = `${(Math.random() * 0.35).toFixed(2)}s`;
+        bit.style.animationDuration = `${(1.6 + Math.random() * 0.9).toFixed(2)}s`;
+        layer.appendChild(bit);
+      }
+      setTimeout(() => { layer.innerHTML = ''; }, 2900);
+    }
+
+    function getRouletteShortLabel(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return 'Guest';
+      const parts = clean.split(/\s+/);
+      if (parts.length <= 1) return clean.slice(0, 14);
+      const compact = `${parts[0]} ${parts[parts.length - 1][0]}.`;
+      return compact.length > 14 ? `${parts[0].slice(0, 12)}…` : compact;
+    }
+
+    function getRouletteCardCountsMap() {
+      const counts = new Map();
+      const lockedCards = adminBingoCards.filter((c) => Boolean(c && c.locked));
+      lockedCards.forEach((card) => {
+        const seenOnThisCard = new Set();
+        const picks = card.picks || {};
+        Object.values(picks).forEach((pick) => {
+          const name = String(pick?.name || '').trim();
+          if (!name) return;
+          const fam = String(pick?.familyMember || '').trim();
+          const key = String(pick?.guestKey || makeGuestKey(name, fam));
+          if (seenOnThisCard.has(key)) return;
+          seenOnThisCard.add(key);
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+      });
+      return counts;
+    }
+
+    function getRouletteBasePool() {
+      const cardCounts = getRouletteCardCountsMap();
+      const map = new Map();
+
+      if (roulettePoolMode === 'cards') {
+        const lockedCards = adminBingoCards.filter((c) => Boolean(c && c.locked));
+        lockedCards.forEach((card) => {
+          // Include the card holder themselves
+          const pName = String(card.playerName || '').trim();
+          const pFam = String(card.playerFamily || '').trim();
+          const pKey = String(card.playerKey || (pName ? makeGuestKey(pName, pFam) : ''));
+          if (pName && pKey && !map.has(pKey)) {
+            map.set(pKey, {
+              guestKey: pKey,
+              name: pName,
+              familyMember: pFam,
+              cardCount: cardCounts.get(pKey) || 0
+            });
+          }
+          // Include every participant placed on their card
+          const picks = card.picks || {};
+          Object.values(picks).forEach((pick) => {
+            const name = String(pick?.name || '').trim();
+            if (!name) return;
+            const fam = String(pick?.familyMember || '').trim();
+            const key = String(pick?.guestKey || makeGuestKey(name, fam));
+            if (!map.has(key)) {
+              map.set(key, {
+                guestKey: key,
+                name,
+                familyMember: fam,
+                cardCount: cardCounts.get(key) || 0
+              });
+            }
+          });
+        });
+      } else {
+        getAdminCombinedAttendees().forEach((g) => {
+          if (!map.has(g.guestKey)) {
+            map.set(g.guestKey, {
+              guestKey: g.guestKey,
+              name: g.name,
+              familyMember: g.familyMember,
+              cardCount: cardCounts.get(g.guestKey) || 0
+            });
+          }
+        });
+      }
+
+      return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function getRouletteRemainingPool() {
+      const drawnKeys = new Set(rouletteDrawn.map((d) => d.guestKey));
+      return getRouletteBasePool().filter(
+        (p) => !drawnKeys.has(p.guestKey) && !rouletteExcludedKeys.has(p.guestKey)
+      );
+    }
+
+    function drawRouletteWheel(pool, angleRad) {
+      const canvas = document.getElementById('bingo-roulette-canvas');
+      if (!canvas) return;
+      const cssSize = Math.round(canvas.clientWidth || 320);
+      if (cssSize <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const targetPx = Math.round(cssSize * dpr);
+      if (canvas.width !== targetPx || canvas.height !== targetPx) {
+        canvas.width = targetPx;
+        canvas.height = targetPx;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssSize, cssSize);
+
+      const cx = cssSize / 2;
+      const cy = cssSize / 2;
+      const outerR = cssSize / 2 - 6;
+
+      // Outer ornate rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR + 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#c98a12';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fillStyle = '#f5f0e6';
+      ctx.fill();
+
+      const count = pool.length;
+      if (count === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR - 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#efeeea';
+        ctx.fill();
+        ctx.fillStyle = '#58413f';
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const emptyText = rouletteDrawn.length > 0
+          ? 'All Names Drawn!'
+          : (roulettePoolMode === 'cards' ? 'No Locked Cards Yet' : 'No Guests in Pool');
+        ctx.fillText(emptyText, cx, cy - 42);
+        ctx.restore();
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / count;
+      const fontSize = count <= 10 ? 13.5 : (count <= 18 ? 11.5 : (count <= 28 ? 9.8 : (count <= 40 ? 8.5 : 7.4)));
+
+      for (let i = 0; i < count; i++) {
+        const startA = angleRad + i * sliceAngle;
+        const endA = startA + sliceAngle;
+        const palette = ROULETTE_SLICE_COLORS[i % ROULETTE_SLICE_COLORS.length];
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, outerR - 1, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = palette.bg;
+        ctx.fill();
+        ctx.lineWidth = count > 24 ? 0.9 : 1.4;
+        ctx.strokeStyle = 'rgba(251, 249, 245, 0.72)';
+        ctx.stroke();
+
+        // Radial label
+        const midA = startA + sliceAngle / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(midA);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = palette.fg;
+        ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+        const label = getRouletteShortLabel(pool[i].name);
+        ctx.fillText(label, outerR - 13, 0, outerR - 58);
+        ctx.restore();
+      }
+
+      // Rim peg dots around perimeter
+      const pegCount = Math.min(count, 36);
+      const pegStep = (Math.PI * 2) / pegCount;
+      for (let i = 0; i < pegCount; i++) {
+        const a = angleRad + i * pegStep;
+        const px = cx + Math.cos(a) * (outerR - 4);
+        const py = cy + Math.sin(a) * (outerR - 4);
+        ctx.beginPath();
+        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe39b';
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function renderBingoRoulette() {
+      const remaining = getRouletteRemainingPool();
+      const drawnCount = rouletteDrawn.length;
+      const lockedCardsCount = adminBingoCards.filter((c) => Boolean(c && c.locked)).length;
+
+      // Pool mode pills active state
+      document.querySelectorAll('#roulette-pool-mode-row .roulette-pool-btn').forEach((b) => {
+        const active = b.getAttribute('data-roulette-pool') === roulettePoolMode;
+        b.classList.toggle('bg-primary', active);
+        b.classList.toggle('text-on-primary', active);
+        b.classList.toggle('bg-surface-container', !active);
+        b.classList.toggle('text-on-surface-variant', !active);
+      });
+
+      const summaryEl = document.getElementById('roulette-pool-summary');
+      const badgeEl = document.getElementById('roulette-counts-badge');
+      const spinBtn = document.getElementById('roulette-spin-btn');
+      const spinLabel = document.getElementById('roulette-spin-label');
+      const centerSpinBtn = document.getElementById('roulette-center-spin-btn');
+      const undoBtn = document.getElementById('roulette-undo-btn');
+      const resetBtn = document.getElementById('roulette-reset-btn');
+      const soundIcon = document.getElementById('roulette-sound-icon');
+
+      if (summaryEl) {
+        if (roulettePoolMode === 'cards' && lockedCardsCount === 0) {
+          summaryEl.textContent = 'No locked cards yet — switch to “All Guests (Test)” to test-spin now!';
+        } else {
+          summaryEl.textContent = `${remaining.length} remaining in draw pool · ${drawnCount} called`;
+        }
+      }
+      if (badgeEl) badgeEl.textContent = `${remaining.length} left · ${drawnCount} drawn`;
+      if (soundIcon) soundIcon.textContent = rouletteSoundEnabled ? 'volume_up' : 'volume_off';
+
+      const canSpin = !rouletteSpinning && remaining.length > 0;
+      if (spinBtn) spinBtn.disabled = !canSpin;
+      if (centerSpinBtn) {
+        centerSpinBtn.disabled = !canSpin;
+        centerSpinBtn.textContent = rouletteSpinning ? '...' : 'Spin';
+      }
+      if (spinLabel) {
+        if (rouletteSpinning) spinLabel.textContent = 'Spinning...';
+        else if (remaining.length === 0) spinLabel.textContent = drawnCount > 0 ? 'All Names Drawn!' : 'No Names in Pool';
+        else spinLabel.textContent = `Spin Roulette (${remaining.length} left)`;
+      }
+      if (undoBtn) undoBtn.disabled = rouletteSpinning || drawnCount === 0;
+      if (resetBtn) resetBtn.disabled = rouletteSpinning || (drawnCount === 0 && rouletteExcludedKeys.size === 0);
+
+      // Update Reveal Box with latest called winner (when not spinning)
+      if (!rouletteSpinning) {
+        const eyebrowEl = document.getElementById('roulette-reveal-eyebrow');
+        const nameEl = document.getElementById('roulette-reveal-name');
+        const metaEl = document.getElementById('roulette-reveal-meta');
+        const latest = rouletteDrawn[rouletteDrawn.length - 1];
+        if (latest) {
+          const swatchClass = FAMILY_COLORS[latest.familyMember]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
+          const liveCardCount = getRouletteCardCountsMap().get(latest.guestKey) ?? latest.cardCount ?? 0;
+          if (eyebrowEl) eyebrowEl.textContent = `Draw #${drawnCount} · Called & Removed`;
+          if (nameEl) nameEl.textContent = latest.name;
+          if (metaEl) {
+            metaEl.innerHTML = `
+              ${latest.familyMember ? `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full ${swatchClass}"></span><span>Team ${escapeHtml(latest.familyMember)}</span></span>` : ''}
+              ${lockedCardsCount > 0 ? `<span>·</span><span>On <strong>${liveCardCount}</strong> locked card${liveCardCount === 1 ? '' : 's'}</span>` : ''}
+            `;
+          }
+        } else {
+          if (eyebrowEl) eyebrowEl.textContent = 'Ready to Draw';
+          if (nameEl) nameEl.textContent = remaining.length > 0 ? 'Spin the Wheel!' : 'Waiting for Cards';
+          if (metaEl) {
+            metaEl.textContent = remaining.length > 0
+              ? 'Each drawn name is announced and removed from the pool'
+              : 'Tap “All Guests (Test)” above to try a test spin anytime';
+          }
+        }
+      }
+
+      // Draw Canvas Wheel
+      drawRouletteWheel(remaining, rouletteRotation);
+
+      // Render Called Names History (newest first, searchable)
+      const histCountEl = document.getElementById('roulette-history-count');
+      const histListEl = document.getElementById('roulette-history-list');
+      const histSearch = (document.getElementById('roulette-history-search')?.value || '').trim().toLowerCase();
+      if (histCountEl) histCountEl.textContent = String(drawnCount);
+      if (histListEl) {
+        const numbered = rouletteDrawn.map((item, idx) => ({ ...item, drawNum: idx + 1 })).reverse();
+        const filtered = histSearch
+          ? numbered.filter((item) => `${item.name} ${item.familyMember || ''} #${item.drawNum}`.toLowerCase().includes(histSearch))
+          : numbered;
+
+        if (numbered.length === 0) {
+          histListEl.innerHTML = `<p class="font-body-md text-[12.5px] text-on-surface-variant py-1">No names drawn yet. Spin the roulette to begin!</p>`;
+        } else if (filtered.length === 0) {
+          histListEl.innerHTML = `<p class="font-body-md text-[12.5px] text-error py-1">“${escapeHtml(histSearch)}” has NOT been called yet.</p>`;
+        } else {
+          histListEl.innerHTML = filtered.map((item, i) => {
+            const isNewest = item.drawNum === drawnCount && !histSearch;
+            const swatchClass = FAMILY_COLORS[item.familyMember]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${isNewest ? 'bg-primary-container/10 border border-primary-container/30' : 'bg-surface-container-lowest border border-outline-variant/40'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded-[9999px] ${isNewest ? 'bg-primary-container text-on-primary' : 'bg-surface-container text-on-surface-variant'} font-label-sm text-[10.5px] font-bold shrink-0">#${item.drawNum}</span>
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
+                  <div class="min-w-0">
+                    <div class="font-label-lg text-[13px] ${isNewest ? 'text-primary font-bold' : 'text-on-surface'} truncate">${escapeHtml(item.name)}</div>
+                    ${item.familyMember ? `<div class="font-label-sm text-[10.5px] text-on-surface-variant truncate">Team ${escapeHtml(item.familyMember)}</div>` : ''}
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[9999px] bg-secondary-container/70 text-secondary font-label-sm text-[10px] shrink-0">
+                  <span class="material-symbols-outlined text-[12px]">check</span>
+                  <span>Called</span>
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Collapsible Remaining Draw Pool
+      const poolSubEl = document.getElementById('roulette-pool-drawer-sub');
+      const remListEl = document.getElementById('roulette-remaining-list');
+      if (poolSubEl) {
+        poolSubEl.textContent = `${remaining.length} name${remaining.length === 1 ? '' : 's'} still in the wheel`;
+      }
+      if (remListEl) {
+        if (remaining.length === 0) {
+          remListEl.innerHTML = `<p class="font-body-md text-[12.5px] text-on-surface-variant">No names left in the draw pool.</p>`;
+        } else {
+          remListEl.innerHTML = remaining.map((p) => {
+            const swatchClass = FAMILY_COLORS[p.familyMember]?.swatchClass || 'bg-surface-container border border-outline-variant/60';
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${swatchClass}"></span>
+                  <div class="min-w-0">
+                    <div class="font-label-lg text-[12.5px] text-on-surface truncate">${escapeHtml(p.name)}</div>
+                    <div class="font-label-sm text-[10px] text-on-surface-variant truncate">
+                      ${p.familyMember ? `Team ${escapeHtml(p.familyMember)}` : 'Guest'}${p.cardCount > 0 ? ` · on ${p.cardCount} card${p.cardCount === 1 ? '' : 's'}` : ''}
+                    </div>
+                  </div>
+                </div>
+                <button type="button" data-roulette-exclude="${escapeHtml(p.guestKey)}" data-roulette-exclude-name="${escapeHtml(p.name)}" class="shrink-0 inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-sm text-[10.5px] transition-colors" title="Remove from draw pool">
+                  <span class="material-symbols-outlined text-[13px]">close</span>
+                  <span>Remove</span>
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function spinBingoRoulette() {
+      if (rouletteSpinning) return;
+      const pool = getRouletteRemainingPool();
+      if (pool.length === 0) {
+        showToast('No names remaining in the draw pool!');
+        return;
+      }
+
+      ensureRouletteAudio();
+      rouletteSpinning = true;
+      renderBingoRoulette();
+
+      const winnerIdx = rouletteCryptoRandInt(pool.length);
+      const winner = pool[winnerIdx];
+      const sliceAngle = (Math.PI * 2) / pool.length;
+      // Land cleanly inside the winning slice (between 22% and 78% of its arc)
+      const jitter = 0.22 + (rouletteCryptoRandInt(560) / 1000);
+      const twoPi = Math.PI * 2;
+      const startAngle = rouletteRotation;
+      const desiredMod = (((-Math.PI / 2 - (winnerIdx + jitter) * sliceAngle) % twoPi) + twoPi) % twoPi;
+      const currentMod = ((startAngle % twoPi) + twoPi) % twoPi;
+      let delta = desiredMod - currentMod;
+      if (delta < 0) delta += twoPi;
+      const extraSpins = 6 + rouletteCryptoRandInt(3); // 6 to 8 full spins
+      const totalDelta = extraSpins * twoPi + delta;
+      const durationMs = 4200;
+      const startTime = performance.now();
+
+      const pointerEl = document.getElementById('roulette-pointer');
+      const eyebrowEl = document.getElementById('roulette-reveal-eyebrow');
+      const nameEl = document.getElementById('roulette-reveal-name');
+      const metaEl = document.getElementById('roulette-reveal-meta');
+      if (eyebrowEl) eyebrowEl.textContent = `Spinning Draw #${rouletteDrawn.length + 1}...`;
+      if (metaEl) metaEl.textContent = 'Selecting a random name from the pool...';
+
+      let lastSliceUnderPointer = -1;
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        // Smooth quartic ease-out for realistic roulette wheel deceleration
+        const eased = 1 - Math.pow(1 - t, 4);
+        const currentAngle = startAngle + totalDelta * eased;
+        rouletteRotation = currentAngle;
+
+        drawRouletteWheel(pool, currentAngle);
+
+        const idxUnder = Math.floor(((((-Math.PI / 2 - currentAngle) % twoPi) + twoPi) % twoPi) / sliceAngle) % pool.length;
+        if (idxUnder !== lastSliceUnderPointer) {
+          lastSliceUnderPointer = idxUnder;
+          if (nameEl && pool[idxUnder]) {
+            nameEl.textContent = pool[idxUnder].name;
+          }
+          playRouletteTick();
+          if (pointerEl) {
+            pointerEl.classList.add('is-tick');
+            setTimeout(() => pointerEl.classList.remove('is-tick'), 55);
+          }
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+          return;
+        }
+
+        // Spin complete: commit winner, remove from remaining pool, celebrate!
+        rouletteRotation = currentAngle % twoPi;
+        rouletteDrawn.push({
+          guestKey: winner.guestKey,
+          name: winner.name,
+          familyMember: winner.familyMember || '',
+          cardCount: winner.cardCount || 0,
+          drawnAtMs: Date.now()
+        });
+        saveRouletteState();
+        rouletteSpinning = false;
+
+        playRouletteWinChime();
+        fireRouletteConfetti();
+        renderBingoRoulette();
+
+        const revealBox = document.getElementById('roulette-reveal-box');
+        if (revealBox) {
+          revealBox.classList.remove('roulette-reveal-pop');
+          void revealBox.offsetWidth;
+          revealBox.classList.add('roulette-reveal-pop');
+        }
+        showToast(`Drawn #${rouletteDrawn.length}: ${winner.name}!`, 3400);
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    // Bingo Sub-Tabs (Live Draw Roulette vs Category Stats)
+    document.getElementById('bingo-sub-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bingo-subtab]');
+      if (!btn) return;
+      const sub = btn.getAttribute('data-bingo-subtab');
+      const drawEl = document.getElementById('bingo-subpanel-draw');
+      const statsEl = document.getElementById('bingo-subpanel-stats');
+      const showDraw = sub === 'draw';
+      drawEl?.classList.toggle('hidden', !showDraw);
+      drawEl?.classList.toggle('flex', showDraw);
+      statsEl?.classList.toggle('hidden', showDraw);
+      statsEl?.classList.toggle('flex', !showDraw);
+
+      document.querySelectorAll('#bingo-sub-tabs .bingo-subtab-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-surface-container-lowest', active);
+        b.classList.toggle('text-primary', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-on-surface-variant', !active);
+        b.classList.toggle('hover:text-primary', !active);
+      });
+
+      if (showDraw) {
+        requestAnimationFrame(() => renderBingoRoulette());
+      }
+    });
+
+    // Pool Mode Switch (Card Participants vs All Guests)
+    document.getElementById('roulette-pool-mode-row')?.addEventListener('click', (e) => {
+      if (rouletteSpinning) return;
+      const btn = e.target.closest('[data-roulette-pool]');
+      if (!btn) return;
+      const nextMode = btn.getAttribute('data-roulette-pool');
+      if (nextMode !== 'cards' && nextMode !== 'all') return;
+      roulettePoolMode = nextMode;
+      saveRouletteState();
+      renderBingoRoulette();
+    });
+
+    document.getElementById('roulette-spin-btn')?.addEventListener('click', spinBingoRoulette);
+    document.getElementById('roulette-center-spin-btn')?.addEventListener('click', spinBingoRoulette);
+
+    document.getElementById('roulette-sound-btn')?.addEventListener('click', () => {
+      rouletteSoundEnabled = !rouletteSoundEnabled;
+      renderBingoRoulette();
+      showToast(rouletteSoundEnabled ? 'Roulette sound ON' : 'Roulette sound muted');
+    });
+
+    document.getElementById('roulette-tv-btn')?.addEventListener('click', () => {
+      const shell = document.getElementById('roulette-stage-shell');
+      const icon = document.getElementById('roulette-tv-icon');
+      const label = document.getElementById('roulette-tv-label');
+      rouletteTvFullscreen = !rouletteTvFullscreen;
+      shell?.classList.toggle('is-tv-fullscreen', rouletteTvFullscreen);
+      if (icon) icon.textContent = rouletteTvFullscreen ? 'fullscreen_exit' : 'fullscreen';
+      if (label) label.textContent = rouletteTvFullscreen ? 'Exit TV' : 'TV Mode';
+      requestAnimationFrame(() => renderBingoRoulette());
+    });
+
+    document.getElementById('roulette-undo-btn')?.addEventListener('click', () => {
+      if (rouletteSpinning || rouletteDrawn.length === 0) return;
+      const undone = rouletteDrawn.pop();
+      saveRouletteState();
+      renderBingoRoulette();
+      showToast(`Returned ${undone.name} back to the draw pool`);
+    });
+
+    document.getElementById('roulette-reset-btn')?.addEventListener('click', async () => {
+      if (rouletteSpinning) return;
+      const ok = await confirmAction({
+        title: 'Reset Human Bingo Draw?',
+        message: 'This clears all called names and returns everyone back into the roulette draw pool for a fresh round.',
+        confirmLabel: 'Reset Draw',
+        variant: 'danger',
+        icon: 'restart_alt'
+      });
+      if (!ok) return;
+      rouletteDrawn = [];
+      rouletteExcludedKeys.clear();
+      rouletteRotation = 0;
+      saveRouletteState();
+      renderBingoRoulette();
+      showToast('Draw pool reset — ready for a new round!');
+    });
+
+    document.getElementById('roulette-history-search')?.addEventListener('input', renderBingoRoulette);
+
+    const roulettePoolDrawer = document.getElementById('roulette-pool-drawer');
+    const roulettePoolToggle = document.getElementById('roulette-pool-toggle');
+    roulettePoolToggle?.addEventListener('click', () => {
+      if (!roulettePoolDrawer) return;
+      const nextOpen = roulettePoolDrawer.getAttribute('data-open') !== 'true';
+      roulettePoolDrawer.setAttribute('data-open', nextOpen ? 'true' : 'false');
+      roulettePoolToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    });
+
+    document.getElementById('roulette-remaining-list')?.addEventListener('click', (e) => {
+      if (rouletteSpinning) return;
+      const btn = e.target.closest('[data-roulette-exclude]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-roulette-exclude');
+      const name = btn.getAttribute('data-roulette-exclude-name') || 'Guest';
+      if (!key) return;
+      rouletteExcludedKeys.add(key);
+      saveRouletteState();
+      renderBingoRoulette();
+      showToast(`Removed ${name} from the draw pool`);
+    });
+
+    window.addEventListener('resize', () => {
+      if (!rouletteSpinning) {
+        drawRouletteWheel(getRouletteRemainingPool(), rouletteRotation);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rouletteTvFullscreen) {
+        document.getElementById('roulette-tv-btn')?.click();
+      }
     });
 
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
@@ -3221,10 +4166,12 @@
       if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
 
+    loadRouletteState();
     populateAdminAttendeeTeamFilter();
     renderAdminAttendees();
     renderAdminInvites();
     renderAdminBingoStats();
+    renderBingoRoulette();
     renderTestUsersToggle();
     renderAdminGames();
   </script>
