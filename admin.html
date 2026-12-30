@@ -546,6 +546,21 @@
           </div>
         </div>
 
+        <!-- Firestore Quota Reached Alert (only shown if resource-exhausted) -->
+        <div id="firestore-quota-alert" class="hidden flex-col gap-1.5 p-3.5 rounded-xl bg-error-container text-on-error-container border border-error/30 shadow-sm text-[12.5px] leading-relaxed">
+          <div class="flex items-center gap-2 font-bold">
+            <span class="material-symbols-outlined text-[18px] shrink-0">warning</span>
+            <span>Firebase Daily Quota Reached (Spark Free Plan)</span>
+          </div>
+          <p>
+            Firestore blocked this read/write because the <strong>thanksgiving-party</strong> project reached its free daily limit (50K reads / 20K writes, resets daily at 4:00 PM PHT / midnight PST). To restore live features immediately, switch to the <strong>Blaze</strong> pay-as-you-go plan in Firebase Console (still includes the same free daily allowance).
+          </p>
+          <a href="https://console.firebase.google.com/project/thanksgiving-party/usage" target="_blank" rel="noopener" class="inline-flex items-center gap-1 self-start mt-0.5 px-3 py-1.5 rounded-lg bg-error text-on-error font-label-sm text-[11px] font-bold uppercase tracking-wider hover:opacity-95 transition-opacity">
+            <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+            <span>Open Firebase Usage &amp; Billing</span>
+          </a>
+        </div>
+
         <!-- Summary Stats Banner -->
         <div class="grid grid-cols-2 gap-space-sm">
           <div class="bg-secondary-container/70 border border-secondary/20 rounded-xl p-space-sm flex flex-col gap-0.5 shadow-sm">
@@ -1374,7 +1389,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      initializeFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, where, serverTimestamp, runTransaction
+      initializeFirestore, collection, doc, setDoc, updateDoc, deleteDoc, deleteField, FieldPath, onSnapshot, query, where, serverTimestamp, runTransaction
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2199,6 +2214,19 @@
       el.classList.toggle('flex', show);
     }
 
+    function isQuotaError(err) {
+      const code = String(err?.code || '').toLowerCase();
+      const msg = String(err?.message || '').toLowerCase();
+      return code === 'resource-exhausted' || msg.includes('quota exceeded') || msg.includes('resource_exhausted');
+    }
+
+    function showQuotaAlert(show) {
+      const el = document.getElementById('firestore-quota-alert');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
     async function expireDropIfStillActive(dropId) {
       if (!currentDropDoc || currentDropDoc.dropId !== dropId || currentDropDoc.status !== 'active') return;
       try {
@@ -2452,9 +2480,11 @@
 
     onSnapshot(LUCKY_DROP_REF, (snap) => {
       showDropRulesAlert(false);
+      showQuotaAlert(false);
       renderAdminDropState(snap.exists() ? snap.data() : null);
     }, (err) => {
       if (err?.code === 'permission-denied') showDropRulesAlert(true);
+      if (isQuotaError(err)) showQuotaAlert(true);
     });
 
     // ---------- Checked-In Guest Device Locks (Host Management) ----------
@@ -2472,8 +2502,9 @@
 
     function renderAdminGuestClaims(claimsObj) {
       adminGuestClaims = (claimsObj && typeof claimsObj === 'object') ? claimsObj : {};
-      const entries = Object.values(adminGuestClaims)
-        .filter((item) => item && item.guestKey)
+      const entries = Object.entries(adminGuestClaims)
+        .filter(([mapKey, item]) => mapKey && item && typeof item === 'object')
+        .map(([mapKey, item]) => ({ ...item, _mapKey: mapKey }))
         .sort((a, b) => (Number(b.claimedAtMs) || 0) - (Number(a.claimedAtMs) || 0));
 
       const countEl = document.getElementById('admin-guest-claims-count');
@@ -2503,7 +2534,7 @@
                 <p class="font-body-md text-[11px] text-on-surface-variant truncate">${escapeHtml(item.family || 'Guest')}</p>
               </div>
             </div>
-            <button type="button" data-release-guest-key="${escapeHtml(item.guestKey)}" data-release-guest-name="${escapeHtml(item.name || 'Guest')}" class="px-2.5 py-1 rounded-[9999px] bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-error font-label-sm text-[10px] uppercase tracking-wider shrink-0 transition-colors">
+            <button type="button" data-release-guest-key="${escapeHtml(item._mapKey)}" data-release-guest-name="${escapeHtml(item.name || 'Guest')}" class="px-2.5 py-1 rounded-[9999px] bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-error font-label-sm text-[10px] uppercase tracking-wider shrink-0 transition-colors">
               Release
             </button>
           </div>
@@ -2518,10 +2549,16 @@
           allowTestUsers: nextVal,
           updatedAt: serverTimestamp()
         }, { merge: true });
+        showQuotaAlert(false);
         showToast(nextVal ? 'Test Users shown in guest picker' : 'Test Users hidden from guest picker');
       } catch (err) {
         console.error('Toggle test users error:', err);
         if (err?.code === 'permission-denied') showDropRulesAlert(true);
+        if (isQuotaError(err)) {
+          showQuotaAlert(true);
+          showToast('Firebase daily quota reached — see banner at top');
+          return;
+        }
         showToast('Could not update Test Users setting');
       }
     });
@@ -2542,28 +2579,34 @@
       });
       if (!ok) return;
 
+      btn.disabled = true;
       try {
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(GUEST_CLAIMS_REF);
-          const snapData = snap.exists() ? snap.data() : {};
-          const nextClaims = (snapData?.claims && typeof snapData.claims === 'object')
-            ? { ...snapData.claims }
-            : {};
-          const currentAllowTest = typeof snapData?.allowTestUsers === 'boolean'
-            ? snapData.allowTestUsers
-            : true;
-          delete nextClaims[key];
-          tx.set(GUEST_CLAIMS_REF, {
-            claims: nextClaims,
-            allowTestUsers: currentAllowTest,
-            updatedAt: serverTimestamp()
-          });
-        });
+        await updateDoc(
+          GUEST_CLAIMS_REF,
+          new FieldPath('claims', key),
+          deleteField(),
+          'updatedAt',
+          serverTimestamp()
+        );
+        showQuotaAlert(false);
         showToast(`${name} is available again`);
       } catch (err) {
+        if (err?.code === 'not-found') {
+          showToast(`${name} is already available`);
+          return;
+        }
         console.error('Release guest error:', err);
-        if (err?.code === 'permission-denied') showDropRulesAlert(true);
-        showToast('Could not release guest name');
+        if (err?.code === 'permission-denied') {
+          showDropRulesAlert(true);
+          showToast('Permission denied — check Firestore rules');
+        } else if (isQuotaError(err)) {
+          showQuotaAlert(true);
+          showToast('Firebase daily quota reached — upgrade to Blaze or wait for reset');
+        } else {
+          showToast(`Could not release guest name (${err?.code || 'connection error'})`);
+        }
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -2588,20 +2631,31 @@
           allowTestUsers: adminAllowTestUsers,
           updatedAt: serverTimestamp()
         });
+        showQuotaAlert(false);
         showToast('All checked-in guest locks reset');
       } catch (err) {
         console.error('Reset all guest claims error:', err);
         if (err?.code === 'permission-denied') showDropRulesAlert(true);
+        if (isQuotaError(err)) {
+          showQuotaAlert(true);
+          showToast('Firebase daily quota reached — upgrade to Blaze or wait for reset');
+          return;
+        }
         showToast('Could not reset guest locks');
       }
     });
 
     onSnapshot(GUEST_CLAIMS_REF, (snap) => {
+      showQuotaAlert(false);
       const snapData = snap.exists() ? snap.data() : {};
       adminAllowTestUsers = typeof snapData?.allowTestUsers === 'boolean' ? snapData.allowTestUsers : true;
       renderTestUsersToggle();
       renderAdminGuestClaims(snapData?.claims || {});
-    }, () => {});
+    }, (err) => {
+      console.error('Guest claims listener error:', err);
+      if (err?.code === 'permission-denied') showDropRulesAlert(true);
+      if (isQuotaError(err)) showQuotaAlert(true);
+    });
 
     // ---------- 2026 Live Gallery Manager (Per-Photo Docs + Legacy Cleanup) ----------
     let adminLiveGalleryItems = [];
