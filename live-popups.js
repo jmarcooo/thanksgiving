@@ -9,8 +9,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 (function initThanksgivingLivePopups() {
-  // Never run on admin.html or tune-tv.html (exempt) or on pages that already mount native popups (index.html)
-  if (/(?:admin|tune-tv)\.html$/i.test(window.location.pathname)) return;
+  // Never run on admin.html, tune-tv.html, or party-screen.html (exempt) or on pages that already mount native popups (index.html)
+  if (/(?:admin|tune-tv|party-screen)\.html$/i.test(window.location.pathname)) return;
   if (
     document.getElementById('lucky-drop-modal') ||
     document.getElementById('tune-answer-modal') ||

@@ -516,11 +516,17 @@
     <div class="max-w-xl mx-auto w-full flex flex-col">
       <section id="view-games-and-activities" class="flex flex-col w-full px-margin-mobile pt-space-lg pb-8 gap-space-lg">
         <div class="flex flex-col items-start gap-space-sm">
-          <div class="w-full flex items-center justify-between gap-2">
-            <a href="./index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors">
-              <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-              <span>Back to Hub</span>
-            </a>
+          <div class="w-full flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <a href="./index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-[12px] transition-colors">
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span>Back to Hub</span>
+              </a>
+              <a href="./party-screen.html" target="_blank" rel="noopener" title="Open Attendees Full-Screen Party Idle Screen with QR Code" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-secondary-container/85 hover:bg-secondary-container text-secondary font-label-sm text-[12px] font-bold transition-colors">
+                <span class="material-symbols-outlined text-[16px]">tv</span>
+                <span>Party Screen</span>
+              </a>
+            </div>
             <div class="flex items-center gap-1.5">
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[9999px] bg-error-container text-on-error-container font-label-sm text-[10px] uppercase tracking-wider">
                 <span class="material-symbols-outlined text-[13px]">admin_panel_settings</span>
@@ -819,8 +825,12 @@
                 <span class="font-title-md text-[16px] font-semibold text-primary">Attendee Cards</span>
                 <span id="admin-attendees-count" class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px]">0</span>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="admin-attendees-photos-stat" class="inline-flex items-center px-2.5 py-0.5 rounded-[9999px] bg-secondary-container text-secondary font-label-sm text-[10px] uppercase tracking-wider">0 photos set</span>
+                <a href="./party-screen.html" target="_blank" rel="noopener" title="Open Full-Screen Attendees Party Idle Screen with QR Code" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-sm text-[10.5px] font-bold transition-colors">
+                  <span class="material-symbols-outlined text-[14px]">fullscreen</span>
+                  <span>Party Screen</span>
+                </a>
                 <button type="button" id="admin-attendees-panel-export-btn" title="Export attendees list to Excel (.xlsx)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-[10.5px] transition-colors">
                   <span class="material-symbols-outlined text-[14px]">download</span>
                   <span>Excel</span>

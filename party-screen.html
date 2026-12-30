@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Party Idle Screen · Attendees — Thanksgiving 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #fbf9f5;
+      --surface: #ffffff;
+      --surface-soft: #f4eee4;
+      --surface-warm: #fef6e4;
+      --primary: #5b0006;
+      --accent: #800e13;
+      --amber: #b97517;
+      --ink: #241914;
+      --muted: #6c5b50;
+      --border: rgba(91, 0, 6, 0.14);
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(185, 117, 23, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(128, 14, 19, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(185, 117, 23, 0.08) 0%, transparent 48%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.is-grid-mode {
+      overflow-y: auto;
+    }
+
+    /* Top Broadcast Bar */
+    .ps-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: max(14px, env(safe-area-inset-top)) clamp(18px, 2.5vw, 34px) 12px;
+      border-bottom: 1.5px solid rgba(91, 0, 6, 0.09);
+      background: rgba(251, 249, 245, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .ps-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .ps-emblem {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(128, 14, 19, 0.24);
+      flex-shrink: 0;
+    }
+
+    .ps-emblem .material-symbols-outlined {
+      font-size: 28px;
+      font-variation-settings: 'FILL' 1, 'wght' 500;
+    }
+
+    .ps-eyebrow {
+      font-size: clamp(10.5px, 0.9vw, 13px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+
+    .ps-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .ps-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 2.3vw, 36px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.08;
+    }
+
+    .ps-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 9999px;
+      background: rgba(128, 14, 19, 0.1);
+      color: var(--accent);
+      font-size: clamp(11.5px, 0.95vw, 14px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ps-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      transition: opacity 0.35s ease;
+    }
+
+    body.is-idle-fs .ps-controls {
+      opacity: 0.14;
+    }
+
+    body.is-idle-fs .ps-controls:hover {
+      opacity: 1;
+    }
+
+    .ps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ps-btn:hover {
+      background: var(--surface-soft);
+      border-color: rgba(128, 14, 19, 0.3);
+    }
+
+    .ps-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ps-btn.is-primary {
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(128, 14, 19, 0.25);
+    }
+
+    .ps-btn.is-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .ps-btn-icon {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* Main Split Stage: Attendees Showcase (Left) + Pinned QR Card (Right) */
+    .ps-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(260px, 23vw, 350px);
+      gap: clamp(16px, 2vw, 28px);
+      padding: clamp(14px, 1.8vw, 24px) clamp(16px, 2.4vw, 34px) max(16px, env(safe-area-inset-bottom));
+      align-items: stretch;
+    }
+
+    /* Left: Cards Showcase Area */
+    .ps-cards-zone {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(12px, 1.6vh, 20px);
+      overflow: hidden;
+      border-radius: 26px;
+    }
+
+    body.is-grid-mode .ps-stage {
+      overflow: visible;
+      align-items: start;
+    }
+
+    body.is-grid-mode .ps-cards-zone {
+      overflow: visible;
+      justify-content: flex-start;
+    }
+
+    /* Dual-Row Infinite Marquee (Showcase Mode) */
+    .ps-marquee-viewport {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(12px, 1.8vh, 22px);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+
+    .ps-marquee-row {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .ps-marquee-track {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.4vw, 22px);
+      width: max-content;
+      will-change: transform;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .ps-marquee-row.dir-left .ps-marquee-track {
+      animation-name: psDriftLeft;
+    }
+
+    .ps-marquee-row.dir-right .ps-marquee-track {
+      animation-name: psDriftRight;
+    }
+
+    body.is-paused .ps-marquee-track {
+      animation-play-state: paused !important;
+    }
+
+    @keyframes psDriftLeft {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    @keyframes psDriftRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* All Cards Grid Mode */
+    .ps-grid-wall {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(138px, 11vw, 185px), 1fr));
+      gap: clamp(12px, 1.2vw, 18px);
+      padding: 4px 2px 24px;
+      width: 100%;
+    }
+
+    body.is-grid-mode .ps-marquee-viewport {
+      display: none;
+    }
+
+    body.is-grid-mode .ps-grid-wall {
+      display: grid;
+    }
+
+    /* Illustrated 2:3 Attendee Card (Exact Thanksgiving 2026 Proportions) */
+    .ps-card {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      height: clamp(205px, 37.5vh, 390px);
+      width: auto;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #f5efe6;
+      box-shadow: 0 12px 28px rgba(74, 38, 23, 0.16);
+      border: 1.5px solid rgba(91, 0, 6, 0.1);
+      flex-shrink: 0;
+      container-type: inline-size;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .ps-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 18px 36px rgba(74, 38, 23, 0.24);
+    }
+
+    body.is-grid-mode .ps-card {
+      height: auto;
+      width: 100%;
+    }
+
+    .ps-card-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .ps-card-medallion {
+      position: absolute;
+      left: 50%;
+      top: 48.2%;
+      transform: translate(-50%, -50%);
+      width: 48.5%;
+      height: 34%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .ps-card-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .ps-card-monogram {
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 18cqi, 46px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .ps-card-role {
+      margin-top: 4px;
+      font-size: clamp(7.5px, 4.5cqi, 11px);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    .ps-card-nameplate {
+      position: absolute;
+      left: 13%;
+      right: 13%;
+      top: 74.2%;
+      height: 11.8%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .ps-card-name {
+      font-family: var(--font-serif);
+      font-size: clamp(12px, 7.6cqi, 20px);
+      font-weight: 700;
+      line-height: 1.08;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .ps-card-years {
+      font-family: var(--font-sans);
+      font-size: clamp(8px, 4.6cqi, 11.5px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      line-height: 1;
+    }
+
+    /* Right: Pinned Scan-to-Join QR Code Panel */
+    .ps-qr-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f8f1e4 100%);
+      border: 2px solid rgba(185, 117, 23, 0.36);
+      padding: clamp(18px, 2vw, 26px);
+      box-shadow: 0 18px 44px rgba(91, 0, 6, 0.11);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.is-grid-mode .ps-qr-panel {
+      position: sticky;
+      top: 18px;
+    }
+
+    .ps-qr-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ps-qr-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      background: rgba(128, 14, 19, 0.1);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .ps-qr-heading {
+      margin: 4px 0 0;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 1.9vw, 30px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.12;
+    }
+
+    .ps-qr-sub {
+      margin: 2px 0 0;
+      font-size: clamp(12.5px, 1vw, 14.5px);
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .ps-qr-frame {
+      width: min(100%, 248px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      padding: 14px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 2.5px solid rgba(91, 0, 6, 0.18);
+      box-shadow: 0 10px 26px rgba(91, 0, 6, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ps-qr-frame svg,
+    .ps-qr-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .ps-qr-chips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ps-qr-chip {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(91, 0, 6, 0.12);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ps-qr-url-box {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(91, 0, 6, 0.06);
+      border: 1px dashed rgba(91, 0, 6, 0.22);
+      color: var(--primary);
+      font-size: clamp(11px, 0.88vw, 13px);
+      font-weight: 800;
+      word-break: break-all;
+      line-height: 1.3;
+    }
+
+    .ps-qr-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid rgba(91, 0, 6, 0.09);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ps-clock {
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* Card Spotlight Lightbox */
+    .ps-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(30, 14, 15, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .ps-lightbox.is-open {
+      display: flex;
+    }
+
+    .ps-lightbox-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 92vw;
+    }
+
+    .ps-lightbox .ps-card {
+      height: min(76vh, 620px);
+      width: auto;
+      cursor: default;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    .ps-lightbox .ps-card:hover {
+      transform: none;
+    }
+
+    .ps-lightbox-meta {
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: rgba(255, 253, 249, 0.94);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .ps-loading {
+      width: 100%;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    @media (max-width: 920px) {
+      html, body {
+        overflow-y: auto;
+      }
+      .ps-stage {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+      .ps-card {
+        height: 240px;
+      }
+      .ps-qr-panel {
+        position: static !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Broadcast Header -->
+  <header class="ps-header">
+    <div class="ps-brand">
+      <div class="ps-emblem">
+        <span class="material-symbols-outlined">celebration</span>
+      </div>
+      <div>
+        <div class="ps-eyebrow">Thanksgiving 2026 · Party Screen</div>
+        <div class="ps-title-row">
+          <h1 class="ps-title">Meet Tonight’s Attendees</h1>
+          <span id="ps-count-badge" class="ps-count-badge">
+            <span class="material-symbols-outlined" style="font-size:16px;">groups</span>
+            <span id="ps-count-text">Loading...</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ps-controls">
+      <button type="button" id="ps-mode-btn" class="ps-btn" title="Switch between Smooth Showcase and All Cards Grid">
+        <span id="ps-mode-icon" class="material-symbols-outlined" style="font-size:18px;">grid_view</span>
+        <span id="ps-mode-label">All Cards Grid</span>
+      </button>
+      <button type="button" id="ps-pause-btn" class="ps-btn ps-btn-icon" title="Pause or resume card motion">
+        <span id="ps-pause-icon" class="material-symbols-outlined" style="font-size:20px;">pause</span>
+      </button>
+      <button type="button" id="ps-fs-btn" class="ps-btn is-primary" title="Toggle Full Screen (F)">
+        <span id="ps-fs-icon" class="material-symbols-outlined" style="font-size:19px;">fullscreen</span>
+        <span id="ps-fs-label">Full Screen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="ps-stage">
+    <!-- Left: Live Attendee Cards Showcase / Grid -->
+    <section class="ps-cards-zone" aria-label="Attendee Cards">
+      <div id="ps-marquee-viewport" class="ps-marquee-viewport">
+        <div class="ps-loading">Loading attendee cards...</div>
+      </div>
+      <div id="ps-grid-wall" class="ps-grid-wall"></div>
+    </section>
+
+    <!-- Right: Pinned Scan-to-Join QR Code Card -->
+    <aside class="ps-qr-panel" aria-label="Scan QR Code to visit Thanksgiving 2026 Event Hub">
+      <div class="ps-qr-top">
+        <span class="ps-qr-eyebrow">
+          <span class="material-symbols-outlined" style="font-size:15px;">qr_code_scanner</span>
+          <span>Scan to Join</span>
+        </span>
+        <h2 class="ps-qr-heading">Open Event Hub</h2>
+        <p class="ps-qr-sub">Point your phone camera here to view your card, upload photos, &amp; join live games!</p>
+      </div>
+
+      <div id="ps-qr-frame" class="ps-qr-frame" aria-label="Event Hub QR Code"></div>
+
+      <div class="ps-qr-chips">
+        <span class="ps-qr-chip">Attendee Cards</span>
+        <span class="ps-qr-chip">Potluck</span>
+        <span class="ps-qr-chip">Camera</span>
+        <span class="ps-qr-chip">Human Bingo</span>
+        <span class="ps-qr-chip">Live Games</span>
+      </div>
+
+      <div id="ps-qr-url-box" class="ps-qr-url-box">jmarcooo.github.io/thanksgiving</div>
+
+      <div class="ps-qr-footer">
+        <span>Odoño Family · 5th Year</span>
+        <span id="ps-clock" class="ps-clock">--:--</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Card Spotlight Lightbox -->
+  <div id="ps-lightbox" class="ps-lightbox" role="dialog" aria-modal="true" aria-label="Attendee Card Preview">
+    <div id="ps-lightbox-inner" class="ps-lightbox-inner"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      initializeFirestore,
+      collection,
+      query,
+      where,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-oPsGJH7jxWchqrg0l64vIwvTt0xr8EQ",
+      authDomain: "thanksgiving-party.firebaseapp.com",
+      projectId: "thanksgiving-party",
+      storageBucket: "thanksgiving-party.firebasestorage.app",
+      messagingSenderId: "615906056849",
+      appId: "1:615906056849:web:af90d637c7f63a1e583d30",
+      measurementId: "G-B50N3691B1"
+    };
+
+    const db = initializeFirestore(initializeApp(firebaseConfig), {
+      experimentalAutoDetectLongPolling: true
+    });
+
+    const FAMILY_MEMBERS = [
+      'Wally & Joji',
+      'James & Hazel',
+      'Jamie',
+      'Marco & Chai',
+      'Jeanne',
+      'Jan Marie',
+      'Joanna & Ced',
+      'Janis'
+    ];
+
+    const EXTRA_FAMILY_GUESTS = {
+      'James & Hazel': ['Jia', 'Xavi']
+    };
+
+    const DEFAULT_FAMILY_GUESTS = FAMILY_MEMBERS.flatMap((group) => {
+      const baseNames = group.split('&').map((part) => part.trim());
+      const extraNames = EXTRA_FAMILY_GUESTS[group] || [];
+      return [...baseNames, ...extraNames].map((name) => ({
+        name,
+        familyMember: group,
+        isFamily: true
+      }));
+    });
+
+    const TEAM_CARD_FRAMES = {
+      'Wally & Joji': './cards/hd/wally-joji.jpg',
+      'James & Hazel': './cards/hd/james-hazel.jpg',
+      'Jamie': './cards/hd/jamie.jpg',
+      'Marco & Chai': './cards/hd/marco-chai.jpg',
+      'Jeanne': './cards/hd/jeanne.jpg',
+      'Jan Marie': './cards/hd/jan-marie.jpg',
+      'Joanna & Ced': './cards/hd/joanna-ced.jpg',
+      'Janis': './cards/hd/janis.jpg'
+    };
+
+    const TEAM_THEMES = {
+      'Wally & Joji': '#7d151b',
+      'James & Hazel': '#1d468c',
+      'Jamie': '#a31621',
+      'Marco & Chai': '#555d66',
+      'Jeanne': '#642b8e',
+      'Jan Marie': '#c7326e',
+      'Joanna & Ced': '#1e1d1c',
+      'Janis': '#147441'
+    };
+
+    let liveRsvps = [];
+    let attendeeProfiles = {};
+    let combinedGuests = [];
+    let isGridMode = false;
+    let isPaused = false;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function makeGuestKey(name, familyMember) {
+      const raw = `${String(name || '').trim().toLowerCase()}|${String(familyMember || '').trim().toLowerCase()}`;
+      return encodeURIComponent(raw).replace(/\./g, '%2E');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'G').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'G';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function formatYearsAttended(years) {
+      const n = Math.max(1, Math.min(5, Number(years) || 1));
+      const ord = n === 1 ? '1st' : (n === 2 ? '2nd' : (n === 3 ? '3rd' : `${n}th`));
+      return `${ord} Year`;
+    }
+
+    function getFamilySortRank(familyMember) {
+      const idx = FAMILY_MEMBERS.indexOf(String(familyMember || '').trim());
+      return idx === -1 ? FAMILY_MEMBERS.length + 1 : idx;
+    }
+
+    // ---------- QR Code Generation (Points to Live Event Hub URL) ----------
+    function renderHubQrCode() {
+      const hubUrl = new URL('./index.html', window.location.href).href
+        .replace(/\/index\.html$/, '/');
+      const displayUrl = hubUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+
+      const urlBox = document.getElementById('ps-qr-url-box');
+      if (urlBox) urlBox.textContent = displayUrl;
+
+      const frame = document.getElementById('ps-qr-frame');
+      if (!frame) return;
+
+      try {
+        if (typeof window.qrcode === 'function') {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(hubUrl);
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 2;
+          const size = count + quiet * 2;
+          let rects = '';
+          for (let r = 0; r < count; r += 1) {
+            for (let c = 0; c < count; c += 1) {
+              if (qr.isDark(r, c)) {
+                rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" rx="0.18"/>`;
+              }
+            }
+          }
+          frame.innerHTML = `
+            <svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code for ${escapeHtml(displayUrl)}">
+              <rect width="${size}" height="${size}" fill="#ffffff"/>
+              <g fill="#5b0006">${rects}</g>
+            </svg>
+          `;
+          return;
+        }
+      } catch (err) {
+        console.warn('Local QR render fallback:', err);
+      }
+
+      // Fallback image QR if CDN script didn't load
+      const fallbackSrc = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=6&color=5b0006&bgcolor=ffffff&data=${encodeURIComponent(hubUrl)}`;
+      frame.innerHTML = `<img src="${fallbackSrc}" alt="QR Code for ${escapeHtml(displayUrl)}" />`;
+    }
+
+    // ---------- Build Unified Attendee List (Official Family Sequence) ----------
+    function buildGuestList() {
+      const familyEntries = DEFAULT_FAMILY_GUESTS.map((f, idx) => ({
+        name: String(f.name || '').trim(),
+        familyMember: String(f.familyMember || '').trim(),
+        isFamily: true,
+        familyHostOrder: idx
+      }));
+
+      const seen = new Set(familyEntries.map((f) => makeGuestKey(f.name, f.familyMember)));
+      const attendingRsvps = [];
+
+      liveRsvps
+        .filter((r) => r && r.attending !== false && r.status !== 'declined')
+        .forEach((r) => {
+          const name = String(r.name || 'Guest').trim();
+          const familyMember = String(r.familyMember || 'Guest').trim();
+          const key = makeGuestKey(name, familyMember);
+          if (!seen.has(key)) {
+            seen.add(key);
+            attendingRsvps.push({
+              name,
+              familyMember,
+              isFamily: false,
+              familyHostOrder: 9999
+            });
+          }
+        });
+
+      return [...familyEntries, ...attendingRsvps]
+        .map((g) => ({
+          ...g,
+          guestKey: makeGuestKey(g.name, g.familyMember)
+        }))
+        .sort((a, b) => {
+          const ra = getFamilySortRank(a.familyMember);
+          const rb = getFamilySortRank(b.familyMember);
+          if (ra !== rb) return ra - rb;
+          if (a.isFamily !== b.isFamily) return a.isFamily ? -1 : 1;
+          if (a.isFamily && b.isFamily) return a.familyHostOrder - b.familyHostOrder;
+          return a.name.localeCompare(b.name);
+        });
+    }
+
+    function renderCardHtml(guest, index) {
+      const fam = guest.familyMember || '';
+      const frameSrc = TEAM_CARD_FRAMES[fam] || './cards/hd/wally-joji.jpg';
+      const accentColor = TEAM_THEMES[fam] || '#5b0006';
+      const profile = attendeeProfiles[guest.guestKey] || {};
+      const rawName = String(profile.displayName || guest.name || 'Guest').trim();
+      const cardName = guest.isFamily ? rawName : (rawName.split(/\s+/)[0] || rawName);
+      const years = Number(profile.yearsAttended) || (guest.isFamily ? 5 : 1);
+      const yearsLabel = formatYearsAttended(years);
+      const photoSrc = String(profile.photoDataUrl || profile.photoUrl || '').trim();
+      const roleLabel = guest.isFamily ? 'Odoño Family' : 'Guest';
+
+      const medallionHtml = photoSrc
+        ? `
+          <img
+            src="${escapeHtml(photoSrc)}"
+            alt="${escapeHtml(rawName)}"
+            class="ps-card-photo"
+            loading="eager"
+            decoding="async"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+          />
+          <div style="display:none;flex-direction:column;align-items:center;justify-content:center;color:${accentColor}">
+            <span class="ps-card-monogram">${escapeHtml(getInitials(rawName))}</span>
+            <span class="ps-card-role">${escapeHtml(roleLabel)}</span>
+          </div>
+        `
+        : `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:${accentColor}">
+            <span class="ps-card-monogram">${escapeHtml(getInitials(rawName))}</span>
+            <span class="ps-card-role">${escapeHtml(roleLabel)}</span>
+          </div>
+        `;
+
+      return `
+        <div class="ps-card" data-guest-idx="${index}" title="${escapeHtml(rawName)}${fam ? ` · Team ${escapeHtml(fam)}` : ''}">
+          <img src="${escapeHtml(frameSrc)}" alt="${escapeHtml(fam || 'Thanksgiving 2026')} Card" class="ps-card-frame" loading="eager" decoding="async" />
+          <div class="ps-card-medallion">
+            ${medallionHtml}
+          </div>
+          <div class="ps-card-nameplate">
+            <div class="ps-card-name" style="color:${accentColor}">${escapeHtml(cardName)}</div>
+            <div class="ps-card-years" style="color:${accentColor}">${escapeHtml(yearsLabel)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAttendeesScreen() {
+      combinedGuests = buildGuestList();
+      const countText = document.getElementById('ps-count-text');
+      if (countText) {
+        countText.textContent = `${combinedGuests.length} Attending`;
+      }
+
+      const marqueeViewport = document.getElementById('ps-marquee-viewport');
+      const gridWall = document.getElementById('ps-grid-wall');
+
+      if (!combinedGuests.length) {
+        if (marqueeViewport) marqueeViewport.innerHTML = '<div class="ps-loading">Waiting for attendees...</div>';
+        if (gridWall) gridWall.innerHTML = '';
+        return;
+      }
+
+      // Split guests evenly across 2 continuous opposite-drifting marquee rows
+      const row1 = [];
+      const row2 = [];
+      combinedGuests.forEach((g, idx) => {
+        if (idx % 2 === 0) row1.push({ g, idx });
+        else row2.push({ g, idx });
+      });
+
+      const buildRowTrack = (items, dirClass) => {
+        if (!items.length) return '';
+        // Ensure track has enough cards to fill wide 4K/TV screens cleanly before duplicating for seamless -50% loop
+        let base = [...items];
+        while (base.length < 8) {
+          base = base.concat(items);
+        }
+        const halfHtml = base.map(({ g, idx }) => renderCardHtml(g, idx)).join('');
+        const durationSec = Math.max(26, Math.round(base.length * 4.2));
+        return `
+          <div class="ps-marquee-row ${dirClass}">
+            <div class="ps-marquee-track" style="animation-duration:${durationSec}s;">
+              ${halfHtml}${halfHtml}
+            </div>
+          </div>
+        `;
+      };
+
+      if (marqueeViewport) {
+        marqueeViewport.innerHTML =
+          buildRowTrack(row1, 'dir-left') +
+          buildRowTrack(row2.length ? row2 : row1, 'dir-right');
+      }
+
+      if (gridWall) {
+        gridWall.innerHTML = combinedGuests.map((g, idx) => renderCardHtml(g, idx)).join('');
+      }
+    }
+
+    // ---------- Interactive Spotlight Preview ----------
+    const lightbox = document.getElementById('ps-lightbox');
+    const lightboxInner = document.getElementById('ps-lightbox-inner');
+
+    function openLightbox(idx) {
+      const guest = combinedGuests[idx];
+      if (!guest || !lightbox || !lightboxInner) return;
+      const profile = attendeeProfiles[guest.guestKey] || {};
+      const fullName = String(profile.displayName || guest.name || 'Guest').trim();
+      lightboxInner.innerHTML = `
+        ${renderCardHtml(guest, idx)}
+        <div class="ps-lightbox-meta">${escapeHtml(fullName)}${guest.familyMember ? ` · Team ${escapeHtml(guest.familyMember)}` : ''}</div>
+      `;
+      lightbox.classList.add('is-open');
+    }
+
+    function closeLightbox() {
+      lightbox?.classList.remove('is-open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (lightbox?.classList.contains('is-open')) {
+        if (e.target === lightbox) closeLightbox();
+        return;
+      }
+      const card = e.target.closest('.ps-card[data-guest-idx]');
+      if (!card) return;
+      const idx = Number(card.getAttribute('data-guest-idx'));
+      if (Number.isFinite(idx)) openLightbox(idx);
+    });
+
+    // ---------- Layout Mode, Pause, & Fullscreen Controls ----------
+    const modeBtn = document.getElementById('ps-mode-btn');
+    const modeIcon = document.getElementById('ps-mode-icon');
+    const modeLabel = document.getElementById('ps-mode-label');
+    const pauseBtn = document.getElementById('ps-pause-btn');
+    const pauseIcon = document.getElementById('ps-pause-icon');
+    const fsBtn = document.getElementById('ps-fs-btn');
+    const fsIcon = document.getElementById('ps-fs-icon');
+    const fsLabel = document.getElementById('ps-fs-label');
+
+    modeBtn?.addEventListener('click', () => {
+      isGridMode = !isGridMode;
+      document.body.classList.toggle('is-grid-mode', isGridMode);
+      if (modeIcon) modeIcon.textContent = isGridMode ? 'view_carousel' : 'grid_view';
+      if (modeLabel) modeLabel.textContent = isGridMode ? 'Drift Showcase' : 'All Cards Grid';
+      if (pauseBtn) pauseBtn.style.display = isGridMode ? 'none' : 'inline-flex';
+    });
+
+    pauseBtn?.addEventListener('click', () => {
+      isPaused = !isPaused;
+      document.body.classList.toggle('is-paused', isPaused);
+      if (pauseIcon) pauseIcon.textContent = isPaused ? 'play_arrow' : 'pause';
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function syncFsState() {
+      const isFs = Boolean(document.fullscreenElement);
+      if (fsIcon) fsIcon.textContent = isFs ? 'fullscreen_exit' : 'fullscreen';
+      if (fsLabel) fsLabel.textContent = isFs ? 'Exit Full Screen' : 'Full Screen';
+      if (!isFs) {
+        document.body.classList.remove('is-idle-fs');
+      } else {
+        bumpIdleTimer();
+      }
+    }
+
+    fsBtn?.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', syncFsState);
+
+    let idleTimer = null;
+    function bumpIdleTimer() {
+      document.body.classList.remove('is-idle-fs');
+      if (idleTimer) clearTimeout(idleTimer);
+      if (document.fullscreenElement) {
+        idleTimer = setTimeout(() => {
+          document.body.classList.add('is-idle-fs');
+        }, 3500);
+      }
+    }
+    ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, bumpIdleTimer, { passive: true });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox?.classList.contains('is-open')) {
+        closeLightbox();
+      } else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        toggleFullscreen();
+      } else if (e.key === ' ' && !isGridMode) {
+        e.preventDefault();
+        pauseBtn?.click();
+      }
+    });
+
+    // ---------- Live Clock ----------
+    function updateClock() {
+      const el = document.getElementById('ps-clock');
+      if (!el) return;
+      el.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // ---------- Firestore Live Sync ----------
+    renderHubQrCode();
+    renderAttendeesScreen();
+
+    onSnapshot(
+      collection(db, 'rsvps'),
+      (snap) => {
+        liveRsvps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAttendeesScreen();
+      },
+      (err) => console.error('Party screen RSVPs error:', err)
+    );
+
+    onSnapshot(
+      query(collection(db, 'lucky_drops'), where('type', '==', 'attendee_profile')),
+      (snap) => {
+        const next = {};
+        snap.docs.forEach((d) => {
+          const data = d.data() || {};
+          if (data.guestKey) next[data.guestKey] = data;
+        });
+        attendeeProfiles = next;
+        renderAttendeesScreen();
+      },
+      (err) => console.error('Party screen profiles error:', err)
+    );
+  </script>
+</body>
+</html>
