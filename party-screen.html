@@ -603,6 +603,257 @@
       font-size: 18px;
     }
 
+    /* Channel Switcher Pills (Attendees / Photo Gallery) */
+    .ps-channel-tabs {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      gap: 4px;
+    }
+
+    .ps-channel-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .ps-channel-tab:hover {
+      color: var(--primary);
+    }
+
+    .ps-channel-tab.is-active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(91, 0, 6, 0.12);
+    }
+
+    /* Full-Width Edge-to-Edge Mode (Hide QR Sidebar) */
+    body.is-qr-hidden .ps-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.is-qr-hidden .ps-qr-panel {
+      display: none;
+    }
+
+    /* Photo Gallery Scrolling Cards */
+    .ps-photo-card {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      height: clamp(205px, 37.5vh, 390px);
+      width: auto;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #231917;
+      box-shadow: 0 14px 32px rgba(74, 38, 23, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .ps-photo-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 20px 42px rgba(74, 38, 23, 0.26);
+    }
+
+    body.is-grid-mode .ps-grid-wall.is-photo-grid {
+      grid-template-columns: repeat(auto-fill, minmax(clamp(220px, 19vw, 310px), 1fr));
+      gap: clamp(14px, 1.4vw, 20px);
+    }
+
+    body.is-grid-mode .ps-photo-card {
+      height: auto;
+      width: 100%;
+    }
+
+    .ps-photo-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+
+    .ps-photo-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .ps-photo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+
+    .ps-photo-pill.is-live {
+      background: rgba(128, 14, 19, 0.9);
+      color: #ffffff;
+    }
+
+    .ps-photo-pill.is-live::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #ffd166;
+      box-shadow: 0 0 8px #ffd166;
+    }
+
+    .ps-photo-pill.is-year {
+      background: rgba(36, 25, 20, 0.68);
+      color: #fffaf2;
+    }
+
+    .ps-photo-pill.is-video {
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+    }
+
+    .ps-photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 36px 15px 13px;
+      background: linear-gradient(180deg, rgba(20, 12, 10, 0) 0%, rgba(20, 12, 10, 0.78) 65%, rgba(20, 12, 10, 0.92) 100%);
+      color: #ffffff;
+      text-align: left;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ps-photo-uploader {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f9d89c;
+      line-height: 1.2;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ps-photo-title {
+      font-family: var(--font-serif);
+      font-size: clamp(14px, 1.15vw, 18px);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Photo Lightbox Preview + Prev/Next Nav */
+    .ps-lightbox-photo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 90vw;
+      max-height: 78vh;
+    }
+
+    .ps-lightbox-photo {
+      max-width: min(88vw, 1180px);
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      border-radius: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+      object-fit: contain;
+      background: #1a1210;
+      display: block;
+    }
+
+    .ps-lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(36, 25, 20, 0.72);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.15s ease, transform 0.15s ease;
+      z-index: 95;
+    }
+
+    .ps-lightbox-nav:hover {
+      background: rgba(128, 14, 19, 0.92);
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .ps-lightbox-nav.is-prev { left: clamp(12px, 2.5vw, 32px); }
+    .ps-lightbox-nav.is-next { right: clamp(12px, 2.5vw, 32px); }
+
+    .ps-lightbox-close {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      right: clamp(16px, 2.5vw, 32px);
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(36, 25, 20, 0.75);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 95;
+    }
+
+    .ps-lightbox-close:hover {
+      background: rgba(128, 14, 19, 0.92);
+    }
+
     @media (max-width: 920px) {
       html, body {
         overflow-y: auto;
@@ -611,8 +862,9 @@
         grid-template-columns: 1fr;
         align-items: start;
       }
-      .ps-card {
-        height: 240px;
+      .ps-card,
+      .ps-photo-card {
+        height: 230px;
       }
       .ps-qr-panel {
         position: static !important;
@@ -625,14 +877,14 @@
   <header class="ps-header">
     <div class="ps-brand">
       <div class="ps-emblem">
-        <span class="material-symbols-outlined">celebration</span>
+        <span id="ps-emblem-icon" class="material-symbols-outlined">celebration</span>
       </div>
       <div>
         <div class="ps-eyebrow">Thanksgiving 2026 · Party Screen</div>
         <div class="ps-title-row">
-          <h1 class="ps-title">Meet Tonight’s Attendees</h1>
+          <h1 id="ps-main-title" class="ps-title">Meet Tonight’s Attendees</h1>
           <span id="ps-count-badge" class="ps-count-badge">
-            <span class="material-symbols-outlined" style="font-size:16px;">groups</span>
+            <span id="ps-count-icon" class="material-symbols-outlined" style="font-size:16px;">groups</span>
             <span id="ps-count-text">Loading...</span>
           </span>
         </div>
@@ -640,12 +892,29 @@
     </div>
 
     <div class="ps-controls">
-      <button type="button" id="ps-mode-btn" class="ps-btn" title="Switch between Smooth Showcase and All Cards Grid">
+      <div class="ps-channel-tabs" role="tablist" aria-label="Party Screen Channel">
+        <button type="button" id="ps-tab-attendees" class="ps-channel-tab is-active" data-channel="attendees" role="tab" aria-selected="true">
+          <span class="material-symbols-outlined" style="font-size:16px;">badge</span>
+          <span>Attendees</span>
+        </button>
+        <button type="button" id="ps-tab-gallery" class="ps-channel-tab" data-channel="gallery" role="tab" aria-selected="false">
+          <span class="material-symbols-outlined" style="font-size:16px;">photo_library</span>
+          <span>Photo Gallery</span>
+        </button>
+      </div>
+      <button type="button" id="ps-gallery-filter-btn" class="ps-btn" style="display:none;" title="Switch between All Years and 2026 Live Uploads only">
+        <span class="material-symbols-outlined" style="font-size:17px;">filter_alt</span>
+        <span id="ps-gallery-filter-label">All Photos</span>
+      </button>
+      <button type="button" id="ps-mode-btn" class="ps-btn" title="Switch between Scrolling Showcase and Grid">
         <span id="ps-mode-icon" class="material-symbols-outlined" style="font-size:18px;">grid_view</span>
         <span id="ps-mode-label">All Cards Grid</span>
       </button>
-      <button type="button" id="ps-pause-btn" class="ps-btn ps-btn-icon" title="Pause or resume card motion">
+      <button type="button" id="ps-pause-btn" class="ps-btn ps-btn-icon" title="Pause or resume scrolling (Space)">
         <span id="ps-pause-icon" class="material-symbols-outlined" style="font-size:20px;">pause</span>
+      </button>
+      <button type="button" id="ps-qr-toggle-btn" class="ps-btn ps-btn-icon" title="Show or hide QR code panel (Q)">
+        <span id="ps-qr-toggle-icon" class="material-symbols-outlined" style="font-size:19px;">qr_code_2</span>
       </button>
       <button type="button" id="ps-fs-btn" class="ps-btn is-primary" title="Toggle Full Screen (F)">
         <span id="ps-fs-icon" class="material-symbols-outlined" style="font-size:19px;">fullscreen</span>
@@ -656,10 +925,10 @@
 
   <!-- Main Stage -->
   <main class="ps-stage">
-    <!-- Left: Live Attendee Cards Showcase / Grid -->
-    <section class="ps-cards-zone" aria-label="Attendee Cards">
+    <!-- Left: Live Attendee Cards or Scrolling Photo Gallery -->
+    <section class="ps-cards-zone" aria-label="Party Showcase">
       <div id="ps-marquee-viewport" class="ps-marquee-viewport">
-        <div class="ps-loading">Loading attendee cards...</div>
+        <div class="ps-loading">Loading party screen...</div>
       </div>
       <div id="ps-grid-wall" class="ps-grid-wall"></div>
     </section>
@@ -672,7 +941,7 @@
           <span>Scan to Join</span>
         </span>
         <h2 class="ps-qr-heading">Open Event Hub</h2>
-        <p class="ps-qr-sub">Point your phone camera here to view your card, upload photos, &amp; join live games!</p>
+        <p id="ps-qr-sub" class="ps-qr-sub">Point your phone camera here to view your card, upload photos, &amp; join live games!</p>
       </div>
 
       <div id="ps-qr-frame" class="ps-qr-frame" aria-label="Event Hub QR Code"></div>
@@ -694,9 +963,18 @@
     </aside>
   </main>
 
-  <!-- Card Spotlight Lightbox -->
-  <div id="ps-lightbox" class="ps-lightbox" role="dialog" aria-modal="true" aria-label="Attendee Card Preview">
+  <!-- Card / Photo Spotlight Lightbox -->
+  <div id="ps-lightbox" class="ps-lightbox" role="dialog" aria-modal="true" aria-label="Spotlight Preview">
+    <button type="button" id="ps-lightbox-close" class="ps-lightbox-close" aria-label="Close preview">
+      <span class="material-symbols-outlined" style="font-size:22px;">close</span>
+    </button>
+    <button type="button" id="ps-lightbox-prev" class="ps-lightbox-nav is-prev" style="display:none;" aria-label="Previous photo">
+      <span class="material-symbols-outlined" style="font-size:26px;">chevron_left</span>
+    </button>
     <div id="ps-lightbox-inner" class="ps-lightbox-inner"></div>
+    <button type="button" id="ps-lightbox-next" class="ps-lightbox-nav is-next" style="display:none;" aria-label="Next photo">
+      <span class="material-symbols-outlined" style="font-size:26px;">chevron_right</span>
+    </button>
   </div>
 
   <script type="module">
@@ -704,6 +982,7 @@
     import {
       initializeFirestore,
       collection,
+      doc,
       query,
       where,
       onSnapshot
@@ -722,6 +1001,24 @@
     const db = initializeFirestore(initializeApp(firebaseConfig), {
       experimentalAutoDetectLongPolling: true
     });
+
+    const LIVE_GALLERY_REF = doc(db, 'lucky_drops', 'live_gallery');
+    const LIVE_GALLERY_QUERY = query(
+      collection(db, 'lucky_drops'),
+      where('type', '==', 'gallery_media')
+    );
+
+    const GALLERY_PHOTOS = [
+      { id: '2025-1', year: '2025', title: 'Full Table & Toasts', caption: 'Raising a glass together at our 4th annual year-end feast', url: 'https://i.imgur.com/0aunUkK.jpeg' },
+      { id: '2025-2', year: '2025', title: 'Games & Big Laughs', caption: 'Late-night friendly challenges and appreciation prizes', url: 'https://i.imgur.com/6Osou4t.jpeg' },
+      { id: '2025-3', year: '2025', title: '4th Annual Memories', caption: 'Celebrating another meaningful year with family and friends', url: 'https://i.imgur.com/HTyI4bf.jpeg' },
+      { id: '2024-1', year: '2024', title: 'The Potluck Spread', caption: 'Home-cooked favorites and sweet treats shared around the table', url: 'https://i.imgur.com/XZwB0dY.jpeg' },
+      { id: '2024-2', year: '2024', title: 'Family & Friends Portrait', caption: 'Everyone gathered under the warm holiday lights', url: 'https://i.imgur.com/uUJGMJl.jpeg' },
+      { id: '2023-1', year: '2023', title: 'Stories After Dinner', caption: 'Cozy conversations, dessert plates, and warm holiday tunes', url: 'https://i.imgur.com/KGKOu1Q.jpeg' },
+      { id: '2023-2', year: '2023', title: 'Evening Cheers', caption: 'Celebrating the friendships that made 2023 unforgettable', url: 'https://i.imgur.com/Fyr04I8.jpeg' },
+      { id: '2022-1', year: '2022', title: 'Where It All Began', caption: 'Our very first year-end Thanksgiving gathering together', url: 'https://i.imgur.com/kW2ssxv.jpeg' },
+      { id: '2022-2', year: '2022', title: 'First Feast Memories', caption: 'Full plates, full hearts, and the start of a yearly tradition', url: 'https://i.imgur.com/iZVGcV9.jpeg' }
+    ];
 
     const FAMILY_MEMBERS = [
       'Wally & Joji',
@@ -773,8 +1070,29 @@
     let liveRsvps = [];
     let attendeeProfiles = {};
     let combinedGuests = [];
+    let mediaDocGalleryItems = [];
+    let legacyGalleryItems = [];
+    let liveGalleryItems = [];
+    let displayedGalleryPhotos = [];
+    const brokenPhotoIds = new Set();
+
+    let activeChannel = 'attendees'; // 'attendees' | 'gallery'
+    let galleryLiveOnly = false;
     let isGridMode = false;
     let isPaused = false;
+    let isQrHidden = false;
+    let activeLightboxPhotoIdx = -1;
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const viewParam = String(params.get('view') || window.location.hash.replace(/^#/, '')).toLowerCase();
+      if (viewParam === 'gallery' || viewParam === 'photos') {
+        activeChannel = 'gallery';
+      }
+      if (params.get('live') === '1' || params.get('year') === '2026') {
+        galleryLiveOnly = true;
+      }
+    } catch (_) {}
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -945,6 +1263,93 @@
       `;
     }
 
+    function getVisibleLiveGalleryItems() {
+      return liveGalleryItems.filter((item) => item && item.url && !brokenPhotoIds.has(item.id));
+    }
+
+    function getGalleryDisplayItems() {
+      const liveItems = getVisibleLiveGalleryItems();
+      if (galleryLiveOnly) return liveItems;
+      return [...liveItems, ...GALLERY_PHOTOS];
+    }
+
+    function renderPhotoCardHtml(photo, index) {
+      const isLive = Boolean(photo.isLive);
+      const isVideo = Boolean(photo.isVideo);
+      const uploaderText = isLive
+        ? (photo.uploadedBy ? `2026 Live · ${photo.uploadedBy}` : '2026 Live Upload')
+        : `${photo.year || 'Archive'} Memory`;
+      const titleText = photo.title || photo.caption || 'Thanksgiving Moment';
+
+      return `
+        <div class="ps-photo-card" data-photo-idx="${index}" data-photo-id="${escapeHtml(photo.id)}" title="${escapeHtml(titleText)}">
+          <img
+            src="${escapeHtml(photo.url)}"
+            alt="${escapeHtml(titleText)}"
+            class="ps-photo-img"
+            loading="eager"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            data-ps-photo-id="${escapeHtml(photo.id)}"
+            data-ps-is-live="${isLive ? '1' : '0'}"
+            data-ps-is-video="${isVideo ? '1' : '0'}"
+          />
+          <div class="ps-photo-badges">
+            <span class="ps-photo-pill ${isLive ? 'is-live' : 'is-year'}">${isLive ? '2026 Live' : escapeHtml(photo.year || 'Memory')}</span>
+            ${isVideo ? '<span class="ps-photo-pill is-video"><span class="material-symbols-outlined" style="font-size:13px;">play_circle</span>Video</span>' : ''}
+          </div>
+          <div class="ps-photo-caption">
+            <div class="ps-photo-uploader">${escapeHtml(uploaderText)}</div>
+            <div class="ps-photo-title">${escapeHtml(titleText)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncChannelChrome() {
+      const isGallery = activeChannel === 'gallery';
+      const emblemIcon = document.getElementById('ps-emblem-icon');
+      const mainTitle = document.getElementById('ps-main-title');
+      const countIcon = document.getElementById('ps-count-icon');
+      const qrSub = document.getElementById('ps-qr-sub');
+      const filterBtn = document.getElementById('ps-gallery-filter-btn');
+      const filterLabel = document.getElementById('ps-gallery-filter-label');
+      const gridWall = document.getElementById('ps-grid-wall');
+
+      document.title = isGallery
+        ? 'Party Screen · Scrolling Photo Gallery — Thanksgiving 2026'
+        : 'Party Idle Screen · Attendees — Thanksgiving 2026';
+
+      if (emblemIcon) emblemIcon.textContent = isGallery ? 'photo_library' : 'celebration';
+      if (mainTitle) mainTitle.textContent = isGallery ? 'Thanksgiving Photo Wall' : 'Meet Tonight’s Attendees';
+      if (countIcon) countIcon.textContent = isGallery ? 'photo_camera' : 'groups';
+      if (qrSub) {
+        qrSub.textContent = isGallery
+          ? 'Point your phone camera here to open the Camera & share photos live to this screen!'
+          : 'Point your phone camera here to view your card, upload photos, & join live games!';
+      }
+
+      document.querySelectorAll('.ps-channel-tab').forEach((tab) => {
+        const active = tab.getAttribute('data-channel') === activeChannel;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (filterBtn) filterBtn.style.display = isGallery ? 'inline-flex' : 'none';
+      if (filterLabel) filterLabel.textContent = galleryLiveOnly ? '2026 Live Only' : 'All Photos';
+      if (gridWall) gridWall.classList.toggle('is-photo-grid', isGallery);
+
+      if (modeIcon) modeIcon.textContent = isGridMode ? 'view_carousel' : 'grid_view';
+      if (modeLabel) {
+        if (isGallery) {
+          modeLabel.textContent = isGridMode ? 'Scrolling Wall' : 'All Photos Grid';
+        } else {
+          modeLabel.textContent = isGridMode ? 'Drift Showcase' : 'All Cards Grid';
+        }
+      }
+      if (pauseBtn) pauseBtn.style.display = isGridMode ? 'none' : 'inline-flex';
+    }
+
     function renderAttendeesScreen() {
       combinedGuests = buildGuestList();
       const countText = document.getElementById('ps-count-text');
@@ -961,7 +1366,6 @@
         return;
       }
 
-      // Split guests evenly across 2 continuous opposite-drifting marquee rows
       const row1 = [];
       const row2 = [];
       combinedGuests.forEach((g, idx) => {
@@ -971,7 +1375,6 @@
 
       const buildRowTrack = (items, dirClass) => {
         if (!items.length) return '';
-        // Ensure track has enough cards to fill wide 4K/TV screens cleanly before duplicating for seamless -50% loop
         let base = [...items];
         while (base.length < 8) {
           base = base.concat(items);
@@ -998,53 +1401,224 @@
       }
     }
 
-    // ---------- Interactive Spotlight Preview ----------
+    function renderPhotoGalleryScreen() {
+      displayedGalleryPhotos = getGalleryDisplayItems();
+      const liveCount = getVisibleLiveGalleryItems().length;
+      const countText = document.getElementById('ps-count-text');
+      if (countText) {
+        countText.textContent = galleryLiveOnly
+          ? `${liveCount} Live Photo${liveCount === 1 ? '' : 's'}`
+          : `${displayedGalleryPhotos.length} Photos${liveCount > 0 ? ` · ${liveCount} Live` : ''}`;
+      }
+
+      const marqueeViewport = document.getElementById('ps-marquee-viewport');
+      const gridWall = document.getElementById('ps-grid-wall');
+
+      if (!displayedGalleryPhotos.length) {
+        const emptyMsg = galleryLiveOnly
+          ? 'No 2026 live photos uploaded yet — scan the QR code to snap and share the first photo!'
+          : 'Loading photo gallery...';
+        if (marqueeViewport) marqueeViewport.innerHTML = `<div class="ps-loading">${emptyMsg}</div>`;
+        if (gridWall) gridWall.innerHTML = `<div class="ps-loading">${emptyMsg}</div>`;
+        return;
+      }
+
+      const row1 = [];
+      const row2 = [];
+      displayedGalleryPhotos.forEach((p, idx) => {
+        if (idx % 2 === 0) row1.push({ p, idx });
+        else row2.push({ p, idx });
+      });
+
+      const buildPhotoRow = (items, dirClass) => {
+        if (!items.length) return '';
+        let base = [...items];
+        while (base.length < 7) {
+          base = base.concat(items);
+        }
+        const halfHtml = base.map(({ p, idx }) => renderPhotoCardHtml(p, idx)).join('');
+        const durationSec = Math.max(28, Math.round(base.length * 4.8));
+        return `
+          <div class="ps-marquee-row ${dirClass}">
+            <div class="ps-marquee-track" style="animation-duration:${durationSec}s;">
+              ${halfHtml}${halfHtml}
+            </div>
+          </div>
+        `;
+      };
+
+      if (marqueeViewport) {
+        marqueeViewport.innerHTML =
+          buildPhotoRow(row1, 'dir-left') +
+          buildPhotoRow(row2.length ? row2 : row1, 'dir-right');
+      }
+
+      if (gridWall) {
+        gridWall.innerHTML = displayedGalleryPhotos.map((p, idx) => renderPhotoCardHtml(p, idx)).join('');
+      }
+    }
+
+    function renderActiveScreen() {
+      syncChannelChrome();
+      if (activeChannel === 'gallery') {
+        renderPhotoGalleryScreen();
+      } else {
+        renderAttendeesScreen();
+      }
+    }
+
+    function syncMergedLiveGallery() {
+      const merged = new Map();
+      legacyGalleryItems.forEach((item) => {
+        if (item && item.id && item.url) merged.set(item.id, item);
+      });
+      mediaDocGalleryItems.forEach((item) => {
+        if (item && item.id && item.url) merged.set(item.id, item);
+      });
+      liveGalleryItems = Array.from(merged.values())
+        .map((item) => ({
+          ...item,
+          year: String(item.year || '2026'),
+          isLive: true
+        }))
+        .sort((a, b) => (Number(b.uploadedAtMs) || 0) - (Number(a.uploadedAtMs) || 0));
+
+      if (activeChannel === 'gallery') {
+        renderPhotoGalleryScreen();
+      }
+    }
+
+    // Hide broken deleted Drive images gracefully so the TV wall stays spotless
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement) || !img.classList.contains('ps-photo-img')) return;
+      const photoId = img.getAttribute('data-ps-photo-id');
+      const isLive = img.getAttribute('data-ps-is-live') === '1';
+      if (photoId && isLive && !brokenPhotoIds.has(photoId)) {
+        brokenPhotoIds.add(photoId);
+        if (activeChannel === 'gallery') {
+          renderPhotoGalleryScreen();
+        }
+      }
+    }, true);
+
+    // ---------- Interactive Spotlight Preview (Cards & Photos) ----------
     const lightbox = document.getElementById('ps-lightbox');
     const lightboxInner = document.getElementById('ps-lightbox-inner');
+    const lightboxCloseBtn = document.getElementById('ps-lightbox-close');
+    const lightboxPrevBtn = document.getElementById('ps-lightbox-prev');
+    const lightboxNextBtn = document.getElementById('ps-lightbox-next');
 
-    function openLightbox(idx) {
+    function openGuestLightbox(idx) {
       const guest = combinedGuests[idx];
       if (!guest || !lightbox || !lightboxInner) return;
+      activeLightboxPhotoIdx = -1;
       const profile = attendeeProfiles[guest.guestKey] || {};
       const fullName = String(profile.displayName || guest.name || 'Guest').trim();
       lightboxInner.innerHTML = `
         ${renderCardHtml(guest, idx)}
         <div class="ps-lightbox-meta">${escapeHtml(fullName)}${guest.familyMember ? ` · Team ${escapeHtml(guest.familyMember)}` : ''}</div>
       `;
+      if (lightboxPrevBtn) lightboxPrevBtn.style.display = 'none';
+      if (lightboxNextBtn) lightboxNextBtn.style.display = 'none';
+      lightbox.classList.add('is-open');
+    }
+
+    function openPhotoLightbox(idx) {
+      if (!displayedGalleryPhotos.length || !lightbox || !lightboxInner) return;
+      const safeIdx = ((idx % displayedGalleryPhotos.length) + displayedGalleryPhotos.length) % displayedGalleryPhotos.length;
+      const photo = displayedGalleryPhotos[safeIdx];
+      if (!photo) return;
+      activeLightboxPhotoIdx = safeIdx;
+      const subLabel = photo.isLive
+        ? (photo.uploadedBy ? `2026 Live · ${photo.uploadedBy}` : '2026 Live')
+        : `${photo.year || 'Archive'}`;
+      const title = photo.title || photo.caption || 'Thanksgiving Moment';
+      const metaText = `${subLabel} · ${title}`;
+      lightboxInner.innerHTML = `
+        <div class="ps-lightbox-photo-wrap">
+          <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(title)}" class="ps-lightbox-photo" referrerpolicy="no-referrer" />
+        </div>
+        <div class="ps-lightbox-meta">${escapeHtml(metaText)}</div>
+      `;
+      const showNav = displayedGalleryPhotos.length > 1;
+      if (lightboxPrevBtn) lightboxPrevBtn.style.display = showNav ? 'inline-flex' : 'none';
+      if (lightboxNextBtn) lightboxNextBtn.style.display = showNav ? 'inline-flex' : 'none';
       lightbox.classList.add('is-open');
     }
 
     function closeLightbox() {
+      activeLightboxPhotoIdx = -1;
       lightbox?.classList.remove('is-open');
     }
+
+    lightboxCloseBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeLightbox();
+    });
+    lightboxPrevBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeLightboxPhotoIdx >= 0) openPhotoLightbox(activeLightboxPhotoIdx - 1);
+    });
+    lightboxNextBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeLightboxPhotoIdx >= 0) openPhotoLightbox(activeLightboxPhotoIdx + 1);
+    });
 
     document.addEventListener('click', (e) => {
       if (lightbox?.classList.contains('is-open')) {
         if (e.target === lightbox) closeLightbox();
         return;
       }
+      const photoCard = e.target.closest('.ps-photo-card[data-photo-idx]');
+      if (photoCard) {
+        const idx = Number(photoCard.getAttribute('data-photo-idx'));
+        if (Number.isFinite(idx)) openPhotoLightbox(idx);
+        return;
+      }
       const card = e.target.closest('.ps-card[data-guest-idx]');
       if (!card) return;
       const idx = Number(card.getAttribute('data-guest-idx'));
-      if (Number.isFinite(idx)) openLightbox(idx);
+      if (Number.isFinite(idx)) openGuestLightbox(idx);
     });
 
-    // ---------- Layout Mode, Pause, & Fullscreen Controls ----------
+    // ---------- Channel, Layout Mode, Pause, QR & Fullscreen Controls ----------
     const modeBtn = document.getElementById('ps-mode-btn');
     const modeIcon = document.getElementById('ps-mode-icon');
     const modeLabel = document.getElementById('ps-mode-label');
     const pauseBtn = document.getElementById('ps-pause-btn');
     const pauseIcon = document.getElementById('ps-pause-icon');
+    const qrToggleBtn = document.getElementById('ps-qr-toggle-btn');
+    const galleryFilterBtn = document.getElementById('ps-gallery-filter-btn');
     const fsBtn = document.getElementById('ps-fs-btn');
     const fsIcon = document.getElementById('ps-fs-icon');
     const fsLabel = document.getElementById('ps-fs-label');
 
+    document.querySelectorAll('.ps-channel-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const nextChannel = tab.getAttribute('data-channel');
+        if (!nextChannel || nextChannel === activeChannel) return;
+        activeChannel = nextChannel;
+        closeLightbox();
+        try {
+          const nextUrl = new URL(window.location.href);
+          if (activeChannel === 'gallery') nextUrl.searchParams.set('view', 'gallery');
+          else nextUrl.searchParams.delete('view');
+          window.history.replaceState({}, '', nextUrl.toString());
+        } catch (_) {}
+        renderActiveScreen();
+      });
+    });
+
+    galleryFilterBtn?.addEventListener('click', () => {
+      galleryLiveOnly = !galleryLiveOnly;
+      renderActiveScreen();
+    });
+
     modeBtn?.addEventListener('click', () => {
       isGridMode = !isGridMode;
       document.body.classList.toggle('is-grid-mode', isGridMode);
-      if (modeIcon) modeIcon.textContent = isGridMode ? 'view_carousel' : 'grid_view';
-      if (modeLabel) modeLabel.textContent = isGridMode ? 'Drift Showcase' : 'All Cards Grid';
-      if (pauseBtn) pauseBtn.style.display = isGridMode ? 'none' : 'inline-flex';
+      syncChannelChrome();
     });
 
     pauseBtn?.addEventListener('click', () => {
@@ -1053,16 +1627,36 @@
       if (pauseIcon) pauseIcon.textContent = isPaused ? 'play_arrow' : 'pause';
     });
 
+    qrToggleBtn?.addEventListener('click', () => {
+      isQrHidden = !isQrHidden;
+      document.body.classList.toggle('is-qr-hidden', isQrHidden);
+      qrToggleBtn.style.opacity = isQrHidden ? '0.6' : '1';
+      qrToggleBtn.title = isQrHidden ? 'Show QR code panel (Q)' : 'Hide QR code panel (Q)';
+    });
+
+    function getFullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
+      const root = document.documentElement;
+      if (!getFullscreenEl()) {
+        if (root.requestFullscreen) {
+          root.requestFullscreen().catch(() => {});
+        } else if (root.webkitRequestFullscreen) {
+          root.webkitRequestFullscreen();
+        }
       } else {
-        document.exitFullscreen?.().catch(() => {});
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
       }
     }
 
     function syncFsState() {
-      const isFs = Boolean(document.fullscreenElement);
+      const isFs = Boolean(getFullscreenEl());
       if (fsIcon) fsIcon.textContent = isFs ? 'fullscreen_exit' : 'fullscreen';
       if (fsLabel) fsLabel.textContent = isFs ? 'Exit Full Screen' : 'Full Screen';
       if (!isFs) {
@@ -1074,12 +1668,13 @@
 
     fsBtn?.addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', syncFsState);
+    document.addEventListener('webkitfullscreenchange', syncFsState);
 
     let idleTimer = null;
     function bumpIdleTimer() {
       document.body.classList.remove('is-idle-fs');
       if (idleTimer) clearTimeout(idleTimer);
-      if (document.fullscreenElement) {
+      if (getFullscreenEl()) {
         idleTimer = setTimeout(() => {
           document.body.classList.add('is-idle-fs');
         }, 3500);
@@ -1090,10 +1685,28 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && lightbox?.classList.contains('is-open')) {
-        closeLightbox();
-      } else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (lightbox?.classList.contains('is-open')) {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          return;
+        }
+        if (activeLightboxPhotoIdx >= 0) {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            openPhotoLightbox(activeLightboxPhotoIdx - 1);
+            return;
+          }
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            openPhotoLightbox(activeLightboxPhotoIdx + 1);
+            return;
+          }
+        }
+      }
+      if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
         toggleFullscreen();
+      } else if ((e.key === 'q' || e.key === 'Q') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        qrToggleBtn?.click();
       } else if (e.key === ' ' && !isGridMode) {
         e.preventDefault();
         pauseBtn?.click();
@@ -1111,13 +1724,13 @@
 
     // ---------- Firestore Live Sync ----------
     renderHubQrCode();
-    renderAttendeesScreen();
+    renderActiveScreen();
 
     onSnapshot(
       collection(db, 'rsvps'),
       (snap) => {
         liveRsvps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderAttendeesScreen();
+        if (activeChannel === 'attendees') renderAttendeesScreen();
       },
       (err) => console.error('Party screen RSVPs error:', err)
     );
@@ -1131,9 +1744,34 @@
           if (data.guestKey) next[data.guestKey] = data;
         });
         attendeeProfiles = next;
-        renderAttendeesScreen();
+        if (activeChannel === 'attendees') renderAttendeesScreen();
       },
       (err) => console.error('Party screen profiles error:', err)
+    );
+
+    onSnapshot(
+      LIVE_GALLERY_QUERY,
+      (snap) => {
+        mediaDocGalleryItems = snap.docs
+          .map((d) => {
+            const data = d.data() || {};
+            return { ...data, id: data.id || d.id };
+          })
+          .filter((item) => item && item.id && item.url);
+        syncMergedLiveGallery();
+      },
+      (err) => console.warn('Party screen per-photo gallery warning:', err)
+    );
+
+    onSnapshot(
+      LIVE_GALLERY_REF,
+      (snap) => {
+        legacyGalleryItems = (snap.exists() && Array.isArray(snap.data()?.items))
+          ? snap.data().items.filter((item) => item && item.id && item.url)
+          : [];
+        syncMergedLiveGallery();
+      },
+      (err) => console.warn('Party screen legacy gallery warning:', err)
     );
   </script>
 </body>
