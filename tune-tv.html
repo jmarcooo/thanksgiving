@@ -893,6 +893,86 @@
       }
     }
 
+    .tv-stage-banner.is-buzzer-open {
+      background: linear-gradient(135deg, #fff6f5 0%, #fde4e1 100%);
+      border-color: rgba(128, 14, 19, 0.48);
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(128, 14, 19, 0.14);
+    }
+
+    .tv-buzzer-live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: clamp(13px, 1.15vw, 17px);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      animation: tvPulse 1.2s ease-in-out infinite;
+    }
+
+    .tv-stage-banner.is-buzzer-winner {
+      background: linear-gradient(135deg, #fffcf2 0%, #fdecc2 52%, #fce2dd 100%);
+      border: 3px solid var(--accent);
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(128, 14, 19, 0.22);
+      padding: clamp(22px, 2.8vw, 36px) clamp(20px, 3vw, 40px);
+    }
+
+    .tv-buzzer-winner-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 20px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: clamp(13px, 1.15vw, 17px);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .tv-buzzer-winner-name {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 4.6vw, 68px);
+      line-height: 1.06;
+      font-weight: 800;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .tv-buzzer-winner-meta {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tv-buzzed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 9999px;
+      background: rgba(128, 14, 19, 0.1);
+      color: var(--accent);
+      font-size: clamp(13px, 1.1vw, 16px);
+      font-weight: 800;
+    }
+
     @media (max-width: 680px) {
       .tv-card {
         flex-direction: column;
@@ -954,6 +1034,26 @@
           <p class="tv-waiting-sub">All answers are locked in — waiting for the host to reveal the song title &amp; answers.</p>
         </section>
 
+        <!-- Buzzer Open Banner (Buzzer Mode, before first tap) -->
+        <section id="tv-buzzer-open-banner" class="tv-stage-banner is-buzzer-open">
+          <div class="tv-buzzer-live-dot">
+            <span class="material-symbols-outlined" style="font-size:20px;">notifications_active</span>
+            <span>Buzzers Live!</span>
+          </div>
+          <h2 class="tv-waiting-title">Listen &amp; Tap BUZZ IN on Your Phone!</h2>
+          <p class="tv-waiting-sub">The fastest person to press the buzzer gets called first on screen.</p>
+        </section>
+
+        <!-- Fastest Buzzer Winner Spotlight Banner (Buzzer Mode, once someone buzzes!) -->
+        <section id="tv-buzzer-winner-banner" class="tv-stage-banner is-buzzer-winner">
+          <div class="tv-buzzer-winner-eyebrow">
+            <span class="material-symbols-outlined" style="font-size:20px;">bolt</span>
+            <span>Fastest to Buzz In!</span>
+          </div>
+          <h2 id="tv-buzzer-winner-name" class="tv-buzzer-winner-name">Player Name</h2>
+          <div id="tv-buzzer-winner-meta" class="tv-buzzer-winner-meta"></div>
+        </section>
+
         <!-- Official Song Title Reveal Banner -->
         <section id="tv-reveal-banner" class="tv-stage-banner is-reveal">
           <div class="tv-reveal-eyebrow">
@@ -966,7 +1066,7 @@
         <!-- Leaderboard Header -->
         <div class="tv-board-header">
           <div class="tv-board-title-row">
-            <span class="tv-board-title">Fastest Answers</span>
+            <span id="tv-board-title" class="tv-board-title">Fastest Answers</span>
             <span id="tv-count-pill" class="tv-count-pill">0</span>
           </div>
           <span id="tv-board-caption" class="tv-board-caption">Sorted #1 fastest first</span>
@@ -1161,6 +1261,29 @@
         });
     }
 
+    let lastRungBuzzerKey = '';
+
+    function playBuzzerRing() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.08;
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.28);
+        });
+      } catch (_) {}
+    }
+
     function syncTvTimer() {
       const timerBanner = document.getElementById('tv-timer-banner');
       const timerNum = document.getElementById('tv-timer-num');
@@ -1169,7 +1292,8 @@
       const durationSec = Math.min(TUNE_MAX_DURATION_SEC, Number(tuneState.durationSec) || TUNE_MAX_DURATION_SEC);
       const totalMs = durationSec * 1000;
 
-      if (!tuneState.active || !sessionKey || tuneState.revealed || tvTimerExpiredKey === sessionKey) {
+      // Buzzer Mode does not use the 10-second typing countdown bar
+      if (tuneState.mode === 'buzzer' || !tuneState.active || !sessionKey || tuneState.revealed || tvTimerExpiredKey === sessionKey) {
         clearTvTimer();
         timerBanner?.classList.remove('is-visible');
         return false;
@@ -1182,7 +1306,6 @@
       tvTimerKey = sessionKey;
       const now = Date.now();
       const rawElapsed = tuneState.startedAtMs ? Math.max(0, now - tuneState.startedAtMs) : 0;
-      // Avoid clock-skew freeze: clamp initial elapsed if remote clock is ahead, or expire if way past 10s
       if (rawElapsed >= totalMs + 1500) {
         tvTimerExpiredKey = sessionKey;
         timerBanner?.classList.remove('is-visible');
@@ -1221,13 +1344,13 @@
       return `${name}__${fam}`;
     }
 
-    function computeScoreboardData(isCurrentRevealed) {
+    function computeScoreboardData(isCurrentRevealed, isCurrentBuzzer) {
       const currentCorrectSet = new Set(Array.isArray(tuneState.correctDocIds) ? tuneState.correctDocIds : []);
       const players = new Map();
       const correctByRound = new Map();
       const allRoundIds = new Set();
 
-      // Register every player who has submitted an answer in any song so Total Scoreboard shows all players
+      // Register every player who has submitted an answer/buzz in any song so Total Scoreboard shows all players
       allTuneAnswers.forEach((ans) => {
         if (!ans || !ans.roundId || !String(ans.answer || '').trim()) return;
         allRoundIds.add(ans.roundId);
@@ -1248,10 +1371,11 @@
         players.set(pid, existing);
 
         const isCurrentRound = ans.roundId === tuneState.roundId;
+        const isAnsBuzzer = ans.mode === 'buzzer' || (isCurrentRound && isCurrentBuzzer);
         const isMarkedCorrect = Boolean(ans.correct) || (isCurrentRound && currentCorrectSet.has(ans._docId));
         if (!isMarkedCorrect) return;
-        // Never leak points for the current round before answers are revealed
-        if (isCurrentRound && !isCurrentRevealed) return;
+        // In Typing Mode, never leak points for the current round before answers are revealed
+        if (isCurrentRound && !isCurrentRevealed && !isAnsBuzzer) return;
         if (!correctByRound.has(ans.roundId)) correctByRound.set(ans.roundId, []);
         correctByRound.get(ans.roundId).push(ans);
       });
@@ -1362,12 +1486,18 @@
       const headingEl = document.getElementById('tv-heading');
       const statusPill = document.getElementById('tv-status-pill');
       const waitingBanner = document.getElementById('tv-waiting-banner');
+      const buzzerOpenBanner = document.getElementById('tv-buzzer-open-banner');
+      const buzzerWinnerBanner = document.getElementById('tv-buzzer-winner-banner');
+      const buzzerWinnerName = document.getElementById('tv-buzzer-winner-name');
+      const buzzerWinnerMeta = document.getElementById('tv-buzzer-winner-meta');
       const revealBanner = document.getElementById('tv-reveal-banner');
       const officialTitleEl = document.getElementById('tv-official-title');
+      const boardTitleEl = document.getElementById('tv-board-title');
       const countPill = document.getElementById('tv-count-pill');
       const boardCaption = document.getElementById('tv-board-caption');
       const listEl = document.getElementById('tv-answers-list');
 
+      const isBuzzer = tuneState.mode === 'buzzer';
       const roundTitle = String(tuneState.promptLabel || `Song #${tuneState.roundNumber || 1}`).trim();
       const roundAnswers = getCurrentRoundAnswers();
       const isRevealed = Boolean(tuneState.revealed && String(tuneState.officialTitle || '').trim());
@@ -1381,27 +1511,89 @@
         totalSongsCount,
         currentRoundPointsByDocId,
         currentRoundPointsByPlayer
-      } = computeScoreboardData(isRevealed);
+      } = computeScoreboardData(isRevealed, isBuzzer);
       renderScoreboard(scoreboard, totalSongsCount, currentRoundPointsByPlayer);
 
       if (headingEl) {
         headingEl.textContent = isScoreboardFocus
           ? 'Name That Tune · Total Scoreboard'
-          : `Name That Tune · ${roundTitle}`;
+          : (isBuzzer ? `Name That Tune Buzzer · ${roundTitle}` : `Name That Tune · ${roundTitle}`);
+      }
+      if (boardTitleEl) {
+        boardTitleEl.textContent = isBuzzer ? 'Buzzer Order' : 'Fastest Answers';
       }
       if (countPill) countPill.textContent = String(roundAnswers.length);
 
       const isTimerRunning = syncTvTimer();
+      const speedBaseMs = tuneState.startedAtServerMs || tuneState.startedAtMs;
+
+      // Reset all banners cleanly before deciding which to show
+      waitingBanner?.classList.remove('is-visible');
+      buzzerOpenBanner?.classList.remove('is-visible');
+      buzzerWinnerBanner?.classList.remove('is-visible');
+      revealBanner?.classList.remove('is-visible');
 
       if (isScoreboardFocus) {
-        waitingBanner?.classList.remove('is-visible');
-        revealBanner?.classList.remove('is-visible');
         if (statusPill) {
           statusPill.className = 'tv-status-pill is-revealed';
           statusPill.textContent = `🏆 Total Standings · ${totalSongsCount} ${totalSongsCount === 1 ? 'Song' : 'Songs'}`;
         }
+      } else if (isBuzzer) {
+        if (isRevealed) {
+          revealBanner?.classList.add('is-visible');
+          if (officialTitleEl) officialTitleEl.textContent = tuneState.officialTitle.trim();
+          const revealKey = `${tuneState.roundId}_${tuneState.officialTitle}`;
+          if (lastCelebratedRevealKey !== revealKey) {
+            lastCelebratedRevealKey = revealKey;
+            playRevealChime();
+            launchTvConfetti();
+          }
+        }
+
+        if (roundAnswers.length > 0) {
+          const fastest = roundAnswers[0];
+          const fastMs = toTuneMs(fastest);
+          const fastSpeed = formatSpeed(fastMs, speedBaseMs);
+          const fastClock = formatClockTime(fastMs);
+          const fastSwatch = FAMILY_SWATCH[fastest.playerFamily] || 'background:#e8e1d5;border:1.5px solid #cfc6b8;';
+
+          buzzerWinnerBanner?.classList.add('is-visible');
+          if (buzzerWinnerName) buzzerWinnerName.textContent = fastest.playerName || 'Guest';
+          if (buzzerWinnerMeta) {
+            buzzerWinnerMeta.innerHTML = `
+              <span class="tv-swatch" style="${fastSwatch}"></span>
+              ${fastest.playerFamily ? `<span>Team ${escapeHtml(fastest.playerFamily)}</span>` : ''}
+              ${fastSpeed ? `<span class="tv-speed-badge"><span class="material-symbols-outlined">bolt</span><span>${escapeHtml(fastSpeed)}</span></span>` : ''}
+              <span class="tv-clock-time">${escapeHtml(fastClock)}</span>
+            `;
+          }
+
+          const buzzKey = `${tuneState.roundId}_${fastest._docId}`;
+          if (lastRungBuzzerKey !== buzzKey) {
+            lastRungBuzzerKey = buzzKey;
+            playBuzzerRing();
+          }
+
+          if (statusPill) {
+            statusPill.className = tuneState.active ? 'tv-status-pill is-live' : 'tv-status-pill is-revealed';
+            statusPill.textContent = tuneState.active ? '⚡ Buzzed In · Live' : '✓ Buzzer Locked';
+          }
+          if (boardCaption) boardCaption.textContent = 'Called in order of fastest tap · Top 3 correct earn +3, +2 & +1 pts';
+        } else if (tuneState.active) {
+          buzzerOpenBanner?.classList.add('is-visible');
+          if (statusPill) {
+            statusPill.className = 'tv-status-pill is-live';
+            statusPill.textContent = '● Live · Buzzers Open';
+          }
+          if (boardCaption) boardCaption.textContent = 'Waiting for the fastest person to press BUZZ IN!';
+        } else {
+          if (statusPill) {
+            statusPill.className = 'tv-status-pill';
+            statusPill.textContent = 'Buzzer Standing By';
+          }
+          if (boardCaption) boardCaption.textContent = 'Fastest tap appears #1 on screen';
+        }
       } else if (isRevealed) {
-        waitingBanner?.classList.remove('is-visible');
         revealBanner?.classList.add('is-visible');
         if (officialTitleEl) officialTitleEl.textContent = tuneState.officialTitle.trim();
         if (statusPill) {
@@ -1417,8 +1609,6 @@
           launchTvConfetti();
         }
       } else if (isTimerRunning) {
-        waitingBanner?.classList.remove('is-visible');
-        revealBanner?.classList.remove('is-visible');
         if (statusPill) {
           statusPill.className = 'tv-status-pill is-live';
           statusPill.textContent = '● Live · 10s Timer';
@@ -1426,15 +1616,12 @@
         if (boardCaption) boardCaption.textContent = 'Names, time & speed live · answers hidden until reveal';
       } else if (roundAnswers.length > 0) {
         waitingBanner?.classList.add('is-visible');
-        revealBanner?.classList.remove('is-visible');
         if (statusPill) {
           statusPill.className = 'tv-status-pill is-waiting';
           statusPill.textContent = 'Locked · Waiting for Reveal';
         }
         if (boardCaption) boardCaption.textContent = 'Answers locked in · waiting for host to reveal song title';
       } else {
-        waitingBanner?.classList.remove('is-visible');
-        revealBanner?.classList.remove('is-visible');
         if (statusPill) {
           statusPill.className = 'tv-status-pill';
           statusPill.textContent = 'Standing By';
@@ -1446,12 +1633,20 @@
       if (roundAnswers.length === 0) {
         listEl.innerHTML = `
           <div class="tv-empty">
-            <span class="material-symbols-outlined">${isTimerRunning ? 'bolt' : 'headphones'}</span>
-            <h3 class="tv-empty-title">${isTimerRunning ? 'Timer Is Running — Buzz In Fast!' : 'Get Ready for Name That Tune!'}</h3>
+            <span class="material-symbols-outlined">${isBuzzer ? 'notifications_active' : (isTimerRunning ? 'bolt' : 'headphones')}</span>
+            <h3 class="tv-empty-title">
+              ${isBuzzer
+                ? (tuneState.active ? 'Buzzers Are Ready — Tap Fast!' : 'Buzzer Mode Ready!')
+                : (isTimerRunning ? 'Timer Is Running — Buzz In Fast!' : 'Get Ready for Name That Tune!')}
+            </h3>
             <p class="tv-empty-sub">
-              ${isTimerRunning
-                ? 'Players who answer will appear here immediately with their time and speed.'
-                : 'When the host opens the 10-second answer pop-out, players will appear here live.'}
+              ${isBuzzer
+                ? (tuneState.active
+                  ? 'Tap BUZZ IN on your phone the second you recognize the song!'
+                  : 'When the host opens the buzzer, the fastest person to tap appears right on screen.')
+                : (isTimerRunning
+                  ? 'Players who answer will appear here immediately with their time and speed.'
+                  : 'When the host opens the 10-second answer pop-out, players will appear here live.')}
             </p>
           </div>
         `;
@@ -1461,11 +1656,11 @@
       listEl.innerHTML = roundAnswers.map((ans, idx) => {
         const rank = idx + 1;
         const isFirst = rank === 1;
-        const isCorrect = isRevealed && (Boolean(ans.correct) || correctSet.has(ans._docId));
+        const canShowCorrect = isBuzzer || isRevealed;
+        const isCorrect = canShowCorrect && (Boolean(ans.correct) || correctSet.has(ans._docId));
         const earnedPts = isCorrect ? (currentRoundPointsByDocId.get(ans._docId) || 0) : 0;
         const ms = toTuneMs(ans);
         const clockStr = formatClockTime(ms);
-        const speedBaseMs = tuneState.startedAtServerMs || tuneState.startedAtMs;
         const speedStr = formatSpeed(ms, speedBaseMs);
         const swatchStyle = FAMILY_SWATCH[ans.playerFamily] || 'background:#e8e1d5;border:1.5px solid #cfc6b8;';
 
@@ -1478,8 +1673,25 @@
           ? `<span class="tv-pts-earned-badge">+${earnedPts} ${earnedPts === 1 ? 'PT' : 'PTS'}</span>`
           : '';
 
-        const bodyHtml = isRevealed
-          ? `
+        let bodyHtml = '';
+        if (isBuzzer) {
+          bodyHtml = `
+            <div class="tv-primary-line">
+              <span class="tv-swatch" style="${swatchStyle}"></span>
+              <span>${escapeHtml(ans.playerName || 'Guest')}</span>
+              ${isCorrect ? `<span class="tv-correct-badge"><span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>Correct</span>` : ''}
+              ${pointsBadgeHtml}
+            </div>
+            <div class="tv-secondary-line">
+              ${ans.playerFamily ? `<span>Team ${escapeHtml(ans.playerFamily)}</span><span>·</span>` : ''}
+              <span class="tv-buzzed-pill">
+                <span class="material-symbols-outlined" style="font-size:17px;">notifications_active</span>
+                <span>${isFirst ? '1st to Buzz In!' : 'Buzzed In'}</span>
+              </span>
+            </div>
+          `;
+        } else if (isRevealed) {
+          bodyHtml = `
             <div class="tv-primary-line">
               <span>${escapeHtml(ans.answer)}</span>
               ${isCorrect ? `<span class="tv-correct-badge"><span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>Correct</span>` : ''}
@@ -1490,8 +1702,9 @@
               <span class="tv-player-strong">${escapeHtml(ans.playerName || 'Guest')}</span>
               ${ans.playerFamily ? `<span>· Team ${escapeHtml(ans.playerFamily)}</span>` : ''}
             </div>
-          `
-          : `
+          `;
+        } else {
+          bodyHtml = `
             <div class="tv-primary-line">
               <span class="tv-swatch" style="${swatchStyle}"></span>
               <span>${escapeHtml(ans.playerName || 'Guest')}</span>
@@ -1504,6 +1717,7 @@
               </span>
             </div>
           `;
+        }
 
         return `
           <article class="${cardClasses}">
@@ -1557,6 +1771,7 @@
             : 0);
         tuneState = {
           active: Boolean(d.active),
+          mode: d.mode === 'buzzer' ? 'buzzer' : 'typing',
           roundId: String(d.roundId || ''),
           roundNumber: Number(d.roundNumber) || 1,
           promptLabel: String(d.promptLabel || `Song #${Number(d.roundNumber) || 1}`),
@@ -1571,6 +1786,7 @@
       } else {
         tuneState = {
           active: false,
+          mode: 'typing',
           roundId: '',
           roundNumber: 1,
           promptLabel: 'Song #1',

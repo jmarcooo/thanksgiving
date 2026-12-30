@@ -918,6 +918,31 @@
 
         <!-- PANEL 6: HUMAN BINGO (LIVE DRAW ROULETTE & CATEGORY STATS) -->
         <div id="games-panel-bingo" class="hidden flex-col gap-space-md">
+          <!-- Broadcast Human Bingo Card Creation Prompt to Guests -->
+          <div class="rounded-2xl bg-surface-container-lowest border border-primary-container/30 p-3.5 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-primary flex-wrap">
+                  <span class="material-symbols-outlined text-[20px] text-primary-container">grid_on</span>
+                  <h3 class="font-headline-sm text-[16px] font-serif leading-tight">Human Bingo Card Prompt</h3>
+                  <span id="bingo-prompt-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider">
+                    Closed
+                  </span>
+                </div>
+                <p class="font-body-md text-[12px] text-on-surface-variant mt-0.5">
+                  Pop up a live prompt on guests’ phones redirecting them to build their Human Bingo card.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="bingo-prompt-msg-input" type="text" maxlength="140" placeholder="Message (e.g. Tap below to create & lock in your Human Bingo card now!)" class="flex-1 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-[12.5px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" />
+              <button type="button" id="bingo-prompt-toggle-btn" class="py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[12.5px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0">
+                <span id="bingo-prompt-btn-icon" class="material-symbols-outlined text-[18px]">campaign</span>
+                <span id="bingo-prompt-btn-label">Pop Out Bingo Prompt</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Sub-Tabs: Live Draw Roulette vs Category Stats -->
           <div class="grid grid-cols-2 gap-1 bg-surface-container-high/70 rounded-xl p-1" id="bingo-sub-tabs" role="tablist">
             <button type="button" data-bingo-subtab="draw" class="bingo-subtab-btn py-2 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[12px] shadow-sm transition-all flex items-center justify-center gap-1.5">
@@ -1181,6 +1206,18 @@
                 </div>
               </div>
 
+              <!-- Game Mode Switcher: Type Answer (10s) vs Buzzer Mode -->
+              <div class="grid grid-cols-2 gap-1 bg-surface-container-high/70 rounded-xl p-1" role="tablist" aria-label="Name That Tune Mode">
+                <button type="button" id="tune-mode-typing-btn" data-tune-mode="typing" class="py-2 px-2.5 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[12px] shadow-sm transition-all flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">keyboard</span>
+                  <span>Type Answer (10s)</span>
+                </button>
+                <button type="button" id="tune-mode-buzzer-btn" data-tune-mode="buzzer" class="py-2 px-2.5 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">notifications_active</span>
+                  <span>Buzzer Mode (Fastest Tap)</span>
+                </button>
+              </div>
+
               <!-- Host Pop-Out & Round Controls -->
               <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-3 flex flex-col gap-2.5 shadow-sm">
                 <div class="flex flex-col sm:flex-row gap-2">
@@ -1193,11 +1230,11 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button type="button" id="tune-next-song-btn" class="py-2 px-3 rounded-xl bg-secondary-container/80 hover:bg-secondary-container text-secondary font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">skip_next</span>
-                    <span>Next Song (10s)</span>
+                    <span id="tune-next-song-label">Next Song (10s)</span>
                   </button>
-                  <button type="button" id="tune-seed-test-btn" title="Simulate 5 guests answering live so you can preview TV Mode & Scoreboard" class="py-2 px-3 rounded-xl bg-[#fef7e4] hover:bg-[#fdecc0] text-[#9a5d0e] border border-[#b97517]/30 font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5">
+                  <button type="button" id="tune-seed-test-btn" title="Simulate 5 guests answering/buzzing live so you can preview TV Mode & Scoreboard" class="py-2 px-3 rounded-xl bg-[#fef7e4] hover:bg-[#fdecc0] text-[#9a5d0e] border border-[#b97517]/30 font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">science</span>
-                    <span>Test Answers</span>
+                    <span id="tune-seed-test-label">Test Answers</span>
                   </button>
                   <button type="button" id="tune-clear-round-btn" class="py-2 px-3 rounded-xl bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-lg text-[12px] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
                     <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
@@ -5083,11 +5120,12 @@
     });
 
     // =========================================================================
-    // PANEL 7: NAME THAT TUNE — HOST CONTROLLER (SYNCED WITH tune-tv.html)
+    // PANEL 7: NAME THAT TUNE — HOST CONTROLLER (TYPING + BUZZER MODE)
     // =========================================================================
     const TUNE_MAX_DURATION_SEC = 10;
     let tuneState = {
       active: false,
+      mode: 'typing',
       roundId: '',
       roundNumber: 1,
       promptLabel: 'Song #1',
@@ -5095,7 +5133,8 @@
       startedAtMs: 0,
       revealed: false,
       officialTitle: '',
-      correctDocIds: []
+      correctDocIds: [],
+      showScoreboard: false
     };
     let allTuneAnswers = [];
     let tuneHostTimerInterval = null;
@@ -5117,7 +5156,8 @@
       const wrap = document.getElementById('tune-host-timer-wrap');
       const textEl = document.getElementById('tune-host-timer-text');
       const barEl = document.getElementById('tune-host-timer-bar');
-      if (!tuneState.active || !tuneState.roundId) {
+      // Buzzer Mode stays open until host closes it (no 10s auto-expiry)
+      if (!tuneState.active || !tuneState.roundId || tuneState.mode === 'buzzer') {
         clearTuneHostTimer();
         return;
       }
@@ -5212,7 +5252,9 @@
       if (!modal || !input) return;
       input.value = String(prefill || tuneState.officialTitle || '').trim();
       if (titleEl) {
-        titleEl.textContent = tuneState.revealed ? 'Edit Song Title' : 'Enter Song Title to Show Answers';
+        titleEl.textContent = tuneState.revealed
+          ? 'Edit Song Title'
+          : (tuneState.mode === 'buzzer' ? 'Display Official Song Title on TV' : 'Enter Song Title to Show Answers');
       }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -5237,6 +5279,8 @@
       const popBtn = document.getElementById('tune-popout-toggle-btn');
       const popIcon = document.getElementById('tune-popout-icon');
       const popLabel = document.getElementById('tune-popout-label');
+      const nextLabel = document.getElementById('tune-next-song-label');
+      const testLabel = document.getElementById('tune-seed-test-label');
       const clearBtn = document.getElementById('tune-clear-round-btn');
       const revealBar = document.getElementById('tune-reveal-bar');
       const revealEyebrow = document.getElementById('tune-reveal-bar-eyebrow');
@@ -5247,30 +5291,50 @@
       const countEl = document.getElementById('tune-answers-count');
       const hintEl = document.getElementById('tune-board-hint');
       const listEl = document.getElementById('tune-answers-list');
+      const modeTypingBtn = document.getElementById('tune-mode-typing-btn');
+      const modeBuzzerBtn = document.getElementById('tune-mode-buzzer-btn');
 
+      const isBuzzer = tuneState.mode === 'buzzer';
       const roundTitle = String(tuneState.promptLabel || `Song #${tuneState.roundNumber || 1}`).trim();
       const roundAnswers = getCurrentRoundTuneAnswers();
       const isRevealed = Boolean(tuneState.revealed && String(tuneState.officialTitle || '').trim());
       const correctSet = new Set(Array.isArray(tuneState.correctDocIds) ? tuneState.correctDocIds : []);
 
-      if (headingEl) headingEl.textContent = `Name That Tune · ${roundTitle}`;
+      // Sync mode switcher pills
+      const activeModeCls = 'py-2 px-2.5 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-[12px] shadow-sm transition-all flex items-center justify-center gap-1.5';
+      const idleModeCls = 'py-2 px-2.5 rounded-lg text-on-surface-variant hover:text-primary font-label-lg text-[12px] transition-all flex items-center justify-center gap-1.5';
+      if (modeTypingBtn) modeTypingBtn.className = isBuzzer ? idleModeCls : activeModeCls;
+      if (modeBuzzerBtn) modeBuzzerBtn.className = isBuzzer ? activeModeCls : idleModeCls;
+
+      if (headingEl) {
+        headingEl.textContent = isBuzzer
+          ? `Name That Tune Buzzer · ${roundTitle}`
+          : `Name That Tune · ${roundTitle}`;
+      }
       if (labelInput && document.activeElement !== labelInput) {
         labelInput.placeholder = `Song #${tuneState.roundNumber || 1} (optional round hint)...`;
       }
+      if (nextLabel) nextLabel.textContent = isBuzzer ? 'Next Song Buzzer' : 'Next Song (10s)';
+      if (testLabel) testLabel.textContent = isBuzzer ? 'Test Buzzes' : 'Test Answers';
+
       if (statusPill) {
         if (tuneState.active) {
           statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[10.5px] uppercase tracking-wider font-bold';
-          statusPill.textContent = '● Live · 10s Timer';
+          statusPill.textContent = isBuzzer ? '● Live · Buzzers Open' : '● Live · 10s Timer';
         } else if (isRevealed) {
           statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-[#e8f7ee] text-[#15803d] font-label-sm text-[10.5px] uppercase tracking-wider font-bold';
-          statusPill.textContent = '✓ Answers Revealed';
+          statusPill.textContent = isBuzzer ? '✓ Title Shown' : '✓ Answers Revealed';
         } else {
           statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10.5px] uppercase tracking-wider';
-          statusPill.textContent = 'Pop-Out Closed';
+          statusPill.textContent = isBuzzer ? 'Buzzer Closed' : 'Pop-Out Closed';
         }
       }
       if (subEl) {
-        if (tuneState.active) {
+        if (isBuzzer) {
+          subEl.textContent = tuneState.active
+            ? 'BUZZER MODE LIVE! Guests tap BUZZ IN on their phones — fastest person appears #1 on TV. Tap ✓ if they guess right!'
+            : 'Buzzer Mode — phones act like a game-show buzzer (no typing needed). Open TV View & tap Open Buzzer!';
+        } else if (tuneState.active) {
           subEl.textContent = '10s buzzer is LIVE! Names, exact time & speed appear live on TV — answers stay hidden until you tap Show Answers.';
         } else if (isRevealed) {
           subEl.textContent = 'Official song title & all answers are LIVE on TV Mode! Tap ✓ below to highlight the winning answer on TV.';
@@ -5284,11 +5348,11 @@
         if (tuneState.active) {
           popBtn.className = 'py-2.5 px-4 rounded-xl bg-error hover:bg-primary text-on-error font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
           popIcon.textContent = 'stop_circle';
-          popLabel.textContent = 'Close Now';
+          popLabel.textContent = isBuzzer ? 'Close Buzzer' : 'Close Now';
         } else {
           popBtn.className = 'py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[13px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
-          popIcon.textContent = 'campaign';
-          popLabel.textContent = 'Pop Out (10s)';
+          popIcon.textContent = isBuzzer ? 'notifications_active' : 'campaign';
+          popLabel.textContent = isBuzzer ? 'Open Buzzer' : 'Pop Out (10s)';
         }
       }
       if (clearBtn) clearBtn.disabled = roundAnswers.length === 0;
@@ -5303,6 +5367,16 @@
           showBtn.classList.add('hidden');
           editTitleBtn.classList.remove('hidden');
           hideBtn.classList.remove('hidden');
+        } else if (isBuzzer) {
+          revealBar.className = 'rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shadow-sm';
+          revealEyebrow.className = 'font-label-sm text-[10.5px] uppercase tracking-wider font-bold text-secondary';
+          revealEyebrow.textContent = 'Buzzer Mode · Optional Song Title';
+          revealTitle.className = 'font-body-md text-[12.5px] text-on-surface-variant mt-0.5';
+          revealTitle.textContent = 'Tap ✓ directly on the winning buzzer below — or show the Official Song Title on TV anytime.';
+          showBtn.classList.remove('hidden');
+          showBtn.innerHTML = '<span class="material-symbols-outlined text-[17px]">library_music</span><span>Show Song Title</span>';
+          editTitleBtn.classList.add('hidden');
+          hideBtn.classList.add('hidden');
         } else {
           revealBar.className = 'rounded-2xl bg-surface-container-lowest border border-primary-container/30 p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shadow-sm';
           revealEyebrow.className = 'font-label-sm text-[10.5px] uppercase tracking-wider font-bold text-primary-container';
@@ -5310,15 +5384,20 @@
           revealTitle.className = 'font-body-md text-[12.5px] text-on-surface-variant mt-0.5';
           revealTitle.textContent = 'Tap Show Answers to enter the song title first before revealing all guesses.';
           showBtn.classList.remove('hidden');
+          showBtn.innerHTML = '<span class="material-symbols-outlined text-[17px]">visibility</span><span>Show Answers</span>';
           editTitleBtn.classList.add('hidden');
           hideBtn.classList.add('hidden');
         }
       }
 
       if (hintEl) {
-        hintEl.textContent = isRevealed
-          ? 'Revealed on TV · tap ✓ to highlight winner on TV'
-          : 'Names, time & speed live · answers hidden until Show Answers';
+        if (isBuzzer) {
+          hintEl.textContent = 'Fastest tap #1 at top · tap ✓ to award points (+3 / +2 / +1)';
+        } else {
+          hintEl.textContent = isRevealed
+            ? 'Revealed on TV · tap ✓ to highlight winner on TV'
+            : 'Names, time & speed live · answers hidden until Show Answers';
+        }
       }
       if (countEl) countEl.textContent = String(roundAnswers.length);
 
@@ -5356,9 +5435,10 @@
         sbPlayers.set(pid, cur);
 
         const isCurrentRound = ans.roundId === tuneState.roundId;
+        const isAnsBuzzer = ans.mode === 'buzzer' || (isCurrentRound && isBuzzer);
         const isMarked = Boolean(ans.correct) || (isCurrentRound && correctSet.has(ans._docId));
         if (!isMarked) return;
-        if (isCurrentRound && !isRevealed) return;
+        if (isCurrentRound && !isRevealed && !isAnsBuzzer) return;
         if (!correctByRound.has(ans.roundId)) correctByRound.set(ans.roundId, []);
         correctByRound.get(ans.roundId).push(ans);
       });
@@ -5435,8 +5515,10 @@
           <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 p-6 text-center">
             <p class="font-body-md text-[14px] text-on-surface-variant">
               ${tuneState.active
-                ? 'Waiting for guests to lock in their answers...'
-                : 'No answers yet. Tap <strong>Pop Out (10s)</strong> or <strong>Next Song (10s)</strong> to start!'}
+                ? (isBuzzer ? 'Buzzers are LIVE! Waiting for the fastest tap...' : 'Waiting for guests to lock in their answers...')
+                : (isBuzzer
+                  ? 'No buzzes yet. Tap <strong>Open Buzzer</strong> or <strong>Next Song Buzzer</strong> to start!'
+                  : 'No answers yet. Tap <strong>Pop Out (10s)</strong> or <strong>Next Song (10s)</strong> to start!')}
             </p>
           </div>
         `;
@@ -5446,7 +5528,8 @@
       listEl.innerHTML = roundAnswers.map((ans, idx) => {
         const rank = idx + 1;
         const isFirst = rank === 1;
-        const isCorrect = isRevealed && (Boolean(ans.correct) || correctSet.has(ans._docId));
+        const canMarkCorrect = isBuzzer || isRevealed;
+        const isCorrect = canMarkCorrect && (Boolean(ans.correct) || correctSet.has(ans._docId));
         const earnedPts = isCorrect ? (currentRoundPtsByDoc.get(ans._docId) || 0) : 0;
         const ms = toTuneMs(ans);
         const clockStr = formatTuneClockTime(ms);
@@ -5466,8 +5549,26 @@
             ? 'bg-primary-container text-on-primary'
             : 'bg-surface-container text-on-surface-variant');
 
-        const mainBodyHtml = isRevealed
-          ? `
+        let mainBodyHtml = '';
+        if (isBuzzer) {
+          mainBodyHtml = `
+            <div class="flex items-center gap-2 flex-wrap font-headline-sm text-[17px] font-serif font-bold ${isCorrect ? 'text-[#14532d]' : 'text-primary'} leading-snug">
+              <span class="w-3 h-3 rounded-full shrink-0 ${swatchClass}"></span>
+              <span>${escapeHtml(ans.playerName || 'Guest')}</span>
+              ${isFirst ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-sans font-label-sm text-[10px] uppercase tracking-wider font-bold">Fastest!</span>` : ''}
+              ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-sans font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct</span>` : ''}
+              ${earnedPts > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#d97706] text-white font-sans font-label-sm text-[10px] uppercase tracking-wider font-bold">+${earnedPts} ${earnedPts === 1 ? 'PT' : 'PTS'}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[12px] text-on-surface-variant">
+              ${ans.playerFamily ? `<span>Team ${escapeHtml(ans.playerFamily)}</span><span>·</span>` : ''}
+              <span class="inline-flex items-center gap-1 font-semibold text-primary-container">
+                <span class="material-symbols-outlined text-[13px]">notifications_active</span>
+                <span>Buzzed In</span>
+              </span>
+            </div>
+          `;
+        } else if (isRevealed) {
+          mainBodyHtml = `
             <div class="font-headline-sm text-[17px] font-serif font-bold ${isCorrect ? 'text-[#14532d]' : 'text-primary'} leading-snug break-words">
               ${escapeHtml(ans.answer)}
             </div>
@@ -5478,8 +5579,9 @@
               ${isCorrect ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#15803d] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">Correct</span>` : ''}
               ${earnedPts > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-[9999px] bg-[#d97706] text-white font-label-sm text-[10px] uppercase tracking-wider font-bold">+${earnedPts} ${earnedPts === 1 ? 'PT' : 'PTS'}</span>` : ''}
             </div>
-          `
-          : `
+          `;
+        } else {
+          mainBodyHtml = `
             <div class="flex items-center gap-2 flex-wrap font-headline-sm text-[17px] font-serif font-bold text-primary leading-snug">
               <span class="w-3 h-3 rounded-full shrink-0 ${swatchClass}"></span>
               <span>${escapeHtml(ans.playerName || 'Guest')}</span>
@@ -5492,6 +5594,7 @@
               </span>
             </div>
           `;
+        }
 
         return `
           <article class="rounded-2xl border p-3.5 shadow-sm transition-all flex items-center justify-between gap-3 ${cardStyle}">
@@ -5506,7 +5609,7 @@
             <div class="flex flex-col items-end gap-1.5 shrink-0">
               <div class="flex items-center gap-1.5">
                 ${speedStr ? `<span class="inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-[9999px] bg-primary-container/12 text-primary font-label-sm text-[11.5px] font-bold tabular-nums"><span class="material-symbols-outlined text-[13px]">bolt</span>${escapeHtml(speedStr)}</span>` : ''}
-                ${isRevealed ? `
+                ${canMarkCorrect ? `
                   <button type="button" data-tune-mark-correct="${escapeHtml(ans._docId)}" title="${isCorrect ? 'Unmark correct' : 'Mark as correct answer (awards Top 3 fastest points)'}" class="w-8 h-8 rounded-full border transition-colors inline-flex items-center justify-center ${isCorrect ? 'bg-[#15803d] border-[#15803d] text-white' : 'bg-surface-container border-outline-variant/50 text-on-surface-variant hover:border-[#15803d] hover:text-[#15803d]'}">
                     <span class="material-symbols-outlined text-[17px]">check</span>
                   </button>
@@ -5521,6 +5624,24 @@
       }).join('');
     }
 
+    async function setTuneMode(nextMode) {
+      const cleanMode = nextMode === 'buzzer' ? 'buzzer' : 'typing';
+      if (tuneState.mode === cleanMode) return;
+      clearTuneHostTimer();
+      try {
+        await setDoc(TUNE_STATE_REF, {
+          type: 'tune_state',
+          mode: cleanMode,
+          active: false,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast(cleanMode === 'buzzer' ? 'Switched to Buzzer Mode (Fastest Tap)' : 'Switched to Type Answer Mode (10s)');
+      } catch (err) {
+        console.error('Switch tune mode error:', err);
+        showToast('Could not switch mode');
+      }
+    }
+
     async function openTuneRound({ increment = false } = {}) {
       const labelInput = document.getElementById('tune-round-label-input');
       const nextNum = increment
@@ -5533,6 +5654,7 @@
       const roundId = (increment || !tuneState.roundId)
         ? `tune_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
         : tuneState.roundId;
+      const mode = tuneState.mode === 'buzzer' ? 'buzzer' : 'typing';
 
       tuneAutoClosingKey = '';
       if (increment && labelInput) labelInput.value = '';
@@ -5540,6 +5662,7 @@
       try {
         await setDoc(TUNE_STATE_REF, {
           type: 'tune_state',
+          mode,
           active: true,
           roundId,
           roundNumber: nextNum,
@@ -5553,8 +5676,10 @@
           showScoreboard: false,
           updatedAt: serverTimestamp()
         });
-        showToast(`10s Answer Pop-Out OPEN for ${promptLabel}!`);
-        return { roundId, roundNumber: nextNum };
+        showToast(mode === 'buzzer'
+          ? `BUZZER OPEN for ${promptLabel}! Fastest tap wins!`
+          : `10s Answer Pop-Out OPEN for ${promptLabel}!`);
+        return { roundId, roundNumber: nextNum, mode };
       } catch (err) {
         console.error('Open tune round error:', err);
         showToast('Could not open Name That Tune pop-out');
@@ -5572,12 +5697,14 @@
       clearTuneTestTimeouts();
       let targetRoundId = tuneState.roundId;
       let targetRoundNum = Number(tuneState.roundNumber) || 1;
+      let targetMode = tuneState.mode === 'buzzer' ? 'buzzer' : 'typing';
 
       if (!tuneState.active || !targetRoundId) {
         const opened = await openTuneRound({ increment: false });
         if (!opened?.roundId) return;
         targetRoundId = opened.roundId;
         targetRoundNum = opened.roundNumber;
+        targetMode = opened.mode || targetMode;
       }
 
       const testScenarios = [
@@ -5605,7 +5732,7 @@
       ];
 
       const picks = testScenarios[(Math.max(1, targetRoundNum) - 1) % testScenarios.length];
-      showToast('Simulating 5 guests answering live...');
+      showToast(targetMode === 'buzzer' ? 'Simulating 5 guests buzzing in live...' : 'Simulating 5 guests answering live...');
 
       picks.forEach((p, idx) => {
         const tid = setTimeout(async () => {
@@ -5614,12 +5741,13 @@
           try {
             await setDoc(doc(db, 'lucky_drops', docId), {
               type: 'tune_answer',
+              mode: targetMode,
               roundId: targetRoundId,
               roundNumber: targetRoundNum,
               guestKey,
               playerName: p.name,
               playerFamily: p.family,
-              answer: p.answer,
+              answer: targetMode === 'buzzer' ? 'BUZZED IN!' : p.answer,
               submittedAt: serverTimestamp(),
               clientSubmittedAtMs: Date.now()
             });
@@ -5666,6 +5794,7 @@
       try {
         await setDoc(TUNE_STATE_REF, {
           type: 'tune_state',
+          mode: tuneState.mode === 'buzzer' ? 'buzzer' : 'typing',
           active: false,
           roundId: '',
           roundNumber: 1,
@@ -5687,6 +5816,9 @@
         showToast('Could not reset Name That Tune');
       }
     }
+
+    document.getElementById('tune-mode-typing-btn')?.addEventListener('click', () => setTuneMode('typing'));
+    document.getElementById('tune-mode-buzzer-btn')?.addEventListener('click', () => setTuneMode('buzzer'));
 
     document.getElementById('tune-scoreboard-tv-btn')?.addEventListener('click', async () => {
       const nextShow = !tuneState.showScoreboard;
@@ -5783,7 +5915,7 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
         closeTuneRevealModal();
-        showToast(`Revealed "${officialTitle}" & all answers on TV!`);
+        showToast(`Revealed "${officialTitle}" on TV!`);
       } catch (err) {
         console.error('Reveal tune answers error:', err);
         showToast('Could not reveal answers');
@@ -5824,13 +5956,14 @@
       const roundAnswers = getCurrentRoundTuneAnswers();
       if (roundAnswers.length === 0) return;
       const ok = await confirmAction({
-        title: 'Clear Round Answers?',
-        message: `Remove all ${roundAnswers.length} submitted answer${roundAnswers.length === 1 ? '' : 's'} for ${tuneState.promptLabel || 'this song'}?`,
-        confirmLabel: 'Clear Answers',
+        title: tuneState.mode === 'buzzer' ? 'Clear Buzzes for This Song?' : 'Clear Round Answers?',
+        message: `Remove all ${roundAnswers.length} submitted ${tuneState.mode === 'buzzer' ? 'buzz' : 'answer'}${roundAnswers.length === 1 ? '' : (tuneState.mode === 'buzzer' ? 'es' : 's')} for ${tuneState.promptLabel || 'this song'}?`,
+        confirmLabel: 'Clear',
         variant: 'danger',
         icon: 'delete_sweep'
       });
       if (!ok) return;
+      clearTuneTestTimeouts();
       try {
         await Promise.all(roundAnswers.map((a) => deleteDoc(doc(db, 'lucky_drops', a._docId))));
         await setDoc(TUNE_STATE_REF, {
@@ -5838,7 +5971,7 @@
           correctDocIds: [],
           updatedAt: serverTimestamp()
         }, { merge: true });
-        showToast('Cleared answers for this round');
+        showToast('Cleared entries for this round');
       } catch (err) {
         console.error('Clear tune answers error:', err);
         showToast('Could not clear answers');
@@ -5862,6 +5995,7 @@
             : 0);
         tuneState = {
           active: Boolean(d.active),
+          mode: d.mode === 'buzzer' ? 'buzzer' : 'typing',
           roundId: String(d.roundId || ''),
           roundNumber: Number(d.roundNumber) || 1,
           promptLabel: String(d.promptLabel || `Song #${Number(d.roundNumber) || 1}`),
@@ -5876,6 +6010,7 @@
       } else {
         tuneState = {
           active: false,
+          mode: 'typing',
           roundId: '',
           roundNumber: 1,
           promptLabel: 'Song #1',
@@ -5893,6 +6028,85 @@
     onSnapshot(TUNE_ANSWERS_QUERY, (snap) => {
       allTuneAnswers = snap.docs.map((d) => ({ _docId: d.id, ...d.data() }));
       renderAdminTune();
+    }, () => {});
+
+    // =========================================================================
+    // HUMAN BINGO CARD CREATION PROMPT BROADCASTER (lucky_drops/bingo_prompt)
+    // =========================================================================
+    const BINGO_PROMPT_REF = doc(db, 'lucky_drops', 'bingo_prompt');
+    let bingoPromptState = { active: false, promptId: '', message: '' };
+
+    function renderAdminBingoPrompt() {
+      const pill = document.getElementById('bingo-prompt-status-pill');
+      const btn = document.getElementById('bingo-prompt-toggle-btn');
+      const icon = document.getElementById('bingo-prompt-btn-icon');
+      const label = document.getElementById('bingo-prompt-btn-label');
+
+      if (pill) {
+        if (bingoPromptState.active) {
+          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-[9999px] bg-primary-container text-on-primary font-label-sm text-[10px] uppercase tracking-wider font-bold';
+          pill.textContent = '● Live on Phones';
+        } else {
+          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-[9999px] bg-surface-container text-on-surface-variant font-label-sm text-[10px] uppercase tracking-wider';
+          pill.textContent = 'Closed';
+        }
+      }
+      if (btn && icon && label) {
+        if (bingoPromptState.active) {
+          btn.className = 'py-2.5 px-4 rounded-xl bg-error hover:bg-primary text-on-error font-label-lg text-[12.5px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
+          icon.textContent = 'stop_circle';
+          label.textContent = 'Close Bingo Prompt';
+        } else {
+          btn.className = 'py-2.5 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-[12.5px] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 shrink-0';
+          icon.textContent = 'campaign';
+          label.textContent = 'Pop Out Bingo Prompt';
+        }
+      }
+    }
+
+    document.getElementById('bingo-prompt-toggle-btn')?.addEventListener('click', async () => {
+      const msgInput = document.getElementById('bingo-prompt-msg-input');
+      const nextActive = !bingoPromptState.active;
+      const customMsg = String(msgInput?.value || '').trim();
+      try {
+        if (nextActive) {
+          await setDoc(BINGO_PROMPT_REF, {
+            type: 'bingo_prompt',
+            active: true,
+            promptId: `bingo_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: 'Build Your Human Bingo Card!',
+            message: customMsg || 'Tap below to create and lock in your unique Human Bingo card before we start!',
+            ctaLabel: 'Create My Bingo Card',
+            createdAtMs: Date.now(),
+            updatedAt: serverTimestamp()
+          });
+          showToast('Human Bingo prompt popped out to guests’ phones!');
+        } else {
+          await setDoc(BINGO_PROMPT_REF, {
+            type: 'bingo_prompt',
+            active: false,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          showToast('Human Bingo prompt closed');
+        }
+      } catch (err) {
+        console.error('Toggle bingo prompt error:', err);
+        showToast('Could not update Human Bingo prompt');
+      }
+    });
+
+    onSnapshot(BINGO_PROMPT_REF, (snap) => {
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        bingoPromptState = {
+          active: Boolean(d.active),
+          promptId: String(d.promptId || ''),
+          message: String(d.message || '')
+        };
+      } else {
+        bingoPromptState = { active: false, promptId: '', message: '' };
+      }
+      renderAdminBingoPrompt();
     }, () => {});
 
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {

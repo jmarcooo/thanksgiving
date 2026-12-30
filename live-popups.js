@@ -9,8 +9,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 (function initThanksgivingLivePopups() {
-  // Never run on admin.html (admin is exempt) or on pages that already mount native popups (index.html)
-  if (/admin\.html$/i.test(window.location.pathname)) return;
+  // Never run on admin.html or tune-tv.html (exempt) or on pages that already mount native popups (index.html)
+  if (/(?:admin|tune-tv)\.html$/i.test(window.location.pathname)) return;
   if (
     document.getElementById('lucky-drop-modal') ||
     document.getElementById('tune-answer-modal') ||
@@ -495,25 +495,35 @@ import {
       </div>
     </div>
 
-    <!-- Name That Tune Live Guest Answer Popup -->
+    <!-- Name That Tune Live Guest Answer / Buzzer Popup -->
     <div id="tg-lp-tune-modal" class="tg-lp-backdrop" role="dialog" aria-modal="true" aria-labelledby="tg-lp-tune-title">
       <div class="tg-lp-card is-tune">
         <button id="tg-lp-tune-close" class="tg-lp-close" type="button" aria-label="Close answer box">
           <span class="material-symbols-outlined" style="font-size:19px;">close</span>
         </button>
         <div class="tg-lp-icon-wrap is-tune">
-          <span class="material-symbols-outlined">music_note</span>
+          <span id="tg-lp-tune-icon" class="material-symbols-outlined">music_note</span>
         </div>
-        <div class="tg-lp-eyebrow is-tune">Name That Tune · Live</div>
+        <div id="tg-lp-tune-eyebrow" class="tg-lp-eyebrow is-tune">Name That Tune · 10s Only</div>
         <h3 id="tg-lp-tune-title" class="tg-lp-title">Song #1</h3>
         <p id="tg-lp-tune-player-tag" class="tg-lp-msg">Type your song guess fast!</p>
+
+        <div id="tg-lp-tune-timer-wrap" class="tg-lp-timer-wrap">
+          <div class="tg-lp-timer-row">
+            <span>Time Remaining</span>
+            <span id="tg-lp-tune-timer-text" class="tg-lp-timer-num">10s</span>
+          </div>
+          <div class="tg-lp-timer-track">
+            <div id="tg-lp-tune-timer-bar" class="tg-lp-timer-bar"></div>
+          </div>
+        </div>
 
         <form id="tg-lp-tune-form" class="tg-lp-form">
           <div id="tg-lp-tune-name-wrap" class="tg-lp-field" style="display:none;">
             <label for="tg-lp-tune-name-input">Your Name</label>
             <input id="tg-lp-tune-name-input" class="tg-lp-input" type="text" placeholder="Enter your name" autocomplete="name" maxlength="60" />
           </div>
-          <div class="tg-lp-field">
+          <div id="tg-lp-tune-answer-wrap" class="tg-lp-field">
             <label for="tg-lp-tune-answer-input">Your Song Answer</label>
             <input id="tg-lp-tune-answer-input" class="tg-lp-input" type="text" placeholder="Song title or artist..." autocomplete="off" maxlength="120" />
           </div>
@@ -521,16 +531,45 @@ import {
             <span class="material-symbols-outlined" style="font-size:20px;">send</span>
             <span id="tg-lp-tune-submit-label">Submit Answer</span>
           </button>
+
+          <div id="tg-lp-tune-buzzer-wrap" style="display:none;text-align:center;padding:8px 0 4px;">
+            <button id="tg-lp-tune-buzzer-btn" type="button" style="width:184px;height:184px;border-radius:9999px;border:6px solid #f7d9d4;background:radial-gradient(circle at 35% 30%, #c81d25 0%, #800e13 68%, #5b0006 100%);color:#ffffff;box-shadow:0 16px 36px rgba(128,14,19,0.42), inset 0 6px 12px rgba(255,255,255,0.28);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:inherit;transition:transform 0.08s ease;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;">
+              <span class="material-symbols-outlined" style="font-size:52px;font-variation-settings:'FILL' 1;">notifications_active</span>
+              <span id="tg-lp-tune-buzzer-label" style="font-size:22px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;">BUZZ IN!</span>
+            </button>
+            <p style="font-size:12px;color:#6b574b;margin:12px 0 0;font-weight:600;">Tap the moment you recognize the song!</p>
+          </div>
         </form>
 
         <div id="tg-lp-tune-submitted-state" style="display:none;">
           <div class="tg-lp-submitted-box">
-            <div class="tg-lp-submitted-label">Answer Locked In!</div>
+            <div id="tg-lp-tune-submitted-label" class="tg-lp-submitted-label">Answer Locked In!</div>
             <div id="tg-lp-tune-submitted-answer" class="tg-lp-submitted-answer"></div>
             <div id="tg-lp-tune-submitted-time" class="tg-lp-submitted-time"></div>
           </div>
           <button id="tg-lp-tune-done-btn" class="tg-lp-btn tg-lp-btn-secondary" type="button">Done</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Human Bingo Card Creation Redirect Popup -->
+    <div id="tg-lp-bingo-modal" class="tg-lp-backdrop" role="dialog" aria-modal="true" aria-labelledby="tg-lp-bingo-title">
+      <div class="tg-lp-card">
+        <button id="tg-lp-bingo-close" class="tg-lp-close" type="button" aria-label="Close Human Bingo prompt">
+          <span class="material-symbols-outlined" style="font-size:19px;">close</span>
+        </button>
+        <div class="tg-lp-icon-wrap is-still">
+          <span class="material-symbols-outlined">grid_on</span>
+        </div>
+        <div class="tg-lp-eyebrow">Human Bingo · Up Next!</div>
+        <h3 id="tg-lp-bingo-title" class="tg-lp-title">Build Your Human Bingo Card!</h3>
+        <p id="tg-lp-bingo-msg" class="tg-lp-msg">Tap below to create and lock in your unique Human Bingo card before we start!</p>
+        <a id="tg-lp-bingo-cta" href="./bingo.html" class="tg-lp-btn tg-lp-btn-primary" style="text-decoration:none;margin-bottom:10px;">
+          <span class="material-symbols-outlined" style="font-size:20px;">grid_on</span>
+          <span id="tg-lp-bingo-cta-label">Create My Bingo Card</span>
+          <span class="material-symbols-outlined" style="font-size:19px;">arrow_forward</span>
+        </a>
+        <button id="tg-lp-bingo-later" class="tg-lp-btn tg-lp-btn-secondary" type="button">Maybe Later</button>
       </div>
     </div>
 
@@ -553,7 +592,8 @@ import {
   function syncScrollLock() {
     const dropOpen = document.getElementById('tg-lp-drop-modal')?.classList.contains('is-open');
     const tuneOpen = document.getElementById('tg-lp-tune-modal')?.classList.contains('is-open');
-    document.body.classList.toggle('tg-lp-scroll-lock', Boolean(dropOpen || tuneOpen));
+    const bingoOpen = document.getElementById('tg-lp-bingo-modal')?.classList.contains('is-open');
+    document.body.classList.toggle('tg-lp-scroll-lock', Boolean(dropOpen || tuneOpen || bingoOpen));
   }
 
   function playChime(isWin = false) {
@@ -987,8 +1027,29 @@ import {
     syncScrollLock();
   }
 
+  function playBuzzerSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(740, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(987.77, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.28);
+    } catch (_) {}
+  }
+
   function renderTuneAnswerModal(state, { isInitialSnap = false } = {}) {
     const modal = document.getElementById('tg-lp-tune-modal');
+    const iconEl = document.getElementById('tg-lp-tune-icon');
+    const eyebrowEl = document.getElementById('tg-lp-tune-eyebrow');
     const titleEl = document.getElementById('tg-lp-tune-title');
     const playerTagEl = document.getElementById('tg-lp-tune-player-tag');
     const timerWrap = document.getElementById('tg-lp-tune-timer-wrap');
@@ -997,8 +1058,14 @@ import {
     const formEl = document.getElementById('tg-lp-tune-form');
     const nameWrap = document.getElementById('tg-lp-tune-name-wrap');
     const nameInput = document.getElementById('tg-lp-tune-name-input');
+    const answerWrap = document.getElementById('tg-lp-tune-answer-wrap');
     const answerInput = document.getElementById('tg-lp-tune-answer-input');
+    const submitBtn = document.getElementById('tg-lp-tune-submit-btn');
+    const buzzerWrap = document.getElementById('tg-lp-tune-buzzer-wrap');
+    const buzzerBtn = document.getElementById('tg-lp-tune-buzzer-btn');
+    const buzzerLabel = document.getElementById('tg-lp-tune-buzzer-label');
     const submittedBox = document.getElementById('tg-lp-tune-submitted-state');
+    const submittedLabelEl = document.getElementById('tg-lp-tune-submitted-label');
     const submittedAnsEl = document.getElementById('tg-lp-tune-submitted-answer');
     const submittedTimeEl = document.getElementById('tg-lp-tune-submitted-time');
     if (!modal) return;
@@ -1010,12 +1077,14 @@ import {
       return;
     }
 
+    const isBuzzer = state.mode === 'buzzer';
     const sessionKey = getTuneSessionKey(state);
     const durationSec = Math.min(TUNE_MAX_DURATION_SEC, Number(state.durationSec) || TUNE_MAX_DURATION_SEC);
 
     if (isInitialSnap && !modal.classList.contains('is-open')) {
       const refStartMs = toMillis(state.startedAt) || Number(state.startedAtMs) || 0;
-      if (refStartMs && (Date.now() - refStartMs) > (durationSec + 5) * 1000) {
+      const staleLimitMs = isBuzzer ? 30 * 60 * 1000 : (durationSec + 5) * 1000;
+      if (refStartMs && (Date.now() - refStartMs) > staleLimitMs) {
         dismissedTuneSessionKey = sessionKey;
         return;
       }
@@ -1029,13 +1098,15 @@ import {
       if (answerInput) answerInput.value = '';
     }
 
-    if (dismissedTuneSessionKey === sessionKey || expiredTuneSessionKey === sessionKey) {
+    if (dismissedTuneSessionKey === sessionKey || (!isBuzzer && expiredTuneSessionKey === sessionKey)) {
       clearTuneCountdown();
       modal.classList.remove('is-open');
       syncScrollLock();
       return;
     }
 
+    if (iconEl) iconEl.textContent = isBuzzer ? 'notifications_active' : 'music_note';
+    if (eyebrowEl) eyebrowEl.textContent = isBuzzer ? 'Name That Tune · Live Buzzer' : 'Name That Tune · 10s Only';
     if (titleEl) {
       titleEl.textContent = String(state.promptLabel || `Song #${state.roundNumber || 1}`).trim();
     }
@@ -1044,25 +1115,36 @@ import {
     if (profile && profile.name) {
       if (nameWrap) nameWrap.style.display = 'none';
       if (playerTagEl) {
-        playerTagEl.textContent = `Answering as ${profile.name}${profile.family ? ` (Team ${profile.family})` : ''}`;
+        playerTagEl.textContent = isBuzzer
+          ? `Buzzing as ${profile.name}${profile.family ? ` (Team ${profile.family})` : ''}`
+          : `Answering as ${profile.name}${profile.family ? ` (Team ${profile.family})` : ''}`;
       }
     } else {
       if (nameWrap) nameWrap.style.display = 'block';
-      if (playerTagEl) playerTagEl.textContent = 'Enter your name and song guess fast!';
+      if (playerTagEl) {
+        playerTagEl.textContent = isBuzzer
+          ? 'Enter your name then slam BUZZ IN!'
+          : 'Enter your name and song guess fast!';
+      }
     }
+
+    if (answerWrap) answerWrap.style.display = isBuzzer ? 'none' : 'block';
+    if (submitBtn) submitBtn.style.display = isBuzzer ? 'none' : '';
+    if (buzzerWrap) buzzerWrap.style.display = isBuzzer ? 'block' : 'none';
+    if (buzzerBtn) buzzerBtn.disabled = false;
+    if (buzzerLabel) buzzerLabel.textContent = 'BUZZ IN!';
 
     const submitted = readSubmittedTuneRecord(state.roundId);
     if (submitted) {
       if (formEl) formEl.style.display = 'none';
       if (submittedBox) submittedBox.style.display = 'block';
-      if (submittedAnsEl) submittedAnsEl.textContent = submitted.answer || '';
-      if (submittedTimeEl) submittedTimeEl.textContent = submitted.timeLabel ? `Submitted at ${submitted.timeLabel}` : 'Submitted!';
+      if (submittedLabelEl) submittedLabelEl.textContent = isBuzzer ? 'Buzzed In!' : 'Answer Locked In!';
+      if (submittedAnsEl) submittedAnsEl.textContent = isBuzzer ? 'Look at the TV screen!' : (submitted.answer || '');
+      if (submittedTimeEl) submittedTimeEl.textContent = submitted.timeLabel ? `${isBuzzer ? 'Buzzed' : 'Submitted'} at ${submitted.timeLabel}` : 'Locked in!';
     } else {
       if (formEl) formEl.style.display = 'flex';
       if (submittedBox) submittedBox.style.display = 'none';
     }
-
-    if (timerWrap) timerWrap.style.display = 'block';
 
     const wasOpen = modal.classList.contains('is-open');
     modal.classList.add('is-open');
@@ -1073,64 +1155,72 @@ import {
       playChime(false);
     }
 
-    if (activeTuneTimerSessionKey !== sessionKey) {
+    if (isBuzzer) {
       clearTuneCountdown();
-      activeTuneTimerSessionKey = sessionKey;
-      activeTuneLocalStart = Date.now();
-      const totalMs = durationSec * 1000;
+      if (timerWrap) timerWrap.style.display = 'none';
+    } else {
+      if (timerWrap) timerWrap.style.display = 'block';
+      if (activeTuneTimerSessionKey !== sessionKey) {
+        clearTuneCountdown();
+        activeTuneTimerSessionKey = sessionKey;
+        activeTuneLocalStart = Date.now();
+        const totalMs = durationSec * 1000;
 
-      const tickTune = () => {
-        const elapsed = Date.now() - activeTuneLocalStart;
-        const leftMs = Math.max(0, totalMs - elapsed);
-        const leftSec = Math.ceil(leftMs / 1000);
-        const pct = Math.max(0, Math.min(100, (leftMs / totalMs) * 100));
-        if (timerText) timerText.textContent = `${leftSec}s`;
-        if (timerBar) timerBar.style.width = `${pct.toFixed(1)}%`;
+        const tickTune = () => {
+          const elapsed = Date.now() - activeTuneLocalStart;
+          const leftMs = Math.max(0, totalMs - elapsed);
+          const leftSec = Math.ceil(leftMs / 1000);
+          const pct = Math.max(0, Math.min(100, (leftMs / totalMs) * 100));
+          if (timerText) timerText.textContent = `${leftSec}s`;
+          if (timerBar) timerBar.style.width = `${pct.toFixed(1)}%`;
 
-        if (leftMs <= 0) {
-          clearTuneCountdown();
-          expiredTuneSessionKey = sessionKey;
-          modal.classList.remove('is-open');
-          syncScrollLock();
-        }
-      };
+          if (leftMs <= 0) {
+            clearTuneCountdown();
+            expiredTuneSessionKey = sessionKey;
+            modal.classList.remove('is-open');
+            syncScrollLock();
+          }
+        };
 
-      tickTune();
-      tuneCountdownInterval = setInterval(tickTune, 100);
+        tickTune();
+        tuneCountdownInterval = setInterval(tickTune, 100);
+      }
     }
 
     if (!wasOpen && !submitted) {
       setTimeout(() => {
-        if (profile && profile.name) answerInput?.focus();
-        else nameInput?.focus();
+        if (isBuzzer) {
+          if (!(profile && profile.name)) nameInput?.focus();
+        } else {
+          if (profile && profile.name) answerInput?.focus();
+          else nameInput?.focus();
+        }
       }, 90);
     }
   }
 
-  document.getElementById('tg-lp-tune-close')?.addEventListener('click', closeTuneAnswerModal);
-  document.getElementById('tg-lp-tune-done-btn')?.addEventListener('click', closeTuneAnswerModal);
-
-  document.getElementById('tg-lp-tune-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  async function submitTuneEntry({ isBuzzer = false } = {}) {
     if (tuneSubmitting || !liveTuneState?.active || !liveTuneState?.roundId) return;
-    if (expiredTuneSessionKey === getTuneSessionKey(liveTuneState)) return;
+    if (!isBuzzer && expiredTuneSessionKey === getTuneSessionKey(liveTuneState)) return;
 
     const profile = resolveGuestProfile();
     const nameInput = document.getElementById('tg-lp-tune-name-input');
     const answerInput = document.getElementById('tg-lp-tune-answer-input');
     const submitBtn = document.getElementById('tg-lp-tune-submit-btn');
     const submitLabel = document.getElementById('tg-lp-tune-submit-label');
+    const buzzerBtn = document.getElementById('tg-lp-tune-buzzer-btn');
+    const buzzerLabel = document.getElementById('tg-lp-tune-buzzer-label');
 
     const playerName = String(profile?.name || nameInput?.value || '').trim();
     const playerFamily = String(profile?.family || '').trim();
-    const answer = String(answerInput?.value || '').trim();
+    const answer = isBuzzer ? 'BUZZED IN!' : String(answerInput?.value || '').trim();
 
     if (!playerName) {
       showToast('Please enter your name first!');
       nameInput?.focus();
       return;
     }
-    if (!answer) {
+    if (!isBuzzer && !answer) {
       showToast('Type your song answer first!');
       answerInput?.focus();
       return;
@@ -1138,6 +1228,11 @@ import {
 
     if (!profile?.name) {
       saveFallbackGuestProfile(playerName, playerFamily);
+    }
+
+    if (isBuzzer) {
+      playBuzzerSound();
+      try { navigator.vibrate?.(80); } catch (_) {}
     }
 
     const roundId = liveTuneState.roundId;
@@ -1148,11 +1243,17 @@ import {
     tuneSubmitting = true;
     if (submitBtn) submitBtn.disabled = true;
     if (submitLabel) submitLabel.textContent = 'Sending...';
+    if (buzzerBtn) {
+      buzzerBtn.disabled = true;
+      buzzerBtn.style.transform = 'scale(0.94)';
+    }
+    if (buzzerLabel) buzzerLabel.textContent = 'BUZZING...';
 
     try {
       const nowMs = Date.now();
       await setDoc(doc(db, 'lucky_drops', docId), {
         type: 'tune_answer',
+        mode: isBuzzer ? 'buzzer' : 'typing',
         roundId,
         roundNumber: Number(liveTuneState.roundNumber) || 1,
         guestKey,
@@ -1166,17 +1267,34 @@ import {
       const baseTime = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
       const tenths = Math.floor((nowMs % 1000) / 100);
       const timeLabel = baseTime.replace(/(\d{2}:\d{2}:\d{2})/, `$1.${tenths}`);
-      saveSubmittedTuneRecord(roundId, { answer, timeLabel });
+      saveSubmittedTuneRecord(roundId, { answer, timeLabel, mode: isBuzzer ? 'buzzer' : 'typing' });
       renderTuneAnswerModal(liveTuneState);
-      showToast('Answer submitted!');
+      showToast(isBuzzer ? 'BUZZED IN! Check the TV screen!' : 'Answer submitted!');
     } catch (err) {
       console.error('Submit tune answer error:', err);
-      showToast('Signal hiccup — tap Submit Answer again!');
+      showToast(isBuzzer ? 'Signal hiccup — tap BUZZ IN again!' : 'Signal hiccup — tap Submit Answer again!');
     } finally {
       tuneSubmitting = false;
       if (submitBtn) submitBtn.disabled = false;
       if (submitLabel) submitLabel.textContent = 'Submit Answer';
+      if (buzzerBtn) {
+        buzzerBtn.disabled = false;
+        buzzerBtn.style.transform = '';
+      }
+      if (buzzerLabel) buzzerLabel.textContent = 'BUZZ IN!';
     }
+  }
+
+  document.getElementById('tg-lp-tune-close')?.addEventListener('click', closeTuneAnswerModal);
+  document.getElementById('tg-lp-tune-done-btn')?.addEventListener('click', closeTuneAnswerModal);
+
+  document.getElementById('tg-lp-tune-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitTuneEntry({ isBuzzer: liveTuneState?.mode === 'buzzer' });
+  });
+
+  document.getElementById('tg-lp-tune-buzzer-btn')?.addEventListener('click', () => {
+    submitTuneEntry({ isBuzzer: true });
   });
 
   onSnapshot(
@@ -1191,4 +1309,81 @@ import {
       console.error('Name That Tune listener error:', err);
     }
   );
+
+  // ==========================================================
+  // 3. HUMAN BINGO CARD CREATION REDIRECT POP-UP
+  // ==========================================================
+  const isAlreadyOnBingoPage = /bingo\.html$/i.test(window.location.pathname);
+  if (!isAlreadyOnBingoPage) {
+    const BINGO_PROMPT_REF = doc(db, 'lucky_drops', 'bingo_prompt');
+    let liveBingoPrompt = null;
+    let hasSeenInitialBingoSnap = false;
+    let dismissedBingoPromptId = '';
+    let soundedBingoPromptId = '';
+
+    function closeBingoPromptModal() {
+      if (liveBingoPrompt?.promptId) {
+        dismissedBingoPromptId = liveBingoPrompt.promptId;
+      }
+      document.getElementById('tg-lp-bingo-modal')?.classList.remove('is-open');
+      syncScrollLock();
+    }
+
+    function renderBingoPromptModal(data, { isInitialSnap = false } = {}) {
+      const modal = document.getElementById('tg-lp-bingo-modal');
+      const titleEl = document.getElementById('tg-lp-bingo-title');
+      const msgEl = document.getElementById('tg-lp-bingo-msg');
+      const ctaLabelEl = document.getElementById('tg-lp-bingo-cta-label');
+      if (!modal) return;
+
+      if (!data || !data.active || !data.promptId) {
+        modal.classList.remove('is-open');
+        syncScrollLock();
+        return;
+      }
+
+      if (isInitialSnap && !modal.classList.contains('is-open')) {
+        const refMs = toMillis(data.updatedAt) || Number(data.createdAtMs) || 0;
+        if (refMs && (Date.now() - refMs) > 30 * 60 * 1000) {
+          dismissedBingoPromptId = data.promptId;
+          return;
+        }
+      }
+
+      if (dismissedBingoPromptId === data.promptId) {
+        modal.classList.remove('is-open');
+        syncScrollLock();
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = String(data.title || 'Build Your Human Bingo Card!').trim();
+      if (msgEl) {
+        msgEl.textContent = String(data.message || 'Tap below to create and lock in your unique Human Bingo card before we start!').trim();
+      }
+      if (ctaLabelEl) ctaLabelEl.textContent = String(data.ctaLabel || 'Create My Bingo Card').trim();
+
+      modal.classList.add('is-open');
+      syncScrollLock();
+      if (soundedBingoPromptId !== data.promptId) {
+        soundedBingoPromptId = data.promptId;
+        playChime(false);
+      }
+    }
+
+    document.getElementById('tg-lp-bingo-close')?.addEventListener('click', closeBingoPromptModal);
+    document.getElementById('tg-lp-bingo-later')?.addEventListener('click', closeBingoPromptModal);
+
+    onSnapshot(
+      BINGO_PROMPT_REF,
+      (snap) => {
+        const isInitialSnap = !hasSeenInitialBingoSnap;
+        hasSeenInitialBingoSnap = true;
+        liveBingoPrompt = snap.exists() ? snap.data() : null;
+        renderBingoPromptModal(liveBingoPrompt, { isInitialSnap });
+      },
+      (err) => {
+        console.error('Bingo prompt listener error:', err);
+      }
+    );
+  }
 })();
