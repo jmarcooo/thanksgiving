@@ -895,7 +895,7 @@ import {
     if (claimLabel) claimLabel.textContent = 'CLAIMING...';
 
     try {
-      const outcome = await runTransaction(db, async (tx) => {
+      const runClaimAttempt = () => runTransaction(db, async (tx) => {
         const snap = await tx.get(LUCKY_DROP_REF);
         if (!snap.exists()) return { won: false, expired: true };
         const d = snap.data();
@@ -930,7 +930,36 @@ import {
           history: nextData.history
         });
         return { won: true, data: nextData };
-      });
+      }, { maxAttempts: 8 });
+
+      let outcome = null;
+      let lastErr = null;
+      const retryableCodes = new Set([
+        'aborted',
+        'failed-precondition',
+        'unavailable',
+        'deadline-exceeded',
+        'resource-exhausted'
+      ]);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (liveDropData && liveDropData.dropId === targetDropId && liveDropData.status !== 'active') {
+          outcome = { won: false, data: liveDropData };
+          lastErr = null;
+          break;
+        }
+        try {
+          outcome = await runClaimAttempt();
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+          const code = String(err?.code || '').toLowerCase();
+          if (!retryableCodes.has(code) || attempt === 2) break;
+          const waitMs = 180 + Math.floor(Math.random() * 240) + attempt * 150;
+          await new Promise((r) => setTimeout(r, waitMs));
+        }
+      }
+      if (lastErr) throw lastErr;
 
       if (outcome.won) {
         wonDropIdByMe = targetDropId;
@@ -947,7 +976,14 @@ import {
       }
     } catch (err) {
       console.error('Lucky drop claim error:', err);
-      showToast('Signal hiccup — tap CLAIM again!');
+      const code = String(err?.code || '').toLowerCase();
+      if (code === 'resource-exhausted') {
+        showToast('Firebase Blaze still activating — wait a few seconds & tap CLAIM again!');
+      } else if (code === 'permission-denied') {
+        showToast('Claim blocked by Firestore rules — notify host.');
+      } else {
+        showToast(`Signal hiccup (${code || 'retry'}) — tap CLAIM again!`);
+      }
       if (claimBtn) claimBtn.disabled = false;
       if (claimLabel) claimLabel.textContent = `CLAIM ${liveDropData?.prize || 'PRIZE'} NOW!`;
     } finally {
