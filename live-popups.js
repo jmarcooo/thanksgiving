@@ -659,6 +659,71 @@ import {
     activeDropTimerId = null;
   }
 
+  let dropRevealDelayTimer = null;
+  let pendingRevealDropId = null;
+  let revealedDropId = null;
+  let dropJitterCache = { dropId: '', jitterMs: 0 };
+
+  function normalizeDropName(name) {
+    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function getDropFairPlayDelays(data, profile) {
+    if (!data || data.fairPlayBoost === false) {
+      return { priorWins: 0, wonLastDrop: false, revealDelayMs: 0, claimHoldMs: 0 };
+    }
+    const myKey = String(profile?.guestKey || '').trim();
+    const myName = normalizeDropName(profile?.name);
+    if (!myKey && !myName) {
+      return { priorWins: 0, wonLastDrop: false, revealDelayMs: 0, claimHoldMs: 0 };
+    }
+    const history = Array.isArray(data.history) ? data.history : [];
+    const pastHistory = history.filter((item) => item && item.dropId !== data.dropId);
+    const isMe = (item) => {
+      if (!item) return false;
+      if (myKey && item.claimedGuestKey && String(item.claimedGuestKey).trim() === myKey) return true;
+      if (myName && normalizeDropName(item.claimedBy) === myName) return true;
+      return false;
+    };
+    const priorWins = pastHistory.filter(isMe).length;
+    if (priorWins <= 0) {
+      return { priorWins: 0, wonLastDrop: false, revealDelayMs: 0, claimHoldMs: 0 };
+    }
+    const wonLastDrop = pastHistory.length > 0 && isMe(pastHistory[0]);
+    if (dropJitterCache.dropId !== data.dropId) {
+      dropJitterCache = {
+        dropId: String(data.dropId || ''),
+        jitterMs: Math.floor(Math.random() * 140)
+      };
+    }
+    let baseReveal = 550;
+    let claimHoldMs = 900;
+    if (priorWins === 1) {
+      baseReveal = wonLastDrop ? 900 : 550;
+      claimHoldMs = wonLastDrop ? 1350 : 900;
+    } else if (priorWins === 2) {
+      baseReveal = 1150;
+      claimHoldMs = 1850;
+    } else {
+      baseReveal = 1350;
+      claimHoldMs = 2350;
+    }
+    return {
+      priorWins,
+      wonLastDrop,
+      revealDelayMs: baseReveal + dropJitterCache.jitterMs,
+      claimHoldMs
+    };
+  }
+
+  function clearDropRevealDelay() {
+    if (dropRevealDelayTimer) {
+      clearTimeout(dropRevealDelayTimer);
+      dropRevealDelayTimer = null;
+    }
+    pendingRevealDropId = null;
+  }
+
   function clearDropAutoClose() {
     if (dropAutoCloseInterval) {
       clearInterval(dropAutoCloseInterval);
@@ -668,6 +733,7 @@ import {
   }
 
   function closeLuckyDropModal() {
+    clearDropRevealDelay();
     clearDropCountdown();
     clearDropAutoClose();
     if (liveDropData?.dropId) {
@@ -697,7 +763,7 @@ import {
     }, 1000);
   }
 
-  function renderLuckyDropModal(data, { isInitialSnap = false } = {}) {
+  function renderLuckyDropModal(data, { isInitialSnap = false, forceReveal = false } = {}) {
     const modal = document.getElementById('tg-lp-drop-modal');
     const card = document.getElementById('tg-lp-drop-card');
     const iconWrap = document.getElementById('tg-lp-drop-icon-wrap');
@@ -721,6 +787,7 @@ import {
     if (!modal || !card) return;
 
     if (!data || data.status === 'idle' || !data.dropId) {
+      clearDropRevealDelay();
       clearDropCountdown();
       clearDropAutoClose();
       modal.classList.remove('is-open');
@@ -740,6 +807,28 @@ import {
         dismissedDropId = data.dropId;
         return;
       }
+
+      if (!forceReveal && !modal.classList.contains('is-open') && revealedDropId !== data.dropId) {
+        const { revealDelayMs } = getDropFairPlayDelays(data, resolveGuestProfile());
+        if (revealDelayMs > 0) {
+          if (pendingRevealDropId !== data.dropId) {
+            clearDropRevealDelay();
+            pendingRevealDropId = data.dropId;
+            const targetId = data.dropId;
+            dropRevealDelayTimer = setTimeout(() => {
+              dropRevealDelayTimer = null;
+              pendingRevealDropId = null;
+              revealedDropId = targetId;
+              if (liveDropData && liveDropData.dropId === targetId && liveDropData.status !== 'idle') {
+                renderLuckyDropModal(liveDropData, { isInitialSnap: false, forceReveal: true });
+              }
+            }, revealDelayMs);
+          }
+          return;
+        }
+      }
+      clearDropRevealDelay();
+      revealedDropId = data.dropId;
 
       clearDropAutoClose();
       card.classList.remove('is-winner');
@@ -822,7 +911,9 @@ import {
       return;
     }
 
-    if (data.status === 'claimed' && (modal.classList.contains('is-open') || wonDropIdByMe === data.dropId)) {
+    if (data.status === 'claimed' && (modal.classList.contains('is-open') || wonDropIdByMe === data.dropId || pendingRevealDropId === data.dropId)) {
+      clearDropRevealDelay();
+      revealedDropId = data.dropId;
       clearDropCountdown();
       const iWon = wonDropIdByMe === data.dropId;
       if (timerWrap) timerWrap.style.display = 'none';
@@ -895,6 +986,28 @@ import {
     if (claimLabel) claimLabel.textContent = 'CLAIMING...';
 
     try {
+      // Silent Fair-Play grace hold for previous winners so first-time winners get priority
+      const { claimHoldMs } = getDropFairPlayDelays(liveDropData, profile);
+      if (claimHoldMs > 0) {
+        const holdUntil = Date.now() + claimHoldMs;
+        while (Date.now() < holdUntil) {
+          if (!liveDropData || liveDropData.dropId !== targetDropId || liveDropData.status !== 'active') {
+            if (liveDropData && liveDropData.dropId === targetDropId) {
+              renderLuckyDropModal(liveDropData);
+            }
+            return;
+          }
+          const step = Math.min(80, Math.max(20, holdUntil - Date.now()));
+          await new Promise((r) => setTimeout(r, step));
+        }
+        if (!liveDropData || liveDropData.dropId !== targetDropId || liveDropData.status !== 'active') {
+          if (liveDropData && liveDropData.dropId === targetDropId) {
+            renderLuckyDropModal(liveDropData);
+          }
+          return;
+        }
+      }
+
       const runClaimAttempt = () => runTransaction(db, async (tx) => {
         const snap = await tx.get(LUCKY_DROP_REF);
         if (!snap.exists()) return { won: false, expired: true };
@@ -908,6 +1021,7 @@ import {
           dropId: d.dropId,
           dropCode: d.dropCode || '',
           prize: d.prize || '₱100',
+          claimedGuestKey: profile.guestKey || '',
           claimedBy: profile.name,
           claimedFamily: profile.family || '',
           claimedAtMs: nowMs
