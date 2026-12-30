@@ -726,13 +726,68 @@
       align-items: center;
       justify-content: center;
     }
-    .camera-preview-box img,
-    .camera-preview-box video {
+    .camera-preview-box > img,
+    .camera-preview-box > video {
       max-width: 100%;
       max-height: 280px;
       width: auto;
       height: auto;
       display: block;
+    }
+    .camera-multi-preview {
+      width: 100%;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      background: #1c1917;
+    }
+    .camera-multi-thumb {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #2b2623;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .camera-multi-thumb img,
+    .camera-multi-thumb video {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+      display: block;
+    }
+    .camera-multi-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(20, 16, 14, 0.78);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .camera-multi-badge {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(20, 16, 14, 0.78);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     .camera-file-meta {
       display: flex;
@@ -1125,7 +1180,7 @@
 
       <input id="camera-photo-input" type="file" accept="image/*" capture="environment" style="display:none" />
       <input id="camera-video-input" type="file" accept="video/*" capture="environment" style="display:none" />
-      <input id="camera-library-input" type="file" accept="image/*,video/*" style="display:none" />
+      <input id="camera-library-input" type="file" accept="image/*,video/*" multiple style="display:none" />
 
       <div id="camera-chooser-step">
         <div class="camera-options-grid">
@@ -1139,11 +1194,11 @@
           </button>
           <button type="button" id="btn-pick-library" class="camera-opt-btn camera-opt-btn--wide">
             <span class="material-symbols-outlined">photo_library</span>
-            <span>Choose Photo or Video from Phone</span>
+            <span>Choose Photos or Videos (Multiple Supported)</span>
           </button>
         </div>
         <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:8px 0 0;line-height:1.45">
-          Full-res photos · 1080p HD video recorder (up to 35 MB).<br />
+          Select one or multiple full-res photos · 1080p HD videos (up to 35 MB each).<br />
           iPhone tip: in Photo Library, tap <strong>Options → Current</strong> for 4K/HDR clips.
         </p>
       </div>
@@ -1181,10 +1236,14 @@
         <div class="camera-preview-box">
           <img id="camera-preview-img" src="" alt="Selected photo preview" style="display:none" />
           <video id="camera-preview-video" controls playsinline style="display:none"></video>
+          <div id="camera-multi-preview" class="camera-multi-preview" style="display:none"></div>
         </div>
         <div class="camera-file-meta">
           <span id="camera-file-info">Ready to upload</span>
-          <button type="button" id="camera-retake-btn" style="font-weight:700;color:var(--primary-accent);font-size:12px">Change / Retake</button>
+          <div style="display:flex;align-items:center;gap:10px;shrink:0">
+            <button type="button" id="camera-add-more-btn" style="font-weight:700;color:var(--primary);font-size:12px">+ Add More</button>
+            <button type="button" id="camera-retake-btn" style="font-weight:700;color:var(--primary-accent);font-size:12px">Clear</button>
+          </div>
         </div>
         <div style="margin-bottom:12px">
           <label for="camera-caption-input" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:5px">Caption (optional)</label>
@@ -1193,7 +1252,7 @@
         <p id="camera-uploader-label" style="font-size:12px;color:var(--ink-muted);margin:0 0 12px"></p>
         <button type="button" id="camera-upload-btn" class="btn btn-primary" style="width:100%">
           <span class="material-symbols-outlined" style="font-size:19px">cloud_upload</span>
-          <span>Share Now (Uploads in Background)</span>
+          <span id="camera-upload-btn-label">Share Now (Uploads in Background)</span>
         </button>
       </div>
     </div>
@@ -1593,8 +1652,9 @@
     const MAX_RAW_PHOTO_BYTES = 30 * 1024 * 1024;
     const MAX_VIDEO_BYTES = 35 * 1024 * 1024;
     const HD_REC_AUTO_STOP_BYTES = 33 * 1024 * 1024;
-    let selectedCameraFile = null;
-    let cameraPreviewUrl = '';
+    const MAX_BATCH_MEDIA_COUNT = 30;
+    let selectedCameraItems = [];
+    let cameraAppendNext = false;
     const uploadQueue = [];
     let activeUploadJob = null;
     let failedUploadJob = null;
@@ -1829,21 +1889,32 @@
 
     function resetCameraModalState(keepPreviewUrl = false) {
       stopHdRecorderStream({ discard: true });
-      selectedCameraFile = null;
-      if (cameraPreviewUrl && !keepPreviewUrl) URL.revokeObjectURL(cameraPreviewUrl);
-      cameraPreviewUrl = '';
+      if (!keepPreviewUrl) {
+        selectedCameraItems.forEach((item) => {
+          if (item?.previewUrl) {
+            try { URL.revokeObjectURL(item.previewUrl); } catch (_) {}
+          }
+        });
+      }
+      selectedCameraItems = [];
+      cameraAppendNext = false;
       const chooser = document.getElementById('camera-chooser-step');
       const recorderStep = document.getElementById('camera-recorder-step');
       const preview = document.getElementById('camera-preview-step');
       const previewImg = document.getElementById('camera-preview-img');
       const previewVid = document.getElementById('camera-preview-video');
+      const multiPreview = document.getElementById('camera-multi-preview');
       const captionInput = document.getElementById('camera-caption-input');
+      const uploadLabel = document.getElementById('camera-upload-btn-label');
+
       if (chooser) chooser.style.display = 'block';
       if (recorderStep) recorderStep.style.display = 'none';
       if (preview) preview.style.display = 'none';
       if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
       if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
+      if (multiPreview) { multiPreview.style.display = 'none'; multiPreview.innerHTML = ''; }
       if (captionInput) captionInput.value = '';
+      if (uploadLabel) uploadLabel.textContent = 'Share Now (Uploads in Background)';
       ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
         const inp = document.getElementById(id);
         if (inp) inp.value = '';
@@ -1917,60 +1988,154 @@
       }
     }
 
-    function handleCameraFilePicked(file) {
-      if (!file) return;
-      stopHdRecorderStream({ discard: true });
-      const isVideo = (file.type || '').startsWith('video/');
-      if (isVideo && file.size > MAX_VIDEO_BYTES) {
-        showToast(`Video is ${formatFileSize(file.size)} — please keep videos under 35 MB.`, 4200);
-        return;
-      }
-      if (cameraPreviewUrl) URL.revokeObjectURL(cameraPreviewUrl);
-      selectedCameraFile = file;
-      cameraPreviewUrl = URL.createObjectURL(file);
-
+    function renderCameraSelectedPreview() {
       const chooser = document.getElementById('camera-chooser-step');
       const recorderStep = document.getElementById('camera-recorder-step');
       const preview = document.getElementById('camera-preview-step');
       const previewImg = document.getElementById('camera-preview-img');
       const previewVid = document.getElementById('camera-preview-video');
+      const multiPreview = document.getElementById('camera-multi-preview');
       const fileInfo = document.getElementById('camera-file-info');
+      const uploadLabel = document.getElementById('camera-upload-btn-label');
+
+      if (selectedCameraItems.length === 0) {
+        resetCameraModalState(false);
+        return;
+      }
 
       if (chooser) chooser.style.display = 'none';
       if (recorderStep) recorderStep.style.display = 'none';
       if (preview) preview.style.display = 'block';
-      if (fileInfo) fileInfo.textContent = `${isVideo ? 'Video' : 'Full-Res Photo'} · ${formatFileSize(file.size)}`;
 
-      if (isVideo) {
-        if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
-        if (previewVid) {
-          previewVid.style.display = 'block';
-          previewVid.onloadedmetadata = () => {
-            if (!fileInfo || selectedCameraFile !== file) return;
-            const w = previewVid.videoWidth || 0;
-            const h = previewVid.videoHeight || 0;
-            const res = (w && h) ? ` · ${w}×${h}` : '';
-            const dur = formatDuration(previewVid.duration);
-            const durPart = dur ? ` · ${dur}` : '';
-            const tag = Math.max(w, h) >= 1200 ? 'HD Video' : 'Video';
-            fileInfo.textContent = `${tag}${res}${durPart} · ${formatFileSize(file.size)}`;
-          };
-          previewVid.src = cameraPreviewUrl;
+      if (selectedCameraItems.length === 1) {
+        const item = selectedCameraItems[0];
+        const file = item.file;
+        const isVideo = item.isVideo;
+
+        if (multiPreview) { multiPreview.style.display = 'none'; multiPreview.innerHTML = ''; }
+        if (fileInfo) fileInfo.textContent = `${isVideo ? 'Video' : 'Full-Res Photo'} · ${formatFileSize(file.size)}`;
+        if (uploadLabel) uploadLabel.textContent = 'Share Now (Uploads in Background)';
+
+        if (isVideo) {
+          if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
+          if (previewVid) {
+            previewVid.style.display = 'block';
+            previewVid.onloadedmetadata = () => {
+              if (!fileInfo || selectedCameraItems.length !== 1 || selectedCameraItems[0]?.file !== file) return;
+              const w = previewVid.videoWidth || 0;
+              const h = previewVid.videoHeight || 0;
+              const res = (w && h) ? ` · ${w}×${h}` : '';
+              const dur = formatDuration(previewVid.duration);
+              const durPart = dur ? ` · ${dur}` : '';
+              const tag = Math.max(w, h) >= 1200 ? 'HD Video' : 'Video';
+              fileInfo.textContent = `${tag}${res}${durPart} · ${formatFileSize(file.size)}`;
+            };
+            previewVid.src = item.previewUrl;
+          }
+        } else {
+          if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
+          if (previewImg) {
+            previewImg.style.display = 'block';
+            previewImg.onload = () => {
+              if (!fileInfo || selectedCameraItems.length !== 1 || selectedCameraItems[0]?.file !== file) return;
+              const w = previewImg.naturalWidth || 0;
+              const h = previewImg.naturalHeight || 0;
+              const res = (w && h) ? ` · ${w}×${h}` : '';
+              fileInfo.textContent = `Full-Res Photo${res} · ${formatFileSize(file.size)}`;
+            };
+            previewImg.src = item.previewUrl;
+          }
         }
-      } else {
-        if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
-        if (previewImg) {
-          previewImg.style.display = 'block';
-          previewImg.onload = () => {
-            if (!fileInfo || selectedCameraFile !== file) return;
-            const w = previewImg.naturalWidth || 0;
-            const h = previewImg.naturalHeight || 0;
-            const res = (w && h) ? ` · ${w}×${h}` : '';
-            fileInfo.textContent = `Full-Res Photo${res} · ${formatFileSize(file.size)}`;
-          };
-          previewImg.src = cameraPreviewUrl;
-        }
+        return;
       }
+
+      if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
+      if (previewVid) { previewVid.pause(); previewVid.style.display = 'none'; previewVid.src = ''; }
+
+      const totalBytes = selectedCameraItems.reduce((sum, it) => sum + (it.file?.size || 0), 0);
+      const photoCount = selectedCameraItems.filter((it) => !it.isVideo).length;
+      const videoCount = selectedCameraItems.filter((it) => it.isVideo).length;
+      const parts = [];
+      if (photoCount > 0) parts.push(`${photoCount} Photo${photoCount === 1 ? '' : 's'}`);
+      if (videoCount > 0) parts.push(`${videoCount} Video${videoCount === 1 ? '' : 's'}`);
+      if (fileInfo) fileInfo.textContent = `${parts.join(', ')} · ${formatFileSize(totalBytes)}`;
+      if (uploadLabel) uploadLabel.textContent = `Share All ${selectedCameraItems.length} Items (Uploads in Background)`;
+
+      if (multiPreview) {
+        multiPreview.style.display = 'grid';
+        multiPreview.innerHTML = selectedCameraItems.map((it) => `
+          <div class="camera-multi-thumb" data-cam-item-id="${escapeHtml(it.id)}">
+            ${it.isVideo
+              ? `<video src="${escapeHtml(it.previewUrl)}" muted playsinline preload="metadata"></video><span class="camera-multi-badge">Video</span>`
+              : `<img src="${escapeHtml(it.previewUrl)}" alt="${escapeHtml(it.file?.name || 'Photo')}" />`
+            }
+            <button type="button" class="camera-multi-remove" data-remove-cam-item="${escapeHtml(it.id)}" aria-label="Remove item">
+              <span class="material-symbols-outlined" style="font-size:15px">close</span>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function handleCameraFilesPicked(fileList, { append = false } = {}) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (files.length === 0) return;
+      stopHdRecorderStream({ discard: true });
+
+      if (!append) {
+        selectedCameraItems.forEach((it) => {
+          if (it?.previewUrl) {
+            try { URL.revokeObjectURL(it.previewUrl); } catch (_) {}
+          }
+        });
+        selectedCameraItems = [];
+      }
+
+      let skippedVideos = 0;
+      let hitCap = false;
+      const existingSig = new Set(
+        selectedCameraItems.map((it) => `${it.file.name}|${it.file.size}|${it.file.lastModified}`)
+      );
+
+      for (const file of files) {
+        const isVideo = (file.type || '').startsWith('video/');
+        if (isVideo && file.size > MAX_VIDEO_BYTES) {
+          skippedVideos += 1;
+          continue;
+        }
+        const sig = `${file.name}|${file.size}|${file.lastModified}`;
+        if (existingSig.has(sig)) continue;
+        if (selectedCameraItems.length >= MAX_BATCH_MEDIA_COUNT) {
+          hitCap = true;
+          break;
+        }
+        existingSig.add(sig);
+        selectedCameraItems.push({
+          id: `sel_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          isVideo,
+          previewUrl: URL.createObjectURL(file)
+        });
+      }
+
+      if (skippedVideos > 0) {
+        showToast(
+          skippedVideos === 1
+            ? '1 video was over 35 MB and skipped.'
+            : `${skippedVideos} videos were over 35 MB and skipped.`,
+          4200
+        );
+      } else if (hitCap) {
+        showToast(`Up to ${MAX_BATCH_MEDIA_COUNT} items per batch — you can upload more right after!`, 3600);
+      }
+
+      if (selectedCameraItems.length === 0) return;
+      renderCameraSelectedPreview();
+    }
+
+    function handleCameraFilePicked(file) {
+      if (!file) return;
+      handleCameraFilesPicked([file], { append: false });
     }
 
     function readFileAsRawBase64(file) {
@@ -2287,7 +2452,28 @@
     });
     document.getElementById('btn-take-photo')?.addEventListener('click', () => document.getElementById('camera-photo-input')?.click());
     document.getElementById('btn-record-video')?.addEventListener('click', () => openHdVideoRecorder());
-    document.getElementById('btn-pick-library')?.addEventListener('click', () => document.getElementById('camera-library-input')?.click());
+    document.getElementById('btn-pick-library')?.addEventListener('click', () => {
+      cameraAppendNext = false;
+      const inp = document.getElementById('camera-library-input');
+      if (inp) { inp.value = ''; inp.click(); }
+    });
+    document.getElementById('camera-add-more-btn')?.addEventListener('click', () => {
+      cameraAppendNext = true;
+      const inp = document.getElementById('camera-library-input');
+      if (inp) { inp.value = ''; inp.click(); }
+    });
+    document.getElementById('camera-multi-preview')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-cam-item]');
+      if (!btn) return;
+      const removeId = btn.getAttribute('data-remove-cam-item');
+      const idx = selectedCameraItems.findIndex((it) => it.id === removeId);
+      if (idx === -1) return;
+      const [removed] = selectedCameraItems.splice(idx, 1);
+      if (removed?.previewUrl) {
+        try { URL.revokeObjectURL(removed.previewUrl); } catch (_) {}
+      }
+      renderCameraSelectedPreview();
+    });
     document.getElementById('hd-rec-toggle-btn')?.addEventListener('click', toggleHdRecording);
     document.getElementById('hd-rec-flip-btn')?.addEventListener('click', () => {
       if (hdMediaRecorder && hdMediaRecorder.state === 'recording') return;
@@ -2303,43 +2489,54 @@
 
     ['camera-photo-input', 'camera-video-input', 'camera-library-input'].forEach((id) => {
       document.getElementById(id)?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) handleCameraFilePicked(file);
+        const files = Array.from(e.target.files || []);
+        const shouldAppend = id === 'camera-library-input' && cameraAppendNext;
+        cameraAppendNext = false;
+        e.target.value = '';
+        if (files.length > 0) {
+          handleCameraFilesPicked(files, { append: shouldAppend });
+        }
       });
     });
 
     document.getElementById('camera-upload-btn')?.addEventListener('click', () => {
-      if (!selectedCameraFile) return;
+      if (!selectedCameraItems.length) return;
       const profile = loadGuestProfile();
       const uploaderName = profile.name || 'Guest';
       const uploaderFamily = profile.family || '';
       const caption = (document.getElementById('camera-caption-input')?.value || '').trim();
-      const file = selectedCameraFile;
-      const previewUrl = cameraPreviewUrl;
-      const isVideo = (file.type || '').startsWith('video/');
-      const tempId = `opt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const batch = [...selectedCameraItems];
+      const baseNow = Date.now();
 
-      const optimisticEntry = {
-        id: tempId,
-        resolvedId: '',
-        year: '2026',
-        isLive: true,
-        isOptimistic: true,
-        isVideo,
-        status: 'uploading',
-        pct: 2,
-        title: caption || (isVideo ? `Video by ${uploaderName}` : `Captured by ${uploaderName}`),
-        caption: `Uploading by ${uploaderName}...`,
-        url: previewUrl,
-        uploadedBy: uploaderName,
-        uploadedFamily: uploaderFamily,
-        uploadedAtMs: Date.now()
-      };
+      batch.forEach((item, idx) => {
+        const { file, previewUrl, isVideo } = item;
+        const tempId = `opt_${baseNow}_${idx}_${Math.random().toString(36).slice(2, 7)}`;
+        const optimisticEntry = {
+          id: tempId,
+          resolvedId: '',
+          year: '2026',
+          isLive: true,
+          isOptimistic: true,
+          isVideo,
+          status: 'uploading',
+          pct: 2,
+          title: caption || (isVideo ? `Video by ${uploaderName}` : `Captured by ${uploaderName}`),
+          caption: `Uploading by ${uploaderName}...`,
+          url: previewUrl,
+          uploadedBy: uploaderName,
+          uploadedFamily: uploaderFamily,
+          uploadedAtMs: baseNow + idx
+        };
 
-      optimisticUploads = [optimisticEntry, ...optimisticUploads];
-      uploadQueue.push({ file, previewUrl, isVideo, caption, uploaderName, uploaderFamily, optimistic: optimisticEntry });
+        optimisticUploads = [optimisticEntry, ...optimisticUploads];
+        uploadQueue.push({ file, previewUrl, isVideo, caption, uploaderName, uploaderFamily, optimistic: optimisticEntry });
+      });
+
       closeCameraModal(true);
       renderFullGallery();
+      if (batch.length > 1) {
+        showToast(`Uploading ${batch.length} items in the background!`, 3000);
+      }
       processUploadQueue();
     });
 
